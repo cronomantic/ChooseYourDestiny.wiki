@@ -5,9 +5,9 @@
 ***
 
 
-# ChooseYourDestiny - Documentación
+# ChooseYourDestiny - Documentación (Español)
 
-- [Manual (Español)](MANUAL-(ES)) 
+- [Manual](MANUAL-(ES)) 
 - [Tutorial](TUTORIAL-(ES)).
 
 
