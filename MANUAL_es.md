@@ -6,7 +6,7 @@ Consiste una máquina virtual que va interpretando "tokens" que se encuentra dur
 
 Además, también puede mostrar imágenes comprimidas y almacenadas en el mismo disco, así como efectos de sonido basados en BeepFX de Shiru y melodías tipo PT3 creadas con Vortex Tracker.
 
-- [Choose Your Destiny](#choose-your-destiny)
+- [Manual de Choose Your Destiny](#manual-de-choose-your-destiny)
   - [CYDC (Compilador)](#cydc-compilador)
   - [CSC (Compresor de Imágenes)](#csc-compresor-de-imágenes)
   - [CYD Character Set Converter](#cyd-character-set-converter)
@@ -34,9 +34,9 @@ Además, también puede mostrar imágenes comprimidas y almacenadas en el mismo 
     - [CHOOSE IF WAIT expression THEN GOTO labelId](#choose-if-wait-expression-then-goto-labelid)
     - [CHAR expression](#char-expression)
     - [REPCHAR expression, expression](#repchar-expression-expression)
+    - [TAB expression](#tab-expression)
     - [PRINT expression](#print-expression)
     - [PRINT @ flag\_no](#print--flag_no)
-    - [TAB expression](#tab-expression)
     - [PAGEPAUSE expression](#pagepause-expression)
     - [INK expression](#ink-expression)
     - [INK @ flag\_no](#ink--flag_no)
@@ -403,6 +403,10 @@ Imprime el carácter indicando con su número correspondiente.
 
 Imprime el carácter indicado en el primer parámetro tantas veces como número se indique en el segundo parámetro. Ambos valores tienen un tamaño de 1 byte, es decir, val del 0 al 255. Además, si el número de veces es cero, el carácter se repetirá 256 veces en lugar de ninguna.
 
+### TAB expression
+
+Imprime tantos espacios como los indicados en el parámetro. Es el equivalente a `REPCHAR 32, expression`, pero ocupa menos memoria.
+
 ### PRINT expression
 
 Imprime el valor indicado (máximo 16 bits).
@@ -410,10 +414,6 @@ Imprime el valor indicado (máximo 16 bits).
 ### PRINT @ flag_no
 
 Imprime el valor del flag indicado.
-
-### TAB expression
-
-Desplaza el cursor a la derecha tantas posiciones como indicadas en el parámetro.
 
 ### PAGEPAUSE expression
 
