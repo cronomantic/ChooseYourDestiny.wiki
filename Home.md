@@ -1,6 +1,8 @@
-# ChooseYourDestiny documentation
-
 ![logo](assets/logo.jpg)
+
+***
+
+# ChooseYourDestiny documentation
 
 ***
 
