@@ -1,6 +1,6 @@
 # ChooseYourDestiny documentation
 
-[logo](assets/logo.jpg)
+![logo](assets/logo.jpg)
 
 ***
 
