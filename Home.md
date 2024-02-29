@@ -7,7 +7,7 @@
 
 # ChooseYourDestiny - Documentación
 
-- [Manual (Español)](MANUAL_(ES)) 
-- [Tutorial](TUTORIAL_(ES)).
+- [Manual (Español)](MANUAL-(ES)) 
+- [Tutorial](TUTORIAL-(ES)).
 
 
