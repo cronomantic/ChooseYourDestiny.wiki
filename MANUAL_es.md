@@ -61,6 +61,7 @@ Además, también puede mostrar imágenes comprimidas y almacenadas en el mismo 
     - [AT expression, expression](#at-expression-expression)
     - [SET flag\_no TO RANDOM(expression)](#set-flag_no-to-randomexpression)
     - [SET flag\_no TO RANDOM](#set-flag_no-to-random)
+    - [SET flag\_no TO RANDOM(expression, expression)](#set-flag_no-to-randomexpression-expression)
     - [SET flag\_no TO INKEY](#set-flag_no-to-inkey)
     - [RANDOMIZE](#randomize)
     - [TRACK expression](#track-expression)
@@ -528,6 +529,10 @@ Almacena en el flag indicado un número aleatorio entre 0 y el valor indicado en
 ### SET flag_no TO RANDOM
 
 Almacena en el flag indicado un número aleatorio entre 0 y 255. Es el equivalente a `SET flag_no TO RANDOM(0)`.
+
+### SET flag_no TO RANDOM(expression, expression)
+
+Almacena en el flag indicado un número aleatorio entre el valor indicado en el primer parámetro y el segundo, ambos inclusive.
 
 ### SET flag_no TO INKEY
 
