@@ -1,11 +1,11 @@
-[Homepage](Home.md)
+[Homepage](Home)
 
 ***
 
-[Manual (ES)](MANUAL_es.md)
+[Manual (ES)](MANUAL_es)
 
 ***
 
-[Tutorial (ES)](TUTORIAL_es.md)
+[Tutorial (ES)](TUTORIAL_es)
 
 ***
