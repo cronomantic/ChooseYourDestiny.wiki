@@ -512,7 +512,7 @@ Define el área de pantalla donde se escribirá el texto. Los parámetros, por �
 
 Los tamaños y posiciones siempre se definen como si fuesen caracteres 8x8.
 
-### AT expression, expression
+### AT numexpression, numexpression
 
 Sitúa el cursor en una posición dada, relativa al área definida por el comando `MARGINS`.  
 Los parámetros, por órden, son:
