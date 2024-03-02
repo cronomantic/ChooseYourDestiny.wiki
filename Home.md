@@ -12,4 +12,4 @@ Todos los detalles de la herramienta se encuentan en el [manual](MANUAL_es), que
 
 Si deseas aprender a manejar la herramienta paso a paso, puedes leerte el [tutorial](TUTORIAL_es), con sencillos ejercicios y consejos para aprender a manejarla.
 
-Para seguir el desarrollo de un juego completo paso a paso, puedes ver el juego [Crónicas de Arkaland](https://github.com/cronomantic/CronicasDeArkaland) y su [diario de desarrollo](https://github.com/cronomantic/CronicasDeArkaland/wiki).
+Para seguir el desarrollo de un juego completo paso a paso, puedes ver el juego [Crónicas de Arkoland](https://github.com/cronomantic/CronicasDeArkoland) y su [diario de desarrollo](https://github.com/cronomantic/CronicasDeArkoland/wiki).
