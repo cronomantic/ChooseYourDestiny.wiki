@@ -1092,7 +1092,7 @@ El compilador de **CYD** soporta textos en formato UTF-8, pero tienes que tener 
 | 'ü'      | 28       |
 | 'Ü'      | 29       |
 
-Como puedes comprobar no están, por ejemplo, las vocales mayúsculas acentuadas. Ten en cuenta esta limitación.
+Como puedes comprobar no están, por ejemplo, las vocales mayúsculas acentuadas. El compilador transformará de forma automática las mayúsculas acentuadas por las mayúsculas sin acento.
 
 Una vez escrita una buena parte de tu aventura, y obtenido un fichero de abreviaturas, podemos empezar a programarla.
 
