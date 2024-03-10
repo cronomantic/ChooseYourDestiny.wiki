@@ -1,12 +1,15 @@
 # Manual de Choose Your Destiny
 
-El programa es un intérprete para ejecutar historias de tipo "Escoge tu propia aventura" o aventuras por opciones, para el Spectrum 48, 128, +2 y +3.
+El programa es un compilador y intérprete para ejecutar historias de tipo "Escoge tu propia aventura" o aventuras por opciones y librojuegos, para el Spectrum 48, 128, +2 y +3.
 
-Consiste una máquina virtual que va interpretando "tokens" que se encuentra durante el texto para realizar las distintas acciones interactivas y un compilador que se encarga de traducir la aventura desde un lenguaje mas "humano" con el que se escribe el guión de la aventura, a un fichero interpretable por el motor.
+Consiste una máquina virtual que va interpretando "tokens" que se encuentra durante el texto para realizar las distintas acciones interactivas y un compilador que se encarga de traducir la aventura desde un lenguaje similar a BASIC, con el que se escribe el guión de la aventura, a un fichero interpretable por el motor.
 
 Además, también puede mostrar imágenes comprimidas y almacenadas en el mismo disco, así como efectos de sonido basados en BeepFX de Shiru y melodías tipo PT3 creadas con Vortex Tracker.
 
 - [Manual de Choose Your Destiny](#manual-de-choose-your-destiny)
+  - [Requerimientos e Instalación](#requerimientos-e-instalación)
+    - [Windows](#windows)
+    - [Linux, BSDs y compatibles](#linux-bsds-y-compatibles)
   - [CYDC (Compilador)](#cydc-compilador)
   - [CSC (Compresor de Imágenes)](#csc-compresor-de-imágenes)
   - [CYD Character Set Converter](#cyd-character-set-converter)
@@ -41,6 +44,7 @@ Además, también puede mostrar imágenes comprimidas y almacenadas en el mismo 
     - [REPCHAR expression, expression](#repchar-expression-expression)
     - [TAB expression](#tab-expression)
     - [PRINT numexpression](#print-numexpression)
+    - [NEWLINE](#newline)
     - [PAGEPAUSE expression](#pagepause-expression)
     - [INK numexpression](#ink-numexpression)
     - [PAPER numexpression](#paper-numexpression)
@@ -71,6 +75,9 @@ Además, también puede mostrar imágenes comprimidas y almacenadas en el mismo 
   - [Efectos de sonido](#efectos-de-sonido)
   - [Melodías](#melodías)
   - [Cómo generar una aventura](#cómo-generar-una-aventura)
+    - [Windows](#windows-1)
+    - [Linux, BSDs,...](#linux-bsds)
+  - [Ejemplos](#ejemplos)
   - [Juego de caracteres](#juego-de-caracteres)
   - [Códigos de error](#códigos-de-error)
   - [F.A.Q](#faq)
@@ -78,6 +85,65 @@ Además, también puede mostrar imágenes comprimidas y almacenadas en el mismo 
   - [Licencia](#licencia)
 
 ---
+
+## Requerimientos e Instalación
+
+Estos son los requerimientos externos de la herramienta:
+
+* [Python 3.11 o superior](https://www.python.org/)
+* [SjAsmPlus 1.20.3 o superior](http://z00m128.github.io/sjasmplus/documentation.html)
+* [TAPTOOLS 1.0.8 o superior](http://www.seasip.info/ZX/unix.html), para ser más exactos la utilidad `mkp3fs`.
+* Descompresor de ficheros ZIP
+
+La instalación es sencilla, simplemente descomprimir el fichero ZIP correspondiente descargado de la sección [Releases](https://github.com/cronomantic/ChooseYourDestiny/releases) del repositorio.
+Si se actualiza una versión más antigua, es recomendable NO sobreescribirla. Es mejor renombrar el directorio de la versión antigua, descomprimir la nueva versión, copiar los archivos de tu aventura a la nueva versión y configurar de nuevo el guión `make_adv` para cada caso.
+
+Estas son las instrucciones más detalladas para cada sistema operativo:
+
+### Windows
+
+En este caso, está todo incluido en el paquete. Se requiere Windows 10 o superior, versión de 64 bits (32 bits no soportados).
+
+### Linux, BSDs y compatibles
+
+Para estos sistemas, los requerimientos son:
+
+* GNU/Linux / Unix / macOS / BSD con shell compatible con BASH.
+* Python 3.11 o superior
+* Todos los programas comunes del sistema (grep, cat, etc...).
+* Todos los programas requeridos para compilar programas C en el sistema (libc, libstdc++, g++, GNU make, etc...).
+* Autotools (autoconf, automake, aclocals...).
+* wget
+* git
+  
+Estos requerimientos son necesarios para compilar `SjAsmPlus` y `TAPTOOLS`, que son requeridos por la herramienta. No existe distribución en binario de estas herramientas para sistemas compatibles UNIX, con lo que se requiere compilarlas directamente. El script `make_adventure.py` requiere que ambas utilidades estén en la variable `PATH`.
+
+Debido a la heterodoxa naturaleza de las diferentes ditribuciones, me resulta imposible dar instrucciones detalladas para instalar los requerimientos en cada caso en particular, con lo que se requieren conocimientos por parte del usuario para ello.
+
+Una vez que se tengan los requerimientos, se puede proceder a instalar **SjASMPlus** con los siguientes comandos:
+
+```bash
+git clone --recursive https://github.com/z00m128/sjasmplus.git
+cd sjasmplus/
+make clean
+make
+sudo make install
+```
+
+El último comando realiza la instalación en el sistema, con lo que debe hacerse con permisos de administrador. En el caso del ejemplo, se usa `sudo`. Si no existe sudo, doas o herramienta similar, entoces tendrás que hacerlo con el usuario *root* mediante `su -` y luego `make install`.
+
+Para instalar **TAPTOOLS**, realizamos la siquiente secuencia de comandos:
+
+```bash
+wget http://www.seasip.info/ZX/taptools-1.0.8.tar.gz
+tar -xf taptools-1.0.8.tar.gz
+cd taptools-1.0.8
+./configure
+make
+sudo make install
+```
+De nuevo, cambiar el último comando con el adecuado para tu sistema.
+
 
 ## CYDC (Compilador)
 
@@ -564,6 +630,10 @@ Imprime tantos espacios como los indicados en el parámetro. Es el equivalente a
 
 Imprime el valor numérico indicado.
 
+### NEWLINE
+
+Realiza un salto de línea
+
 ### PAGEPAUSE expression
 
 Controla si al rellenar el área de texto actual, debe solicitar continuar al jugador, presentando un icono animado de espera (parámetro \<> 0) ó hace un borrado de pantalla y sigue imprimiendo (parámetro = 0).
@@ -735,19 +805,25 @@ Para añadir efectos de sonido, imágenes y melodías, consulta las secciones co
 
 El proceso es bastante simple, pero tiene algunos pasos dependientes, con lo que se recomienda usar ficheros BAT (Windows) o guiones de shell (Linux, Unix) o la utilidad Make (o similar) para acelerar el desarrollo.
 
-Como ejemplo y para Windows 10 (versión 64 bits) o superiores, se ha incluido el fichero `MakeAdv.bat` en la raíz del repositorio, que compilará la aventura de muestra incluida en el fichero `test.txt`.
+Para facilitar las cosas, se incluye un programa llamado `make_adventure.py` que realizará todas estas tareas por nosotros, además de los correspondientes scripts `make_adv.cmd` para Windows y `make_adv.sh` para UNIX para ejecutarlo.
 
-El script buscará y comprimirá automáticamente los ficheros SCR que se atengan al formato de nombre establecido (número de 0 a 255 con 3 dígitos) dentro del directorio `.\IMAGES`. Lo mismo hará con los módulos que haya dentro del directorio `.\TRACKS` que cumplan el formato de nombre. Luego compilará el fichero `test.txt` y generará el fichero `tokens.json` con las abreviaturas, si no existiese previamente. Si se desea que se vuelva a generar el fichero de abreviaturas, simplemente borrándolo hará que el script indique al compilador que lo genere de nuevo. Además buscará de forma automática si existe un fichero de efectos de sonido llamado `SFX.ASM` que debe generarse con **BeepFX**, y si existiese un fichero JSON con el juego de caracteres llamado `charset.json`, también lo utilizará.
+El programa `make_adventure.py` buscará y comprimirá automáticamente los ficheros SCR que se atengan al formato de nombre establecido (número de 0 a 255 con 3 dígitos) dentro del directorio `.\IMAGES`. Lo mismo hará con los módulos que haya dentro del directorio `.\TRACKS` que cumplan el formato de nombre. Luego compilará el fichero `test.txt` y generará el fichero `tokens.json` con las abreviaturas, si no existiese previamente. Si se desea que se vuelva a generar el fichero de abreviaturas, simplemente borrándolo hará que el script indique al compilador que lo genere de nuevo. Además buscará de forma automática si existe un fichero de efectos de sonido llamado `SFX.ASM` que debe generarse con **BeepFX**, y si existiese un fichero JSON con el juego de caracteres llamado `charset.json`, también lo utilizará.
 
-El script necesita los directorios `dist` y `tools` con su contenido para realizar el proceso. Puedes usarlo como base para crear tu propia aventura de forma sencilla. Se puede personalizar el comportamiento modificando en la cabecera del script algunas variables:
+Este programa necesita los directorios `dist` y `tools` con su contenido para realizar el proceso. Ahora se detallan las peculiaridades en cada sistema operativo:
+
+### Windows
+
+Como ejemplo se ha incluido el fichero `make_adv.cmd` en la raíz del repositorio, que compilará la aventura de muestra incluida en el fichero `test.cyd`.
+
+Puedes usarlo como base para crear tu propia aventura de forma sencilla. Se puede personalizar el comportamiento modificando en la cabecera del script algunas variables:
 
 ```batch
-REM ---- Configuration variables 
+REM ---- Configuration variables ----------
 
 REM Name of the game
 SET GAME=test
 REM This name will be used as:
-REM   - The file to compile will be test.txt with this example
+REM   - The file to compile will be test.cyd with this example
 REM   - The name of the TAP file or +3 disk image
 
 REM Target for the compiler (48k, 128k for TAP, plus3 for DSK)
@@ -757,7 +833,12 @@ REM Number of lines used on SCR files at compressing
 SET IMGLINES=192
 
 REM Loading screen
-SET LOAD_SCR=%~dp0\IMAGES\000.scr
+SET LOAD_SCR="LOAD.scr"
+
+REM Parameters for compiler
+SET CYDC_EXTRA_PARAMS=
+
+REM --------------------------------------
 ```
 
 - La variable `GAME` será el nombre del fichero txt que se compilará y el nombre del fichero DSK o TAP resultante.
@@ -770,7 +851,49 @@ SET LOAD_SCR=%~dp0\IMAGES\000.scr
 
 El guión producirá un fichero DSK o TAP (dependiendo del formato seleccionado en `TARGET`) que podrás ejecutar con tu emulador favorito. Pero si deseas acelerar más el trabajo, si te descargas [Zesarux](https://github.com/chernandezba/zesarux) y lo instalas en de la carpeta `.\tools\zesarux`, tras la compilación se ejecutará automáticamente con las opciones adecuadas.
 
-En la carpeta `examples\test` hay un ejemplo que corresponde con el ejemplo indicado en la sección de [Sintaxis](#sintaxis), y creará el fichero `test.DSK`, que se puede ejecutar con un emulador para poder probarla. Se incluye imágenes de prueba en el directorio `examples\test\IMAGES`, y una canción de prueba dentro de su directorio `examples\test\TRACKS`.
+### Linux, BSDs,...
+
+Como ejemplo se ha incluido el fichero `make_adv.sh` en la raíz del repositorio, que compilará la aventura de muestra incluida en el fichero `test.cyd`.
+
+Puedes usarlo como base para crear tu propia aventura de forma sencilla. Se puede personalizar el comportamiento modificando en la cabecera del script algunas variables:
+
+```bash
+# ---- Configuration variables ----------
+# Name of the game
+GAME="test"
+# This name will be used as:
+#   - The file to compile will be test.cyd with this example
+#   - The name of the TAP file or +3 disk image
+#
+# Target for the compiler (48k, 128k for TAP, plus3 for DSK)
+TARGET="plus3"
+#
+# Number of lines used on SCR files at compressing
+IMGLINES="192"
+#
+# Loading screen
+LOAD_SCR="./LOAD.scr"
+#
+# Parameters for compiler
+CYDC_EXTRA_PARAMS=
+# --------------------------------------
+```
+
+- La variable `GAME` será el nombre del fichero txt que se compilará y el nombre del fichero DSK o TAP resultante.
+- La variable `TARGET` es el sistema y formato de salida, con estas posibles opciones:
+  -- 48k: Genera un fichero TAP para Spectrum 48K, sin soporte de música AY.
+  -- 128k: Genera un fichero TAP para Spectrum 128K.
+  -- plus3: Genera un fichero DSK para Spectrum +3, con mayor capacidad y carga dinámica de recursos.
+- La variable `IMGLINES` es el número de líneas horizontales de los ficheros de imagen que se comprimirán. Por defecto es 192 (la pantalla completa del Spectrum)
+- La variable `LOAD_SCR` es la ruta a un fichero de tipo SCR (pantalla de Spectrum) con la pantalla que se usará durante la carga.
+
+## Ejemplos
+
+Dispones de una serie de ejemplos para comprobar las capacidades del motor y aprender de ellos:
+
+En la carpeta `examples\test` hay una muestra ampliada del ejemplo incluido en la sección de [Sintaxis](#sintaxis). Se incluye imágenes de prueba en el directorio `examples\test\IMAGES`, y una canción de prueba dentro de su directorio `examples\test\TRACKS`.
+
+En la carpeta `examples\ETPA_ejemplo` tienes un ejemplo del comienzo de un libro tipo "Elije Tu Propia Aventura" simple, que resulta algo más avanzado. Se incluyen imágenes de prueba en `examples\ETPA_ejemplo\IMAGES`
 
 ---
 

@@ -5,6 +5,8 @@
 - [Tutorial de Choose Your Destiny](#tutorial-de-choose-your-destiny)
   - [Instalación](#instalación)
     - [Windows](#windows)
+    - [Linux, BSDs, etc.](#linux-bsds-etc)
+    - [Resaltador para VSCode](#resaltador-para-vscode)
   - [Preparando nuestra primera aventura](#preparando-nuestra-primera-aventura)
   - [Formato del fichero fuente](#formato-del-fichero-fuente)
   - [Saltos y etiquetas](#saltos-y-etiquetas)
@@ -17,7 +19,8 @@
   - [Variables e indirecciones](#variables-e-indirecciones)
   - [Declaración de variables](#declaración-de-variables)
   - [Subrutinas](#subrutinas)
-  - [Declaración de etiquetas abreviada](#declaración-de-etiquetas-abreviada)
+  - [Ejecución condicional](#ejecución-condicional)
+  - [Bucles](#bucles)
   - [Compresión de textos y abreviaturas](#compresión-de-textos-y-abreviaturas)
   - [Flujo de trabajo](#flujo-de-trabajo)
   - [Versiones para los diferentes modelos de Zx Spectrum](#versiones-para-los-diferentes-modelos-de-zx-spectrum)
@@ -28,23 +31,31 @@
 
 ### Windows
 
-Para instalar en Windows 10 (64 bits) o superiores, descarga el archivo ChooseYourDestiny.Win64.zip de la sección [Releases](https://github.com/cronomantic/ChooseYourDestiny/releases) del repositorio y descomprímelo en una carpeta llamada Tutorial, que puedes crear donde creas conveniente. El guión para montar aventuras se llama `MakeAdv.bat`, tendrás que ejecutarlo para compilar la aventura. Te recomiendo hacerlo desde la línea de comandos.
+Para instalar en Windows 10 (64 bits) o superiores, descarga el archivo `ChooseYourDestiny.Win_x64.zip` de la sección [Releases](https://github.com/cronomantic/ChooseYourDestiny/releases) del repositorio y descomprímelo en una carpeta llamada Tutorial, que puedes crear donde creas conveniente. El guión para montar aventuras se llama `make_adv.cmd`, tendrás que ejecutarlo para compilar la aventura. Te recomiendo hacerlo desde la línea de comandos.
+
+### Linux, BSDs, etc.
+
+Antes tienes que cumplir los prerequistos, para ello consulta la sección relevante del [manual](MANUAL_es).
+
+Luego descarga el archivo `ChooseYourDestiny.Linux_x64.zip` de la sección [Releases](https://github.com/cronomantic/ChooseYourDestiny/releases) del repositorio y descomprímelo en una carpeta llamada Tutorial, que puedes crear donde creas conveniente. El guión para montar aventuras se llama `make_adv.cmd`, tendrás que ejecutarlo para compilar la aventura. Te recomiendo hacerlo desde la línea de comandos.
+
+### Resaltador para VSCode
 
 ---
 
 ## Preparando nuestra primera aventura
 
-Lo primero que vamos a hacer es cambiar un par de cosas para poder generar una aventura personalizada. Para ello abrimos el fichero `MakeAdv.bat` con cualquier editor de texto y vemos esto al principio:
+Lo primero que vamos a hacer es cambiar un par de cosas para poder generar una aventura personalizada. 
+
+Si estás usando Windows, abre el fichero `make_adv.cmd` con cualquier editor de texto y verás esto al principio:
 
 ```batch
-@echo off  &SETLOCAL
-
-REM ---- Configuration variables 
+REM ---- Configuration variables ----------
 
 REM Name of the game
 SET GAME=test
 REM This name will be used as:
-REM   - The file to compile will be test.txt with this example
+REM   - The file to compile will be test.cyd with this example
 REM   - The name of the TAP file or +3 disk image
 
 REM Target for the compiler (48k, 128k for TAP, plus3 for DSK)
@@ -54,20 +65,23 @@ REM Number of lines used on SCR files at compressing
 SET IMGLINES=192
 
 REM Loading screen
-SET LOAD_SCR=%~dp0\IMAGES\000.scr
+SET LOAD_SCR="LOAD.scr"
+
+REM Parameters for compiler
+SET CYDC_EXTRA_PARAMS=
+
+REM ------
 ```
 
 Lo primero que vamos a hacer es poner nuestro nombre a la aventura que vamos a crear. Por ejemplo, la llamaremos `Tutorial`:
 
 ```batch
-@echo off  &SETLOCAL
-
-REM ---- Configuration variables 
+REM ---- Configuration variables ----------
 
 REM Name of the game
-SET GAME=test
+SET GAME=Tutorial
 REM This name will be used as:
-REM   - The file to compile will be test.txt with this example
+REM   - The file to compile will be test.cyd with this example
 REM   - The name of the TAP file or +3 disk image
 
 REM Target for the compiler (48k, 128k for TAP, plus3 for DSK)
@@ -77,16 +91,45 @@ REM Number of lines used on SCR files at compressing
 SET IMGLINES=192
 
 REM Loading screen
-SET LOAD_SCR=%~dp0\IMAGES\000.scr
+SET LOAD_SCR="LOAD.scr"
+
+REM Parameters for compiler
+SET CYDC_EXTRA_PARAMS=
+
+REM ------
 ```
 
-Guardamos el fichero y ahora creamos un fichero nuevo de texto, llamado `Tutorial.txt`. En éste fichero, escribimos esto:
+Si usas otro sistema operativo, el proceso es similar con `make_adv.sh`:
+
+```bash
+# ---- Configuration variables ----------
+# Name of the game
+GAME="Tutorial"
+# This name will be used as:
+#   - The file to compile will be test.cyd with this example
+#   - The name of the TAP file or +3 disk image
+#
+# Target for the compiler (48k, 128k for TAP, plus3 for DSK)
+TARGET="plus3"
+#
+# Number of lines used on SCR files at compressing
+IMGLINES="192"
+#
+# Loading screen
+LOAD_SCR="./LOAD.scr"
+#
+# Parameters for compiler
+CYDC_EXTRA_PARAMS=
+# --------------------------------------
+```
+
+Guardamos el fichero y ahora creamos un fichero nuevo de texto, llamado `Tutorial.cyd`. En éste fichero, escribimos esto:
 
 ```
 Hola Mundo[[WAITKEY]]
 ```
 
-Y lo guardamos en el mismo sitio que `MakeAdv.bat`. Ejecutamos el fichero BAT y si todo va bien, habrá creado un fichero de disco llamado Tutorial.DSK, que puedes ejecutar con tu emulador favorito.
+Y lo guardamos en el mismo sitio que `make_adv.cmd` y `make_adv.sh`. Ejecutamos el fichero BAT y si todo va bien, habrá creado un fichero de disco llamado Tutorial.DSK, que puedes ejecutar con tu emulador favorito.
 
 ## Formato del fichero fuente
 
@@ -96,9 +139,7 @@ Al lanzar el fichero DSK resultante con un emulador, sale ésto:
 
 Vamos a analizar lo que sucede...
 
-Al realizar la carga, sale la pantalla que tenemos dentro de la carpeta IMAGES, que tiene el nombre `000.scr`. Eso es porque en el guión `MakeAdv.bat`, en la cabecera donde hemos cambiado el nombre del juego, hay otra variable llamada `LOAD_SCR` donde se ha indicado la ruta a un fichero SCR de pantalla de Spectrum que se usará durante el proceso de carga. Puedes cambiarla a otra pantalla si te apetece modificando el guión.
-
-Otra variable importante es `TARGET`, la cual indica el modelo de Spectrum y el tipo de archivo de salida a emplear. De momento usaremos el valor `plus3` para este tutorial.
+Aparte de `GAME`, otra variable importante es `TARGET`, la cual indica el modelo de Spectrum y el tipo de archivo de salida a emplear. De momento usaremos el valor `plus3` para este tutorial.
 
 Volviendo al código de la aventura, vemos que se pinta el texto *Hola Mundo* y después sale una especie de cursor. Si pulsamos la tecla `Enter` o `Space`, se reinicia el programa. Si volvemos al código:
 
@@ -239,9 +280,23 @@ Ahora la etiqueta está declarada justo antes del borrado de la pantalla, y all�
 
 El concepto de etiquetas y saltos es fundamental para comprender cómo hacer un "Elige tu propia aventura", ya que presentaremos opciones al jugador, y dependiendo de esas opciones, iremos de un lugar a otro del texto.
 
-Un importante detalle es el formato de los identificadores de etiquetas. Éstos sólo pueden ser una **secuencia de cifras y letras, sin espacios y deben empezar por una letra**. Es decir, `LABEL 1` o `LABEL La Etiqueta` no son válidos, pero `LABEL l1` o `LABEL LaEtiqueta` sí lo son. Además son sensibles al caso, es decir, que **se distinguen mayúsculas y minúsculas**, con lo que `LABEL Etiqueta` y `LABEL etiqueta` no son la misma etiqueta. Y, obviamente, no se puede declarar una etiqueta con el mismo nombre dos veces.
+Un importante detalle es el formato de los identificadores de etiquetas. Éstos sólo pueden ser una **secuencia de cifras y letras o el carácter de subrallado seguidos, y debe empezar por una letra. No se admiten acentos o la ñ**. Es decir, `LABEL 1` o `LABEL La Etiqueta` no son válidos, pero `LABEL l1` o `LABEL LaEtiqueta` sí lo son. Además son sensibles al caso, es decir, que **se distinguen mayúsculas y minúsculas**, con lo que `LABEL Etiqueta` y `LABEL etiqueta` no son la misma etiqueta. Y, obviamente, no se puede declarar una etiqueta con el mismo nombre dos veces.
 
 Por el contrario, los comandos no son sensibles al caso, es decir, que `CLEAR`, `clear` ó `Clear`, son perfectamente válidos. Sin embargo, yo recomiendo ponerlos en mayúsculas para distinguirlos mejor.
+
+A partir de la versión 0.5 se ha añadido una forma corta de declarar etiquetas, anteponiendo el carácter `#` al nombre de la etiqueta, con lo que `LABEL Etiqueta` puede escribirse como `#Etiqueta`. De tal manera, el ejemplo anterior lo podemos escribir así:
+
+```
+[[
+  INK 5
+  BRIGHT 1
+  #principio
+  CLEAR
+]]Hola Mundo[[
+  WAITKEY
+  GOTO principio
+]]
+```
 
 ---
 
@@ -338,9 +393,7 @@ Te darás cuenta que al pasar unos 10 segundos, ha mostrado *¡¡¡Estas muerto!
 Lo que hace `CHOOSE IF WAIT 500 THEN GOTO Localidad3` es lo mismo que `CHOOSE`, activar la selección de opciones, pero con la salvedad que también realiza una cuenta atrás, en este caso desde 500. Si dicha cuenta atrás llega a cero sin seleccionarse nada, entonces se hace el salto a la etiqueta indicada; en este caso *Localidad3*.
 El contador funciona en base a los fotogramas del Spectrum, es decir, 1/50 de segundo, con lo que 500/50 = 10 segundos. Esto lo veremos en el siguiente capítulo.
 
-Con esto ya tenemos las base para hacer un "Elije tu propia aventura" básico. Pero todavía tenemos muchas más posibilidades que explorar...
-
-**Novedad en la versión 0.5 o superiores**: Para facilitar la escritura y la legibilidad del código, se ha includo una forma abreviada de declarar etiquetas. Simplemente anteponiendo un `#` al nombre de la etiqueta sirve para declararla. De tal forma, el código del anterior ejemplo quedaría así con esta modalidad:
+De nuevo, el código anterior lo podríamos reescribir así con la forma acortada de las etiquetas:
 
 ```
 [[ /* Pone colores de pantalla y la borra */
@@ -361,6 +414,10 @@ Con esto ya tenemos las base para hacer un "Elije tu propia aventura" básico. P
 [[ GOTO Final]]
 [[ #Final : WAITKEY: END ]]
 ```
+
+A partir de este momento, usaré la forma abreviada para las etiquetas.
+
+Con esto ya tenemos las base para hacer un "Elije tu propia aventura" básico. Pero todavía tenemos muchas más posibilidades que explorar...
 
 ---
 
@@ -436,7 +493,7 @@ Puedes ver que las palabras que no caben en su renglón, continúan en la línea
 
 Cuando el cursor de impresión llega a la última línea y debe pasar a la siguiente, se borra la pantalla y sigue imprimiendo desde el origen de la pantalla, arriba a la izquierda; excepto si se usa el comando `PAGEPAUSE`, que genera una espera de confirmación antes de borrar la pantalla.
 
-Podemos maquetar la pantalla adecuadamente usando espacios y saltos de línea según convenga, pero si queremos hacer una sangría o tabulaciones, dispones del comando `TAB pos`, que desplaza el cursor tantas posiciones a la derecha como indicadas en el parámetro:
+Podemos maquetar la pantalla adecuadamente usando espacios y saltos de línea según convenga, pero si queremos hacer una sangría o tabulaciones, dispones del comando `TAB pos`, que imprime tantos espacios como los indicados en el parámetro:
 
 ```
 [[ /* Pone colores de pantalla y la borra */
@@ -451,9 +508,58 @@ Podemos maquetar la pantalla adecuadamente usando espacios y saltos de línea se
 
 ![Ejemplo de TAB](assets/tut011.png)
 
-Notarás que el texto de arriba no *parece* cuadrar con el de abajo en 5 posiciones. Esto trae a colación un punto importante. La pantalla del Spectrum tiene, de forma natural, 32 caracteres por línea, que es algo insuficiente para textos largos. CYD soporta fuentes de ancho variable y la que tiene por defecto usa caracteres de 6x8, lo que nos permite tener 42 caracteres por línea, pero esto ocasiona que no coincida con la rejilla de atributos del Spectrum, que es 8x8, y haya "colour clash" o choque de atributos.
+El comand `TAB` nos permite ahorrar memoria, ya que si queremos imprimir 10 espacios, consumirán más esos 10 espacios que usar el comando `TAB 10`.
 
-Por este motivo, `TAB` y todos los comandos que ahora explicaré, tienen un sistema de coordenadas basadas en caracteres de 8x8 píxeles, es decir, 32 columnas y 24 filas, contadas de 0 a 31 y 0 a 23 respectivamente.
+De la misma manera, tenemos el comando `REPCHAR` para imprimir cualquier carácter de forma repetida:
+
+```
+[[ /* Pone colores de pantalla y la borra */
+   PAPER 0    /* Color de fondo negro  */
+   INK   7    /* Color de texto blanco */
+   BORDER 0   /* Borde de color negro  */
+   CLEAR      /* Borramos la pantalla*/
+   PAGEPAUSE 1
+]]Texto normal
+[[ TAB 5 ]]Texto 5 posiciones a la derecha.
+[[ REPCHAR 35, 10 ]]
+[[ WAITKEY: END ]]
+```
+
+![Ejemplo de REPCHAR](assets/tut033.png)
+
+Esto repite el carácter número 35 (la almohadilla), 10 veces. Y si queremos imprimirlo sólo una vez, tenemos el comando `CHAR`:
+
+```
+[[ /* Pone colores de pantalla y la borra */
+   PAPER 0    /* Color de fondo negro  */
+   INK   7    /* Color de texto blanco */
+   BORDER 0   /* Borde de color negro  */
+   CLEAR      /* Borramos la pantalla*/
+   PAGEPAUSE 1
+]]Texto normal
+[[ TAB 5 ]]Texto 5 posiciones a la derecha.
+[[ REPCHAR 35, 10 ]]
+[[ CHAR 35 ]]
+[[ WAITKEY: END ]]
+```
+
+![Ejemplo de REPCHAR](assets/tut034.png)
+
+Y para hacer un salto de línea, el comando `NEWLINE`:
+
+```
+[[ /* Pone colores de pantalla y la borra */
+   PAPER 0    /* Color de fondo negro  */
+   INK   7    /* Color de texto blanco */
+   BORDER 0   /* Borde de color negro  */
+   CLEAR      /* Borramos la pantalla*/
+   PAGEPAUSE 1
+]]Texto normal
+[[ TAB 5 ]]Texto 5 posiciones a la derecha.
+[[ NEWLINE : REPCHAR 35, 10 ]]
+[[ CHAR 35 ]]
+[[ WAITKEY: END ]]
+```
 
 Vamos ahora a ver un comando para situar el cursor de impresión en cualquier punto de la pantalla. Con el comando `AT columna,fila`, podemos indicar las coordenadas donde queremos colocar el cursor para seguir imprimiendo. Vamos a verlo con éste ejemplo:
 
@@ -516,6 +622,10 @@ Texto abajo
 ![Ejemplo de coordenadas MARGINS](assets/tut014.png)
 
 Si no lo has visto, pues que las coordenadas de `AT` no son, en este caso, las coordenadas de pantalla. Las coordenadas de `AT` **son siempre relativas al origen del área de impresión**. Cuando teníamos definida el área como la pantalla completa, pues correspondía con las coordenadas de la pantalla, (0,0). Ahora son relativas al nuevo origen, (0,10), lo que mandaría el cursor a la posición (5,10) en pantalla.
+
+La pantalla del Spectrum tiene, de forma natural, 32 caracteres por línea, que es algo insuficiente para textos largos. CYD soporta fuentes de ancho variable y la que tiene por defecto usa caracteres de 6x8, lo que nos permite tener 42 caracteres por línea, pero esto ocasiona que no coincida con la rejilla de atributos del Spectrum, que es 8x8, y haya "colour clash" o choque de atributos.
+
+Por este motivo, `AT` y `MARGINS`, tienen un sistema de coordenadas basadas en caracteres de 8x8 píxeles, es decir, 32 columnas y 24 filas, contadas de 0 a 31 y 0 a 23 respectivamente.
 
 Por último, vamos a ver un problema de choque de atributos con este ejemplo:
 
@@ -600,7 +710,7 @@ Otra cosa que te puede extrañar es ¿por qué los comandos de cargar la imagen 
 
 De momento, quédate que primero necesitas `PICTURE 3`, para cargar la imagen `003.CSC`, por ejemplo, y después `DISPLAY 1` para mostrarla. Hay que destacar que sólo podemos cargar una imagen a la vez, con lo que si cargamos otra imagen, la que ya estuviese cargada se borrará, y una imagen cargada la podemos mostrar tantas veces como queramos. Y tendrás un bonito error si intentas cargar una imagen que no exista en el disco o en memoria, o al mostrar una imagen sin cargarla antes.
 
-Al visualizar imágenes hay que tener en cuenta que siempre se sobrescribirá lo que ya hubiese en pantalla. El comportamiento por defecto es cargar imágenes a pantalla completa (192 líneas), pero podemos editar el número de líneas a cargar modificando el valor de la variable `IMGLINES` en el guion `MakeAdv.bat`:
+Al visualizar imágenes hay que tener en cuenta que siempre se sobrescribirá lo que ya hubiese en pantalla. El comportamiento por defecto es cargar imágenes a pantalla completa (192 líneas), pero podemos editar el número de líneas a cargar modificando el valor de la variable `IMGLINES` en el guion `make_adv.cmd`:
 
 ```batch
 REM Number of lines used on SCR files at compressing
@@ -676,7 +786,7 @@ Ahora viene lo importante, **tenemos que dejar siempre marcadas la opción `Asse
 
 ![Opciones para BeepFx](assets/tut023.png)
 
-Le damos al botón `Compile` y nos sale un diálogo para guardar el fichero. **Lo tenemos que llamar `SFX.ASM`** y lo guardamos en la carpeta donde estemos desarrollando nuestra aventura. Cuando ejecutemos el guion `MakeAdv.bat`. Si éste encuentra en su mismo directorio el fichero `SFX.ASM`, lo incluirá automáticamente en el fichero resultante y lo podremos usar desde el motor.
+Le damos al botón `Compile` y nos sale un diálogo para guardar el fichero. **Lo tenemos que llamar `SFX.ASM`** y lo guardamos en la carpeta donde estemos desarrollando nuestra aventura. Cuando ejecutemos el guion `make_adv.cmd`. Si éste encuentra en su mismo directorio el fichero `SFX.ASM`, lo incluirá automáticamente en el fichero resultante y lo podremos usar desde el motor.
 
 Vamos a poner un ejemplo, pon esto como código de la aventura:
 
@@ -714,7 +824,7 @@ Una peculiaridad del comando SFX es que, al contrario que las imágenes, si el f
 ## Música (AY)
 
 CYD también permite tocar música usando el chip AY, usando módulos creados con Vortex Tracker, en formato `PT3`.
-El funcionamiento es intencionadamente similar al de las imágenes. Los nombres de los ficheros de los módulos tienen que ser números de 3 dígitos con la extensión `.PT3`, de tal manera que sean `000.PT3`, `001.PT3` y así sucesivamente, e incluirse en el disco. Para facilitar la tarea, el guion `MakeAdv.bat` lo hará por nosotros con todos los ficheros que cumplan ésta nomenclatura y se encuentren dentro de la carpeta `.\TRACKS`.
+El funcionamiento es intencionadamente similar al de las imágenes. Los nombres de los ficheros de los módulos tienen que ser números de 3 dígitos con la extensión `.PT3`, de tal manera que sean `000.PT3`, `001.PT3` y así sucesivamente, e incluirse en el disco. Para facilitar la tarea, el guion `make_adv.cmd` lo hará por nosotros con todos los ficheros que cumplan ésta nomenclatura y se encuentren dentro de la carpeta `.\TRACKS`.
 
 Los comandos que disponemos también son similares a los comandos de manejo de imágenes. Con el comando `TRACK`, cargamos desde disco en memoria un módulo de música, de tal manera que con `TRACK 0`, cargaríamos el módulo `000.PT3`, con `TRACK 1` cargaríamos `001.PT3`, etc.
 
@@ -748,7 +858,7 @@ Este es el resultado:
 
 Lo primero que vemos nuevo es esto `SET 1 TO 5`, con esto le estamos indicando al motor que guarde el valor 5 dentro de la variable número 1. Y como consecuencia, con `PRINT @1` le estamos indicando que muestre el valor de la variable 1 en pantalla.
 
-Una cosa que habrás notado es que `PRINT` pone una arroba delante del número de variable. A eso le llamamos *indirección*. Para explicarlo mejor, quítale la arroba de tal manera que quede esto:
+Una cosa que habrás notado es que `PRINT` pone una arroba delante del número de variable. La arroba es el indicador de variable. Para explicarlo mejor, quítale la arroba de tal manera que quede esto:
 
 ```
 [[ /* Pone colores de pantalla y la borra */
@@ -762,9 +872,9 @@ Una cosa que habrás notado es que `PRINT` pone una arroba delante del número d
 
 Este es el resultado si lo ejecutamos así:
 
-![Indirección](assets/tut025.png)
+![Variables2](assets/tut025.png)
 
-¡Vaya! Pues eso es lo que es la indirección, cuando pones una arroba delante, significa **coge el valor de la variable cuyo número indico detrás**. Si has consultado el [manual](MANUAL_es.md), habrás visto que casi todos los  comandos tienen parámetros directos e indirectos, donde en el primer caso pones un valor específico y en el segundo indicas la variable donde debe coger su valor.
+¡Vaya! Lo que pasa es que cuando pones una arroba delante, significa **coge el valor de la variable cuyo número indico detrás**. Si has consultado el [manual](MANUAL_es.md), habrás visto que casi todos los comandos admiten expresiones con variables.
 
 Por eso, con `PRINT 1`, lo que estás indicando es "Imprime el valor 1", pero con `PRINT @1`, lo que se indica es "Imprime el contenido de la variable 1".
 
@@ -798,7 +908,7 @@ Ahora vamos a ver un ejemplo más práctico de las variables, que pondrá a prue
    INK   7    /* Color de texto blanco */
    PAGEPAUSE 1
    SET 0 TO 0
-   LABEL Inicio
+   #Inicio
    CLEAR
 ]]Tienes [[PRINT @0]] gamusinos.
 Necesitas 10 gamusinos para poder salir...
@@ -810,15 +920,15 @@ Necesitas 10 gamusinos para poder salir...
    IF 0 <> 10 THEN GOTO Escoger
    OPTION GOTO Final]]Salir.
 [[
-   LABEL Escoger  
+   #Escoger  
    CHOOSE
-   LABEL Suma1
+   #Suma1
    SET 0 TO @0 + 1
    GOTO Inicio
-   LABEL Resta1
+   #Resta1
    SET 0 TO @0 - 1
    GOTO Inicio
-   LABEL Final]]¡Gracias por jugar![[WAITKEY : END]]
+   #Final]]¡Gracias por jugar![[WAITKEY : END]]
 ```
 
 Nos presenta este menú:
@@ -850,7 +960,7 @@ Viendo este programa, puede resultar bastante críptico:
    INK   7    /* Color de texto blanco */
    PAGEPAUSE 1
    SET 0 TO 0
-   LABEL Inicio
+   #Inicio
    CLEAR
 ]]Tienes [[PRINT @0]] gamusinos.
 Necesitas 10 gamusinos para poder salir...
@@ -862,15 +972,15 @@ Necesitas 10 gamusinos para poder salir...
    IF 0 <> 10 THEN GOTO Escoger
    OPTION GOTO Final]]Salir.
 [[
-   LABEL Escoger  
+   #Escoger  
    CHOOSE
-   LABEL Suma1
+   #Suma1
    SET 0 TO @0 + 1
    GOTO Inicio
-   LABEL Resta1
+   #Resta1
    SET 0 TO @0 - 1
    GOTO Inicio
-   LABEL Final]]¡Gracias por jugar![[WAITKEY : END]]
+   #Final]]¡Gracias por jugar![[WAITKEY : END]]
 ```
 
 Lo primero que vamos a hacer es declarar una variable, es decir, darle un nombre o alias a uno de los flags para referirnos por su nombre. Vamos a verlo:
@@ -884,7 +994,7 @@ Lo primero que vamos a hacer es declarar una variable, es decir, darle un nombre
    PAGEPAUSE 1
    DECLARE 0 AS NumGamusinos
    SET NumGamusinos TO 0
-   LABEL Inicio
+   #Inicio
    CLEAR
 ]]Tienes [[PRINT @NumGamusinos]] gamusinos.
 Necesitas 10 gamusinos para poder salir...
@@ -896,15 +1006,15 @@ Necesitas 10 gamusinos para poder salir...
    IF 0 <> 10 THEN GOTO Escoger
    OPTION GOTO Final]]Salir.
 [[
-   LABEL Escoger  
+   #Escoger  
    CHOOSE
-   LABEL Suma1
+   #Suma1
    SET NumGamusinos TO @NumGamusinos + 1
    GOTO Inicio
-   LABEL Resta1
+   #Resta1
    SET NumGamusinos TO @NumGamusinos - 1
    GOTO Inicio
-   LABEL Final]]¡Gracias por jugar![[WAITKEY : END]]
+   #Final]]¡Gracias por jugar![[WAITKEY : END]]
 ```
 
 Esto está mucho mejor, con `DECLARE 0 AS NumGamusinos` lo que le estamos indicando al compilador que, a partir de este momento, la variable 0 se llamará NumGamusinos, y podremos usar ese nombre en su lugar. Con esto podemos dar un nombre significativo a los flags. Ten en cuenta además lo siguiente:
@@ -930,7 +1040,7 @@ Como siempre, vamos a verlo con un ejemplo simple para entenderlo:
    PAGEPAUSE 1
    DECLARE 0 AS NumGamusinos
    SET NumGamusinos TO 0
-   LABEL Inicio
+   #Inicio
    CLEAR]]Tienes [[GOSUB ImprimirGamusimos]].
 ¿Qué haces?
 
@@ -938,20 +1048,20 @@ Como siempre, vamos a verlo con un ejemplo simple para entenderlo:
 [[OPTION GOTO Resta1]]Dejo 1 gamusino.
 [[OPTION GOTO Final]]Salir.
 [[
-   LABEL Escoger  
+   #Escoger  
    CHOOSE
-   LABEL Suma1
+   #Suma1
    SET NumGamusinos TO @NumGamusinos + 1
    GOTO Inicio
-   LABEL Resta1
+   #Resta1
    SET NumGamusinos TO @NumGamusinos - 1
    GOTO Inicio
-   LABEL Final]]¡Gracias por jugar!
+   #Final]]¡Gracias por jugar!
 Al final te quedas con [[GOSUB ImprimirGamusimos]].[[
    WAITKEY
    END
    /* Subrutina de impresión de gamusinos*/
-   LABEL ImprimirGamusimos : PRINT @NumGamusinos]] gamusinos[[RETURN]]
+   #ImprimirGamusimos : PRINT @NumGamusinos]] gamusinos[[RETURN]]
 ```
 
 El ejemplo de los Gamusinos otra vez... Pero esta vez hacemos la impresión del número de Gamusinos dos veces, cuando elegimos una opción y al final del todo.
@@ -970,45 +1080,9 @@ Como ya he indicado, `GOSUB ImprimirGamusinos`, lo que hace es hacer un salto a 
 
 Una cosa que hay que fijarse es que la subrutina está al final, después de `END`. Esto es así para que no se ejecute sin que la llamemos explícitamente. Ten en cuenta que el intérprete no diferencia una subrutina de código "normal", y si llega a ese punto la ejecutará y hará un `RETURN` inválido al final. Por ello, recomiendo para evitar estas situaciones, situarlas al final después de un `END`, o usar un `GOTO` delante para saltarla en el caso de que accidentalmente llegue a ella.
 
-Y ahora, como ya es costumbre, las aclaraciones y excepciones. Las subrutinas pueden anidarse, es decir, se puede llamar a una subrutina dentro de otra. Se almacenarán en la pila las direcciones de retorno en orden inverso, pero **CUIDADO, la pila sólo soporta 16 direcciones como máximo**. Esto quiere decir que no puedes superar más de 16 niveles de anidamiento. Y como ya expliqué en el párrafo anterior, si se hace un `RETURN` sin un `GOSUB` previo, tendrás como mínimo un error, y como máximo, comportamiento erróneo.
+Y ahora, como ya es costumbre, las aclaraciones y excepciones. Las subrutinas pueden anidarse, es decir, se puede llamar a una subrutina dentro de otra. Se almacenarán en la pila las direcciones de retorno en orden inverso, pero **CUIDADO, la pila tiene un límite**. Esto quiere decir tienes un límite de anidamiento. Y como ya expliqué en el párrafo anterior, si se hace un `RETURN` sin un `GOSUB` previo, tendrás como mínimo un error, y como máximo, comportamiento erróneo.
 
-Por lo general, el momento idóneo para llamar a una subrutina es cuando se realiza una elección de un menú. Con lo que se ha incluido la variante `OPTION GOSUB Etiqueta`, que lo que hará si se elige esa opción es hacer una llamada a la correspondiente subrutina. Cuando llegue al `RETURN` (¡recuerda siempre acabar las subrutinas con él!), retomará la ejecución justo después del `CHOOSE` de dicha opción. Por coherencia, también se han añadido las correspondientes variantes `GOSUB` para los `IF`. Consulta el manual para más información. Con nuestro nuevo conocimiento, vamos a ajustar nuestro código:
-
-```
-[[ /* Pone colores de pantalla y la borra */
-   PAPER 0    /* Color de fondo negro  */
-   BORDER 0   /* Borde de color negro  */
-   INK   7    /* Color de texto blanco */
-   PAGEPAUSE 1
-   DECLARE 0 AS NumGamusinos
-   SET NumGamusinos TO 0
-   LABEL Inicio
-   CLEAR]]Tienes [[GOSUB ImprimirGamusimos]].
-¿Qué haces?
-
-[[OPTION GOSUB Suma1]]Cojo 1 gamusino.
-[[OPTION GOSUB Resta1]]Dejo 1 gamusino.
-[[OPTION GOTO Final]]Salir.
-[[
-   CHOOSE
-   GOTO Inicio
-   LABEL Final]]¡Gracias por jugar!
-Al final te quedas con [[GOSUB ImprimirGamusimos]].[[
-   WAITKEY
-   END
-   /* Subrutina de impresión de gamusinos*/
-   LABEL ImprimirGamusimos : PRINT @NumGamusinos]] gamusinos[[RETURN
-   /* Subrutina de suma*/
-   LABEL Suma1 : SET NumGamusinos TO @NumGamusinos + 1 : RETURN
-   /* Subrutina de resta */
-   LABEL Resta1 : SET NumGamusinos TO @NumGamusinos - 1 : RETURN
-   ]]
-```
----
-
-## Declaración de etiquetas abreviada
-
-Nuestro código va a depender de **muchas** etiquetas, y declararlas poniendo `LABEL` continuamente puede ser tedioso. Desde la versión 0.5 se permiten declarar etiquetas de forma abreviada. Para ello, en vez de usar `LABEL Etiqueta`, se puede usar `#Etiqueta`, es decir, prefijar con `#` el nombre de la etiqueta a declarar. Con ello, el código de nuestro ejemplo lo podemos dejar así:
+Por lo general, el momento idóneo para llamar a una subrutina es cuando se realiza una elección de un menú. Con lo que se ha incluido la variante `OPTION GOSUB Etiqueta`, que lo que hará si se elige esa opción es hacer una llamada a la correspondiente subrutina. Cuando llegue al `RETURN` (¡recuerda siempre acabar las subrutinas con él!), retomará la ejecución justo después del `CHOOSE` de dicha opción. Con nuestro nuevo conocimiento, vamos a ajustar nuestro código:
 
 ```
 [[ /* Pone colores de pantalla y la borra */
@@ -1040,8 +1114,139 @@ Al final te quedas con [[GOSUB ImprimirGamusimos]].[[
    #Resta1 : SET NumGamusinos TO @NumGamusinos - 1 : RETURN
    ]]
 ```
+---
 
-Que resulta bastante más legible.
+## Ejecución condicional
+
+El el siguiente ejemplo vamos a usar la estructura `IF ... THEN ... ENDIF` para ilustrar su funcionamiento:
+Copia lo siguiente en `Tutorial.cyd`:
+
+```cyd
+[[ /* Pone colores de pantalla y la borra */
+   PAPER 0    /* Color de fondo negro  */
+   BORDER 0   /* Borde de color negro  */
+   INK   7    /* Color de texto blanco */
+   PAGEPAUSE 1
+   DECLARE 0 AS NumGamusinos
+   SET NumGamusinos TO 0
+   #Inicio
+   CLEAR]]Tienes [[GOSUB ImprimirGamusimos]].
+¿Qué haces?
+
+[[OPTION GOSUB Suma1]]Cojo 1 gamusino.
+[[OPTION GOSUB Resta1]]Dejo 1 gamusino.
+[[ IF @NumGamusinos = 10 THEN
+   OPTION GOTO Final]]Salir.
+[[
+   ENDIF
+   CHOOSE
+   GOTO Inicio
+   #Final]]¡Gracias por jugar!
+Al final te quedas con [[GOSUB ImprimirGamusimos]].[[
+   WAITKEY
+   END
+   /* Subrutina de impresión de gamusinos*/
+   #ImprimirGamusimos : PRINT @NumGamusinos]] gamusinos[[RETURN
+   /* Subrutina de suma*/
+   #Suma1 : SET NumGamusinos TO @NumGamusinos + 1 : RETURN
+   /* Subrutina de resta */
+   #Resta1 : SET NumGamusinos TO @NumGamusinos - 1 : RETURN
+   ]]
+```
+
+![Ifs](assets/tut036.png)
+
+Curioso... ahora no podemos salir...
+
+![Ifs2](assets/tut037.png)
+
+...¡hasta que tengamos 10 gamusinos! ¿Qué sucede?
+
+La respuesta es el `IF @NumGamusinos = 10 THEN ... ENDIF`, si se cumple la condición de que tengamos 10 gamusinos, se ejecuta lo que haya entre el `THEN` y el `ENDIF`, y en caso contrario lo saltará.
+
+Fíjate que no sólo se salta el comando de opción para salir; también se salta el texto posterior y, por tanto, tampoco lo muestra.
+
+Ahora voy a cambiar a `IF @NumGamusinos = 10 THEN ... ELSE ... ENDIF`. Lo que hacemos es añadir otro bloque de código, que se ejecuta si *NO* se cumple la condición. En este caso vamos a añadir otro IF que nos diga lo que tenemos que hacer:
+
+```cyd
+[[ /* Pone colores de pantalla y la borra */
+   PAPER 0    /* Color de fondo negro  */
+   BORDER 0   /* Borde de color negro  */
+   INK   7    /* Color de texto blanco */
+   PAGEPAUSE 1
+   DECLARE 0 AS NumGamusinos
+   SET NumGamusinos TO 0
+   #Inicio
+   CLEAR]]Tienes [[GOSUB ImprimirGamusimos]].
+¿Qué haces?
+
+[[OPTION GOSUB Suma1]]Cojo 1 gamusino.
+[[OPTION GOSUB Resta1]]Dejo 1 gamusino.
+[[ IF @NumGamusinos = 10 THEN
+   OPTION GOTO Final]]Salir.
+[[ ELSE IF @NumGamusinos < 10 THEN ]]
+Necesitas más gamusinos
+[[ ELSE ]]
+Te sobran gamusinos
+[[ ENDIF
+   ENDIF
+   CHOOSE
+   GOTO Inicio
+   #Final]]¡Gracias por jugar!
+Al final te quedas con [[GOSUB ImprimirGamusimos]].[[
+   WAITKEY
+   END
+   /* Subrutina de impresión de gamusinos*/
+   #ImprimirGamusimos : PRINT @NumGamusinos]] gamusinos[[RETURN
+   /* Subrutina de suma*/
+   #Suma1 : SET NumGamusinos TO @NumGamusinos + 1 : RETURN
+   /* Subrutina de resta */
+   #Resta1 : SET NumGamusinos TO @NumGamusinos - 1 : RETURN
+   ]]
+```
+
+Si estamos por debajo:
+
+![Ifs2](assets/tut038.png)
+
+Y si estamos por encima:
+
+![Ifs3](assets/tut039.png)
+
+Esto nos permite, junto con `GOTO` y `GOSUB`, controlar el **flujo del programa**.
+
+## Bucles
+
+Para hacer que ciertas partes del código se repita mientras se cumpla una condición tenemos `WHILE (cond) ... WEND`:
+
+```
+[[ /* Pone colores de pantalla y la borra */
+   PAPER 0    /* Color de fondo negro  */
+   BORDER 0   /* Borde de color negro  */
+   INK   7    /* Color de texto blanco */
+   PAGEPAUSE 1
+]]Contamos hasta 10:
+[[
+   DECLARE 0 AS cnt
+   SET cnt TO 1
+   WHILE (@cnt < 11)
+      PRINT @cnt
+      TAB 1
+      SET cnt TO @cnt + 1
+   WEND
+]]
+Hecho[[WAITKEY]]
+```
+
+En este ejemplo, inicio la variable *cnt* a 1, y al empezar el bucle, comprueba la condición de que la variable sea menor que 11, mientras se cumpla, se ejecuta lo que hay hasta `WEND`. Cada vez que se ejecuta el bucle, imprimimos el valor de la variable, ponemos un espacio con `TAB 1` e incrementamos su valor en 1. Cuando llegue a 11, deja de ejecutarse y continúa con lo que haya después del `WEND`.
+
+Y ya cuenta del uno al 10:
+
+![While](assets/tut040.png)
+
+Es importante definir bien las condiciones de entrada y salida, y tener en cuenta que la verificación de la condición del blucle se realiza siempre **al principio** de cada iteración.
+
+Con la adición del bucle, podemos implementar casi cualquier cosa con el lenguaje de CYD.
 
 ---
 
@@ -1049,7 +1254,7 @@ Que resulta bastante más legible.
 
 Para ahorrar espacio en disco, el compilador realiza una compresión de los textos, buscando las subcadenas más comunes en el mismo y sustituyéndolas por "tokens" o abreviaturas.
 
-El guion `MakeAdv.bat` hará que el compilador busque las abreviaturas si no encuentra un fichero de nombre `tokens.json` en su carpeta, y guardará las abreviaturas encontradas en un fichero con dicho nombre. Por el contrario, si encuentra este fichero, se lo pasará como parámetro al compilador para que utilice las abreviaturas contenidas en él. Para que vuelva a buscar abreviaturas de nuevo, simplemente con borrar el fichero `tokens.json` antes de ejecutarlo.
+El guion `make_adv.cmd` hará que el compilador busque las abreviaturas si no encuentra un fichero de nombre `tokens.json` en su carpeta, y guardará las abreviaturas encontradas en un fichero con dicho nombre. Por el contrario, si encuentra este fichero, se lo pasará como parámetro al compilador para que utilice las abreviaturas contenidas en él. Para que vuelva a buscar abreviaturas de nuevo, simplemente con borrar el fichero `tokens.json` antes de ejecutarlo.
 
 El proceso de búsqueda de abreviaturas puede ser muy costoso conforme se incrementa la cantidad de texto en la aventura. Mi consejo es escribir el guion de la aventura *antes* de ponernos a programar y ponerlo todo en un fichero de texto que le pasaremos al compilador, para que nos genere un fichero de abreviaturas adecuado. Una vez lo tengamos, ya podemos ir añadiendo comandos a dicho texto para ir dando forma a la aventura.  Una vez que ya la tengas *casi* finalizada, puedes volver a generar abreviaturas para ver si se puede rascar algo más de espacio.
 
@@ -1130,7 +1335,7 @@ Las versiones para TAP cargarán todo (textos, imágenes) de una sola vez. Esto 
 
 El espacio disponible variará dependiendo de la aventura y de los recursos extra a utilizar ya que si se obvian músicas y efectos de sonido, el tamaño del interprete se reducirá, dejando más espacio para textos e imágenes. Como promedio, calcula que tendrás unos 96 Kb disponibles en los modelos de 128K y unos 24 Kb en los modelos de 40K. Por este motivo, la versión de 48K no incluye soporte para melodías AY.
 
-Si usas el guión `MakeAdv.bat`, para cambiar el modelo, simplemente tienes que cambiar la variable `TARGET` por los valores `48k` o `128k` si quieres generar los TAPs para los modelos correspondientes. Por ejemplo, si queremos crear una versión de nuestro tutorial para Spectrum 128k:
+Si usas el guión `make_adv.cmd`, para cambiar el modelo, simplemente tienes que cambiar la variable `TARGET` por los valores `48k` o `128k` si quieres generar los TAPs para los modelos correspondientes. Por ejemplo, si queremos crear una versión de nuestro tutorial para Spectrum 128k:
 
 ```batch
 @echo off  &SETLOCAL
