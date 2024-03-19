@@ -5,7 +5,7 @@
 - [Tutorial de Choose Your Destiny](#tutorial-de-choose-your-destiny)
   - [Instalación](#instalación)
     - [Windows](#windows)
-    - [Linux, BSDs, etc.](#linux-bsds-etc)
+    - [Linux, BSDs, etc. (Experimental)](#linux-bsds-etc-experimental)
     - [Resaltador para VSCode](#resaltador-para-vscode)
   - [Preparando nuestra primera aventura](#preparando-nuestra-primera-aventura)
   - [Formato del fichero fuente](#formato-del-fichero-fuente)
@@ -33,7 +33,7 @@
 
 Para instalar en Windows 10 (64 bits) o superiores, descarga el archivo `ChooseYourDestiny.Win_x64.zip` de la sección [Releases](https://github.com/cronomantic/ChooseYourDestiny/releases) del repositorio y descomprímelo en una carpeta llamada Tutorial, que puedes crear donde creas conveniente. El guión para montar aventuras se llama `make_adv.cmd`, tendrás que ejecutarlo para compilar la aventura. Te recomiendo hacerlo desde la línea de comandos.
 
-### Linux, BSDs, etc.
+### Linux, BSDs, etc. (Experimental)
 
 Antes tienes que cumplir los prerequistos, para ello consulta la sección relevante del [manual](MANUAL_es).
 
