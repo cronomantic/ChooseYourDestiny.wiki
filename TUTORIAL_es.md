@@ -31,13 +31,13 @@
 
 ### Windows
 
-Para instalar en Windows 10 (64 bits) o superiores, descarga el archivo `ChooseYourDestiny.Win_x64.zip` de la sección [Releases](https://github.com/cronomantic/ChooseYourDestiny/releases) del repositorio y descomprímelo en una carpeta llamada Tutorial, que puedes crear donde creas conveniente. El guión para montar aventuras se llama `make_adv.cmd`, tendrás que ejecutarlo para compilar la aventura. Te recomiendo hacerlo desde la línea de comandos.
+Para instalar en Windows 10 (64 bits) o superiores, descarga el archivo `ChooseYourDestiny.Win_x64.zip` de la sección [Releases](https://github.com/cronomantic/ChooseYourDestiny/releases) del repositorio y descomprímelo en una carpeta llamada Tutorial, que puedes crear donde creas conveniente. El guion para montar aventuras se llama `make_adv.cmd`, tendrás que ejecutarlo para compilar la aventura. Te recomiendo hacerlo desde la línea de comandos.
 
 ### Linux, BSDs, etc. (Experimental)
 
-Antes tienes que cumplir los prerequistos, para ello consulta la sección relevante del [manual](MANUAL_es).
+Antes tienes que cumplir los prerrequisitos, para ello consulta la sección relevante del [manual](MANUAL_es).
 
-Luego descarga el archivo `ChooseYourDestiny.Linux_x64.zip` de la sección [Releases](https://github.com/cronomantic/ChooseYourDestiny/releases) del repositorio y descomprímelo en una carpeta llamada Tutorial, que puedes crear donde creas conveniente. El guión para montar aventuras se llama `make_adv.cmd`, tendrás que ejecutarlo para compilar la aventura. Te recomiendo hacerlo desde la línea de comandos.
+Luego descarga el archivo `ChooseYourDestiny.Linux_x64.zip` de la sección [Releases](https://github.com/cronomantic/ChooseYourDestiny/releases) del repositorio y descomprímelo en una carpeta llamada Tutorial, que puedes crear donde creas conveniente. El guion para montar aventuras se llama `make_adv.cmd`, tendrás que ejecutarlo para compilar la aventura. Te recomiendo hacerlo desde la línea de comandos.
 
 ### Resaltador para VSCode
 
@@ -133,7 +133,7 @@ Y lo guardamos en el mismo sitio que `make_adv.cmd` y `make_adv.sh`. Ejecutamos 
 
 ## Formato del fichero fuente
 
-Al lanzar el fichero DSK resultante con un emulador, sale ésto:
+Al lanzar el fichero DSK resultante con un emulador, sale esto:
 
 ![Pantalla 1](assets/tut001.png)
 
@@ -169,7 +169,7 @@ Si compilamos y cargamos de nuevo, vemos que ahora el icono está en la siguient
 
 Eso es debido a que el salto de línea, al estar fuera de los dobles corchetes, es considerado texto imprimible y, por tanto, el icono de espera pasa a la siguiente línea. Ten en cuenta estas situaciones cuando escribas la aventura.
 
-Dejemos de momento esto como estaba y vamos a añadir más comandos. Teclea ésto dentro de `Tutorial.txt`:
+Dejemos de momento esto como estaba y vamos a añadir más comandos. Teclea esto dentro de `Tutorial.txt`:
 
 ```
 [[CLEAR]]Hola Mundo[[WAITKEY]]
@@ -240,7 +240,7 @@ Con esto ya deberías tener una buena noción de cómo funciona el código fuent
 
 ## Saltos y etiquetas
 
-En el ejemplo del capítulo anterior, habrás notado que cuando pulsamos la tecla de selección, se resetea el Spectrum. Eso es debido a que al pulsar la tecla de validación (estando en espera con WAITKEY), llega al final del fichero. Cuando ésto sucede, se reinicia el Spectrum. Podemos hacer lo mismo usando el comando END en cualquier parte del código.
+En el ejemplo del capítulo anterior, habrás notado que cuando pulsamos la tecla de selección, se resetea el Spectrum. Eso es debido a que al pulsar la tecla de validación (estando en espera con WAITKEY), llega al final del fichero. Cuando esto sucede, se reinicia el Spectrum. Podemos hacer lo mismo usando el comando END en cualquier parte del código.
 
 Pero no queremos que haga eso. Queremos que vuelva a empezar de nuevo. Para ello copia lo siguiente en el fichero fuente:
 
@@ -280,7 +280,7 @@ Ahora la etiqueta está declarada justo antes del borrado de la pantalla, y all�
 
 El concepto de etiquetas y saltos es fundamental para comprender cómo hacer un "Elige tu propia aventura", ya que presentaremos opciones al jugador, y dependiendo de esas opciones, iremos de un lugar a otro del texto.
 
-Un importante detalle es el formato de los identificadores de etiquetas. Éstos sólo pueden ser una **secuencia de cifras y letras o el carácter de subrallado seguidos, y debe empezar por una letra. No se admiten acentos o la ñ**. Es decir, `LABEL 1` o `LABEL La Etiqueta` no son válidos, pero `LABEL l1` o `LABEL LaEtiqueta` sí lo son. Además son sensibles al caso, es decir, que **se distinguen mayúsculas y minúsculas**, con lo que `LABEL Etiqueta` y `LABEL etiqueta` no son la misma etiqueta. Y, obviamente, no se puede declarar una etiqueta con el mismo nombre dos veces.
+Un importante detalle es el formato de los identificadores de etiquetas. Éstos sólo pueden ser una **secuencia de cifras y letras o el carácter de subrayado seguidos, y debe empezar por una letra. No se admiten acentos o la ñ**. Es decir, `LABEL 1` o `LABEL La Etiqueta` no son válidos, pero `LABEL l1` o `LABEL LaEtiqueta` sí lo son. Además son sensibles al caso, es decir, que **se distinguen mayúsculas y minúsculas**, con lo que `LABEL Etiqueta` y `LABEL etiqueta` no son la misma etiqueta. Y, obviamente, no se puede declarar una etiqueta con el mismo nombre dos veces.
 
 Por el contrario, los comandos no son sensibles al caso, es decir, que `CLEAR`, `clear` ó `Clear`, son perfectamente válidos. Sin embargo, yo recomiendo ponerlos en mayúsculas para distinguirlos mejor.
 
@@ -302,7 +302,7 @@ A partir de la versión 0.5 se ha añadido una forma corta de declarar etiquetas
 
 ## Opciones
 
-Las opciones es el punto mas importante del motor. De nuevo, vamos a verlo con el ejemplo del manual:
+Las opciones es el punto más importante del motor. De nuevo, vamos a verlo con el ejemplo del manual:
 
 ```
 [[ /* Pone colores de pantalla y la borra */
@@ -362,11 +362,11 @@ Como se puede ver, hemos separado las opciones con saltos de línea y puesto dos
 
 Una vez declaradas las opciones, con el comando `CHOOSE`, activamos el menú, que nos permitirá elegir entre una de las opciones que ya estuviesen en pantalla. Cuando seleccionemos una, se saltará a la etiqueta indicada en el correspondiente `OPTION GOTO`. En el ejemplo, Si seleccionamos la primera opción, `OPTION GOTO Localidad2`, saltará a la etiqueta `LABEL Localidad2` e imprimirá *Lo lograste* y luego saltará a la etiqueta `LABEL Final`. El `GOTO Final` es necesario hacerlo, porque si no, nos imprimiría *¡¡¡Lo lograste!!!* y después *¡¡¡Estas muerto!!!*; el `GOTO` es necesario, en este caso, para evitar que se ejecute el resultado de la segunda opción.
 
-**IMPORTANTE**, cuando se ejecute `CHOOSE`, **¡sólo se podrán elegir las opciones que haya en ese momento en la pantalla!**. Ten en cuenta que si imprimes en la última línea y pasas a la siguiente, la pantalla se borra para seguir imprimiendo desde el principio. Cuando se borra la pantalla las opciones que hubiese hasta ese momento son descartadas, con lo que si imprimes demasiado puedes perder opciones. Ten cuidado con esto a la hora de disponer tu menú de opciones en pantalla.
+**IMPORTANTE**, cuando se ejecute `CHOOSE`, **¡sólo se podrán elegir las opciones que haya en ese momento en la pantalla!**. Ten en cuenta que, si imprimes en la última línea y pasas a la siguiente, la pantalla se borra para seguir imprimiendo desde el principio. Cuando se borra la pantalla las opciones que hubiese hasta ese momento son descartadas, con lo que si imprimes demasiado puedes perder opciones. Ten cuidado con esto a la hora de disponer tu menú de opciones en pantalla.
 
 Como nota adicional con `CHOOSE`, sólo se permiten un máximo de 16 opciones y un mínimo de una (inútil, pero se permite). Fuera de ese rango el intérprete dará un error.
 
-También destacar que hay una variante de `CHOOSE` temporizada, compila y ejecuta esto sin seleccionar nada en el menú :
+También destacar que hay una variante de `CHOOSE` temporizada, compila y ejecuta esto sin seleccionar nada en el menú:
 
 ```
 [[ /* Pone colores de pantalla y la borra */
@@ -388,7 +388,7 @@ También destacar que hay una variante de `CHOOSE` temporizada, compila y ejecut
 [[ LABEL Final : WAITKEY: END ]]
 ```
 
-Te darás cuenta que al pasar unos 10 segundos, ha mostrado *¡¡¡Estas muerto!!!*.
+Te darás cuenta de que al pasar unos 10 segundos, ha mostrado *¡¡¡Estas muerto!!!*.
 
 Lo que hace `CHOOSE IF WAIT 500 THEN GOTO Localidad3` es lo mismo que `CHOOSE`, activar la selección de opciones, pero con la salvedad que también realiza una cuenta atrás, en este caso desde 500. Si dicha cuenta atrás llega a cero sin seleccionarse nada, entonces se hace el salto a la etiqueta indicada; en este caso *Localidad3*.
 El contador funciona en base a los fotogramas del Spectrum, es decir, 1/50 de segundo, con lo que 500/50 = 10 segundos. Esto lo veremos en el siguiente capítulo.
@@ -417,7 +417,7 @@ De nuevo, el código anterior lo podríamos reescribir así con la forma acortad
 
 A partir de este momento, usaré la forma abreviada para las etiquetas.
 
-Con esto ya tenemos las base para hacer un "Elije tu propia aventura" básico. Pero todavía tenemos muchas más posibilidades que explorar...
+Con esto ya tenemos las bases para hacer un "Elije tu propia aventura" básico. Pero todavía tenemos muchas más posibilidades que explorar...
 
 ---
 
@@ -438,7 +438,7 @@ Con el `WAITKEY` hacemos la espera, y al confirmar, con el `CLEAR` siguiente bor
 
 Sin embargo, hay una opción para que CYD haga esto por sí solo. El comportamiento por defecto cuando acabamos de imprimir en la última línea es borrar completamente la pantalla y seguir escribiendo; pero con el comando `PAGEPAUSE` podemos activar un comportamiento alternativo. Si indicamos `PAGEPAUSE 1`, por ejemplo, cuando se acabe el espacio disponible, generará automáticamente una espera para que el usuario pulse la tecla de confirmación antes de borrar la pantalla y seguir imprimiendo.
 
-Además, también se dispone de esperas "temporizadas", siendo `CHOOSE IF WAIT X THEN GOTO Y` del capítulo anterior un ejemplo. Cuando se ejecutan, un contador se carga con el valor que se pasa como parámetro y se realiza una cuenta atrás hasta que el contador llega a cero. El contador se decrementa una vez cada fotograma del Spectrum, es decir, una vez cada 1/50 de segundo, o lo que es lo mismo, 50 veces por segundo. De tal manera, que si queremos esperar un segundo, tenemos que poner el contador a 50.
+Además, también se dispone de esperas "temporizadas", siendo `CHOOSE IF WAIT X THEN GOTO Y` del capítulo anterior un ejemplo. Cuando se ejecutan, un contador se carga con el valor que se pasa como parámetro y se realiza una cuenta atrás hasta que el contador llega a cero. El contador se decrementa una vez cada fotograma del Spectrum, es decir, una vez cada 1/50 de segundo, o lo que es lo mismo, 50 veces por segundo. De tal manera que, si queremos esperar un segundo, tenemos que poner el contador a 50.
 
 Con ésto, ya tenemos lo necesario para conocer los comandos:
 
@@ -458,7 +458,7 @@ Ya está[[WAITKEY]]
 
 - `CHOOSE IF WAIT X THEN GOTO Y` ya ha sido explicado el en capítulo anterior, si se agota el contador antes de que se seleccione una opción del menú, se realiza el salto indicado.
 
-Para terminar, hablar del comando `TYPERATE`, que es un poco especial comparado con el resto de comandos de espera. Con este comando indicamos la espera que se produce cada vez que se imprime un carácter. Ésta espera no está ajustada a los fotogramas, sino que es un contador que ya depende de la velocidad del procesador (más rápido). La idea de este comando es la de escribir de forma más pausada y paulatina, para cierta situaciones "dramáticas".
+Para terminar, hablar del comando `TYPERATE`, que es un poco especial comparado con el resto de los comandos de espera. Con este comando indicamos la espera que se produce cada vez que se imprime un carácter. Ésta espera no está ajustada a los fotogramas, sino que es un contador que ya depende de la velocidad del procesador (más rápido). La idea de este comando es la de escribir de forma más pausada y paulatina, para ciertas situaciones "dramáticas".
 
 ```
 [[TYPERATE 100]]Esto imprime lento
@@ -489,7 +489,7 @@ El resultado:
 
 ![Ejemplo de texto 1](assets/tut010.png)
 
-Puedes ver que las palabras que no caben en su renglón, continúan en la línea siguiente sin cortarse.
+Puedes ver que las palabras que no caben en su renglón continúan en la línea siguiente sin cortarse.
 
 Cuando el cursor de impresión llega a la última línea y debe pasar a la siguiente, se borra la pantalla y sigue imprimiendo desde el origen de la pantalla, arriba a la izquierda; excepto si se usa el comando `PAGEPAUSE`, que genera una espera de confirmación antes de borrar la pantalla.
 
@@ -508,7 +508,7 @@ Podemos maquetar la pantalla adecuadamente usando espacios y saltos de línea se
 
 ![Ejemplo de TAB](assets/tut011.png)
 
-El comand `TAB` nos permite ahorrar memoria, ya que si queremos imprimir 10 espacios, consumirán más esos 10 espacios que usar el comando `TAB 10`.
+El comand `TAB` nos permite ahorrar memoria ya que, si queremos imprimir 10 espacios, consumirán más esos 10 espacios que usar el comando `TAB 10`.
 
 De la misma manera, tenemos el comando `REPCHAR` para imprimir cualquier carácter de forma repetida:
 
@@ -561,7 +561,7 @@ Y para hacer un salto de línea, el comando `NEWLINE`:
 [[ WAITKEY: END ]]
 ```
 
-Vamos ahora a ver un comando para situar el cursor de impresión en cualquier punto de la pantalla. Con el comando `AT columna,fila`, podemos indicar las coordenadas donde queremos colocar el cursor para seguir imprimiendo. Vamos a verlo con éste ejemplo:
+Vamos ahora a ver un comando para situar el cursor de impresión en cualquier punto de la pantalla. Con el comando `AT columna,fila`, podemos indicar las coordenadas donde queremos colocar el cursor para seguir imprimiendo. Vamos a verlo con este ejemplo:
 
 ```
 [[ /* Pone colores de pantalla y la borra */
@@ -583,7 +583,7 @@ Con esto ya podemos colocar textos donde queramos. Pero nos falta algo para cont
 
 El formato del comando es `MARGINS col_origen, fila_origen, ancho, alto`, donde los parámetros, son la columna y la fila origen del área de impresión y el correspondiente ancho y alto. Por defecto, el motor arranca como si se hubiese ejecutado el comando `MARGINS 0, 0, 32, 24`, es decir, el origen en lado izquierdo superior de la pantalla y el tamaño la pantalla completa.
 
-Vamos ahora a retomar el ejemplo inicial de éste capítulo y vamos a ponerlo en la zona inferior de la pantalla:
+Vamos ahora a retomar el ejemplo inicial de este capítulo y vamos a ponerlo en la zona inferior de la pantalla:
 
 ```
 [[ /* Pone colores de pantalla y la borra */
@@ -700,11 +700,11 @@ Cuando se pulse la tecla de confirmación, se lanzará el comando `PICTURE 1`. L
 
 ![Cargando imagen](assets/tut018.png)
 
-Con esto tenemos la imagen cargada, pero para mostrarla , tenemos que usar el comando `DISPLAY 1`, y entonces ya se muestra la imagen:
+Con esto tenemos la imagen cargada, pero para mostrarla, tenemos que usar el comando `DISPLAY 1`, y entonces ya se muestra la imagen:
 
 ![Mostrando imagen](assets/tut019.png)
 
-Ya podemos mostrar imágenes, pero hay que aclarar antes algunas cosas. Lo primero que te puede llamar la atención es... ¿para qué sirve el 1 de DISPLAY? Como se indica en la referencia, el comando `DISPLAY` necesita un parámetro que indica si debe mostrar la imagen o no; si el valor es cero, no la muestra, y si es distinto de cero, sí. Esto puede parecer inútil, pero tiene sentido si se usa con la indirección, que explicaré más adelante, para hacer que se muestre la imagen de forma condicional de acuerdo al valor de una variable.
+Ya podemos mostrar imágenes, pero hay que aclarar antes algunas cosas. Lo primero que te puede llamar la atención es... ¿para qué sirve el 1 de DISPLAY? Como se indica en la referencia, el comando `DISPLAY` necesita un parámetro que indica si debe mostrar la imagen o no; si el valor es cero, no la muestra, y si es distinto de cero, sí. Esto puede parecer inútil, pero tiene sentido si se usa con la indirección, que explicaré más adelante, para hacer que se muestre la imagen de forma condicional de acuerdo con el valor de una variable.
 
 Otra cosa que te puede extrañar es ¿por qué los comandos de cargar la imagen y mostrarla están separados, en lugar de usar un único comando para hacer las dos cosas? Pues la respuesta es una decisión de diseño para la versión de disco, ya que al separar la carga en una operación diferente, podemos controlar cuándo se hace ésta para, por ejemplo, hacer la carga cuando comience un capítulo, y mostrar luego la imagen en el momento más oportuno, ya que al cargar, se detendrá el motor y generará una pausa en la lectura en un momento no deseado.
 
@@ -738,7 +738,7 @@ Lo primero que hará será mostrar la imagen, que sobrescribirá la pantalla com
 
 ![Mostrando imagen y texto](assets/tut030.png)
 
-Como el texto no cabe, al darle a continuar, se borrará el area de impresión definida con `MARGINS` y seguirá imprimiendo el resto:
+Como el texto no cabe, al darle a continuar, se borrará el área de impresión definida con `MARGINS` y seguirá imprimiendo el resto:
 
 ![Mostrando imagen y texto](assets/tut031.png)
 
@@ -828,7 +828,7 @@ El funcionamiento es intencionadamente similar al de las imágenes. Los nombres 
 
 Los comandos que disponemos también son similares a los comandos de manejo de imágenes. Con el comando `TRACK`, cargamos desde disco en memoria un módulo de música, de tal manera que con `TRACK 0`, cargaríamos el módulo `000.PT3`, con `TRACK 1` cargaríamos `001.PT3`, etc.
 
-Una vez cargado el módulo, pasaríamos a reproducirlo con el comando `PLAY 1` cuando necesitemos hacerlo. El parámetro del comando `PLAY` es un número que si es cero, para la música (si se estuviese ya reproduciendo), y si es distinto de cero, la reproduce desde el comienzo (si estuviese ya parada).
+Una vez cargado el módulo, pasaríamos a reproducirlo con el comando `PLAY 1` cuando necesitemos hacerlo. El parámetro del comando `PLAY` es un número que, si es cero, para la música (si se estuviese ya reproduciendo), y si es distinto de cero, la reproduce desde el comienzo (si estuviese ya parada).
 
 Por último, con el comando `LOOP` indicamos si queremos que el módulo se reproduzca sólo una vez o queremos que se reproduzca indefinidamente. Si el valor de su parámetro es cero, sólo lo hará una vez, y si es distinto de cero, comenzará a reproducirse de nuevo cuando acabe.
 
@@ -1244,7 +1244,7 @@ Y ya cuenta del uno al 10:
 
 ![While](assets/tut040.png)
 
-Es importante definir bien las condiciones de entrada y salida, y tener en cuenta que la verificación de la condición del blucle se realiza siempre **al principio** de cada iteración.
+Es importante definir bien las condiciones de entrada y salida, y tener en cuenta que la verificación de la condición del bucle se realiza siempre **al principio** de cada iteración.
 
 Con la adición del bucle, podemos implementar casi cualquier cosa con el lenguaje de CYD.
 
@@ -1252,7 +1252,7 @@ Con la adición del bucle, podemos implementar casi cualquier cosa con el lengua
 
 ## Compresión de textos y abreviaturas
 
-Para ahorrar espacio en disco, el compilador realiza una compresión de los textos, buscando las subcadenas más comunes en el mismo y sustituyéndolas por "tokens" o abreviaturas.
+Para ahorrar espacio en disco, el compilador realiza una compresión de los textos, buscando las sub-cadenas más comunes en el mismo y sustituyéndolas por "tokens" o abreviaturas.
 
 El guion `make_adv.cmd` hará que el compilador busque las abreviaturas si no encuentra un fichero de nombre `tokens.json` en su carpeta, y guardará las abreviaturas encontradas en un fichero con dicho nombre. Por el contrario, si encuentra este fichero, se lo pasará como parámetro al compilador para que utilice las abreviaturas contenidas en él. Para que vuelva a buscar abreviaturas de nuevo, simplemente con borrar el fichero `tokens.json` antes de ejecutarlo.
 
@@ -1314,7 +1314,7 @@ Con esta subdivisión, ahora trabajaremos con dos ficheros fuente, un *fichero g
    7. Si nos quedan secciones por completar, volver al paso 1.
    8. Pasar la totalidad del fichero global al de trabajo.
 
-Sin embargo, una vez completada la aventura, seguramente tendrás que corregir cosas, compilar y probar de nuevo. Y, dependiendo de la extensión de la aventura, llegar a la parte relevante puede ser un "inferno". Te voy a sugerir varias técnicas para evitar ésto.
+Sin embargo, una vez completada la aventura, seguramente tendrás que corregir cosas, compilar y probar de nuevo. Y, dependiendo de la extensión de la aventura, llegar a la parte relevante puede ser un "inferno". Te voy a sugerir varias técnicas para evitar esto.
 
 Una táctica que podemos emplear es etiquetar con `LABEL` el comienzo de todas y cada una de las secciones (esto lo haríamos en el proceso anterior). Después, simplemente ponemos un `GOTO` a la etiqueta de la sección que queramos probar al principio de la aventura. Al ejecutarse ésta, saltaría directamente a la sección relevante, con lo que nos ahorramos un tiempo precioso. ¡Recuerda luego quitar el `GOTO` inicial!
 
@@ -1330,7 +1330,7 @@ Espero que estas técnicas te ayuden a crear tu aventura de la manera más cómo
 
 Hasta este momento, sólo hemos desarrollado aventuras para el Zx Spectrum +3, que disponía de una unidad de disco. La primera versión del intérprete estaba dirigida a este modelo, ya que tiene el mayor espacio disponible (180 kb) y permite cargar los textos e imágenes de forma dinámica, según se requieran en cada momento y con un tiempo de espera razonable.
 
-Sin embargo, el formato DSK es bastante poco común y poco usado el algunos ámbitos, con lo que se ha añadido soporte para ficheros TAP para usarlo con modelos 48k y 128k. Esto conlleva una serie de ventajas y limitaciones que hay que considerar.
+Sin embargo, el formato DSK es bastante poco común y poco usado, con lo que se ha añadido soporte para ficheros TAP para usarlo con modelos 48k y 128k. Esto conlleva una serie de ventajas y limitaciones que hay que considerar.
 Las versiones para TAP cargarán todo (textos, imágenes) de una sola vez. Esto implica que el tiempo de acceso a éstos será inmediato en el momento de utilizarlos, pero incrementará el tiempo de carga desde la cinta de forma considerable (si no se usa algún tipo de aceleración), además de estar limitados a la memoria disponible en la máquina.
 
 El espacio disponible variará dependiendo de la aventura y de los recursos extra a utilizar ya que si se obvian músicas y efectos de sonido, el tamaño del interprete se reducirá, dejando más espacio para textos e imágenes. Como promedio, calcula que tendrás unos 96 Kb disponibles en los modelos de 128K y unos 24 Kb en los modelos de 40K. Por este motivo, la versión de 48K no incluye soporte para melodías AY.
