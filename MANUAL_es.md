@@ -515,7 +515,7 @@ Esto sería equivalente a:
 ```
 [[
 SET 10 AS 0
-SET 11 AS 2
+SET 11 AS 1
 SET 12 AS 2
 SET 13 AS 3
 ]]
