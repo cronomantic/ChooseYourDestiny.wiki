@@ -1,4 +1,4 @@
-![logo](assets/logo.jpg)
+![logo](assets/logo_cyd_small.png)
 
 ***
 
