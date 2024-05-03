@@ -1,8 +1,9 @@
 # Tutorial de Choose Your Destiny
 
-(En progreso)
+![logo](assets/cyddeluxe_small.png)
 
 - [Tutorial de Choose Your Destiny](#tutorial-de-choose-your-destiny)
+  - [Introducción](#introducción)
   - [Instalación](#instalación)
     - [Windows](#windows)
     - [Linux, BSDs, etc. (Experimental)](#linux-bsds-etc-experimental)
@@ -16,7 +17,7 @@
   - [Imágenes](#imágenes)
   - [Efectos de sonido (Beeper)](#efectos-de-sonido-beeper)
   - [Música (AY)](#música-ay)
-  - [Variables e indirecciones](#variables-e-indirecciones)
+  - [Variables](#variables)
   - [Declaración de variables](#declaración-de-variables)
   - [Subrutinas](#subrutinas)
   - [Ejecución condicional](#ejecución-condicional)
@@ -24,8 +25,26 @@
   - [Compresión de textos y abreviaturas](#compresión-de-textos-y-abreviaturas)
   - [Flujo de trabajo](#flujo-de-trabajo)
   - [Versiones para los diferentes modelos de Zx Spectrum](#versiones-para-los-diferentes-modelos-de-zx-spectrum)
+  - [Menús con desplazamiento lateral (V0.8+)](#menús-con-desplazamiento-lateral-v08)
+  - [Copia de fragmentos de imágen a pantalla (V0.8+)](#copia-de-fragmentos-de-imágen-a-pantalla-v08)
+  - [Leyendo el teclado, arrays e indirecciones (V0.8+)](#leyendo-el-teclado-arrays-e-indirecciones-v08)
+    - [Indirección](#indirección)
+    - [Lectura del teclado (INKEY)](#lectura-del-teclado-inkey)
+    - [Borrar carácteres y hacer saltos de línea (BACKSPACE y NEWLINE)](#borrar-carácteres-y-hacer-saltos-de-línea-backspace-y-newline)
 
 ---
+
+## Introducción
+
+**ChooseYourDestiny** (o **CYD** para abreviar) es una entorno que te permitirá crear la experiencia de los librojuegos en tu Spectrum. La herramienta consiste en un compilador que, mediante un lenguaje sencillo sobre un texto ya preparado, te permite añadir interactividad y efectos visuales y sonoros para "jugar" a este tipo de aventuras.
+
+A la hora de diseñar este tipo de herramientas hay diferentes aproximaciones. Se puede diseñar una herramienta sencilla, de fácil manejo y conprensión para cualquiera, pero a costa de reducir su flexibilidad. O se puede coger un compilador de un lenguaje general para Spectrum como **ZxBasic** de Boriel o **Z88DK**, donde ya se tiene que tener conceptos avanzados de la máquina y meterse, si fuese necesario, incluso con ensamblador. Para **CYD** decidí tomar una aproximación intermedia: un lenguaje de programación basado en marcas sencillo, pero lo suficientemente flexible para poder crear casi cualquier cosa que se desee, pero lo suficientemente simplificado para centrarte en los aspectos creativos en lugar de los técnicos.
+
+Por ello, se ha creado este tutorial para introducir conceptos que te permitan comprender el funcionamiento y empezar a hacer tus propias aventuras. Este documento está en constante revisión y actualización pero puede estar un poco desfasado con respecto a la distribución de referencia, con lo que la referencia de información absoluta será siempre el manual, el cual siempre se actualiza con la herramienta. Recomiendo que siempre lo tengas a mano.
+
+Además, también dispones de ejemplos en la carpeta `examples` de la distribución, con los que podrás jugar y aprender de ellos, y que seguramente te darán muchas ideas para tus propias creaciones. Para probarlas, simplemente copia el contenido de cada carpeta de ejemplo y cópialo en el directorio raíz de la distribución, sobreescribiendo los ficheros. Si tienes algo ya hecho que desees conservar, **recuerda copiarlo a otra parte antes**.
+
+Con esto, espero que te sirva para crear aventuras que podamos disfrutar todos.
 
 ## Instalación
 
@@ -45,7 +64,7 @@ Luego descarga el archivo `ChooseYourDestiny.Linux_x64.zip` de la sección [Rele
 
 ## Preparando nuestra primera aventura
 
-Lo primero que vamos a hacer es cambiar un par de cosas para poder generar una aventura personalizada. 
+Lo primero que vamos a hacer es cambiar un par de cosas para poder generar una aventura personalizada.
 
 Si estás usando Windows, abre el fichero `make_adv.cmd` con cualquier editor de texto y verás esto al principio:
 
@@ -362,9 +381,7 @@ Como se puede ver, hemos separado las opciones con saltos de línea y puesto dos
 
 Una vez declaradas las opciones, con el comando `CHOOSE`, activamos el menú, que nos permitirá elegir entre una de las opciones que ya estuviesen en pantalla. Cuando seleccionemos una, se saltará a la etiqueta indicada en el correspondiente `OPTION GOTO`. En el ejemplo, Si seleccionamos la primera opción, `OPTION GOTO Localidad2`, saltará a la etiqueta `LABEL Localidad2` e imprimirá *Lo lograste* y luego saltará a la etiqueta `LABEL Final`. El `GOTO Final` es necesario hacerlo, porque si no, nos imprimiría *¡¡¡Lo lograste!!!* y después *¡¡¡Estas muerto!!!*; el `GOTO` es necesario, en este caso, para evitar que se ejecute el resultado de la segunda opción.
 
-**IMPORTANTE**, cuando se ejecute `CHOOSE`, **¡sólo se podrán elegir las opciones que haya en ese momento en la pantalla!**. Ten en cuenta que, si imprimes en la última línea y pasas a la siguiente, la pantalla se borra para seguir imprimiendo desde el principio. Cuando se borra la pantalla las opciones que hubiese hasta ese momento son descartadas, con lo que si imprimes demasiado puedes perder opciones. Ten cuidado con esto a la hora de disponer tu menú de opciones en pantalla.
-
-Como nota adicional con `CHOOSE`, sólo se permiten un máximo de 16 opciones y un mínimo de una (inútil, pero se permite). Fuera de ese rango el intérprete dará un error.
+Como nota adicional con `CHOOSE`, sólo se permiten un máximo de 32 opciones y un mínimo de una (inútil, pero se permite). Fuera de ese rango el intérprete dará un error.
 
 También destacar que hay una variante de `CHOOSE` temporizada, compila y ejecuta esto sin seleccionar nada en el menú:
 
@@ -704,7 +721,7 @@ Con esto tenemos la imagen cargada, pero para mostrarla, tenemos que usar el com
 
 ![Mostrando imagen](assets/tut019.png)
 
-Ya podemos mostrar imágenes, pero hay que aclarar antes algunas cosas. Lo primero que te puede llamar la atención es... ¿para qué sirve el 1 de DISPLAY? Como se indica en la referencia, el comando `DISPLAY` necesita un parámetro que indica si debe mostrar la imagen o no; si el valor es cero, no la muestra, y si es distinto de cero, sí. Esto puede parecer inútil, pero tiene sentido si se usa con la indirección, que explicaré más adelante, para hacer que se muestre la imagen de forma condicional de acuerdo con el valor de una variable.
+Ya podemos mostrar imágenes, pero hay que aclarar antes algunas cosas. Lo primero que te puede llamar la atención es... ¿para qué sirve el 1 de DISPLAY? Como se indica en la referencia, el comando `DISPLAY` necesita un parámetro que indica si debe mostrar la imagen o no; si el valor es cero, no la muestra, y si es distinto de cero, sí. Esto puede parecer inútil, pero tiene sentido si se usa con variables, para hacer que se muestre la imagen de forma condicional de acuerdo con el valor de una variable.
 
 Otra cosa que te puede extrañar es ¿por qué los comandos de cargar la imagen y mostrarla están separados, en lugar de usar un único comando para hacer las dos cosas? Pues la respuesta es una decisión de diseño para la versión de disco, ya que al separar la carga en una operación diferente, podemos controlar cuándo se hace ésta para, por ejemplo, hacer la carga cuando comience un capítulo, y mostrar luego la imagen en el momento más oportuno, ya que al cargar, se detendrá el motor y generará una pausa en la lectura en un momento no deseado.
 
@@ -836,7 +853,7 @@ Un detalle a tener en cuenta es que el efecto del comando `LOOP` es propio del r
 
 ---
 
-## Variables e indirecciones
+## Variables
 
 Con lo que ya sabemos, ya podríamos hacer una aventura por opciones relativamente simple, tipo "Elige tu Propia Aventura", pero podemos ir más lejos...
 
@@ -895,7 +912,7 @@ Vamos a afianzar este concepto con este ejemplo:
 
 De nuevo, volvemos a tener 5 gamusinos:
 
-![Indirección de nuevo](assets/tut026.png)
+![Variables3](assets/tut026.png)
 
 Con `SET 1 TO 5` almacenamos 5 en la variable num. 1. Luego con `SET 0 TO @1`, lo que hacemos es almacenar en la variable número 0 el valor que contiene la variable número 1 y finalmente, con `PRINT @0`, mostramos el contenido de la variable número 0.
 
@@ -984,7 +1001,6 @@ Necesitas 10 gamusinos para poder salir...
 ```
 
 Lo primero que vamos a hacer es declarar una variable, es decir, darle un nombre o alias a uno de los flags para referirnos por su nombre. Vamos a verlo:
-
 
 ```
 [[ /* Pone colores de pantalla y la borra */
@@ -1114,6 +1130,7 @@ Al final te quedas con [[GOSUB ImprimirGamusimos]].[[
    #Resta1 : SET NumGamusinos TO @NumGamusinos - 1 : RETURN
    ]]
 ```
+
 ---
 
 ## Ejecución condicional
@@ -1357,5 +1374,402 @@ SET IMGLINES=192
 REM Loading screen
 SET LOAD_SCR=%~dp0\IMAGES\000.scr
 ```
+
+---
+
+## Menús con desplazamiento lateral (V0.8+)
+
+Como novedad en la **versión v0.8**, ahora los menús de opciones permiten desplazamiento *lateral* y el comando `MENUCONFIG` permite configurar este comportamiento.
+Antes hay que destacar que todo lo explicado anteriormente en el tutorial sigue siendo aplicable, pero se ha convertido en un caso particular que detallaremos.
+Sin entrar en muchos detalles técnicos del motor, vamos a explicar cómo funciona ahora el sistema de menús.
+
+El sistema de menús está basado en una lista de opciones. Cada vez de declaramos una opción, se guarda en la lista la posición de la pantalla (ajustada a coordenadas 8x8) y la dirección del salto correspondiente, de tal manera que las opciones se van guardando en el mismo órden en el que las declaramos.
+Cuando se borra la pantalla o se escoge una opción del menú, la lista se borra.
+
+Al activar el menú con `CHOOSE`, se pone un puntero que corresponderá a la opción seleccionada en la primera posición de lista, y la opción correspondiente de la lista muestra el icono de selección en la posición de pantalla almacenada. Cuando nos desplazamos en el menú con las teclas, movemos ese puntero a lo largo de la lista, y a cada paso, se mueve el puntero en pantalla a la posición correspondiente.
+
+En las versiones anteriores, sólo se permitía moverse una posición hacia adelante en la lista con la tecla *A* y una posición hacia atrás con la tecla *Q*. Debido a esta disposición de teclas, se esperaba que los menús fuesen verticales.
+
+Ahora se permite usar las teclas *O* y *P* para realizar desplazamientos *"horizontales"*. En realidad **CYD** no tiene concepto de horizontalidad y verticalidad, simplemente recorre la lista de cierta manera de acuerdo a las teclas pulsadas. Gracias al comando `MENUCONFIG x,y` podemos configurar este comportamiento. El comando admite dos parámetros que significan lo siguiente:
+
+- El primer parámetro (que llamaremos `X`) determina el incremento o decremento del número de opción seleccionado cuando pulsamos **P** y **O** respectivamente.
+- El segundo parámetro (que llamaremos `Y`) determina el incremento o decremento del número de opción seleccionado cuando pulsamos **A** y **Q** respectivamente.
+
+Es decir, si el número de opción seleccionado en determinado momento es `N`, entonces:
+
+- Cuando pulsamos **O**, `N` pasa a ser `N - X`.
+- Cuando pulsamos **P**, `N` pasa a ser `N + X`.
+- Cuando pulsamos **Q**, `N` pasa a ser `N - Y`.
+- Cuando pulsamos **A**, `N` pasa a ser `N + Y`.
+
+Con esto podemos hacer diferentes tipos de desplazamientos, pero es nuestra responsabilidad colocar las opciones en el órden y posición en pantalla adecuados para que sea coherente con la pulsación de las teclas.
+
+Vamos a verlo, como siempre con el siguiente ejemplo:
+
+```
+[[
+    PAGEPAUSE 1
+    BORDER 0
+    INK 7
+    BRIGHT 1
+    FLASH 0
+    PAPER 0
+    CLEAR
+]]Elige una opción:
+
+[[OPTION GOTO Opcion1]]Primera opción.  [[OPTION GOTO Opcion2]]Segunda opción.
+[[OPTION GOTO Opcion3]]Tercera opción.  [[OPTION GOTO Opcion4]]Cuarta opción.
+[[OPTION GOTO Opcion5]]Quinta opción.   [[OPTION GOTO Opcion6]]Sexta opción.
+
+[[
+    MENUCONFIG 1,2 : CHOOSE
+    LABEL Opcion1]]Has elegido la opción 1.[[
+    GOTO Siguiente
+    LABEL Opcion2]]Has elegido la opción 2.[[
+    GOTO Siguiente
+    LABEL Opcion3]]Has elegido la opción 3.[[
+    GOTO Siguiente
+    LABEL Opcion4]]Has elegido la opción 4.[[
+    GOTO Siguiente
+    LABEL Opcion5]]Has elegido la opción 5.[[
+    GOTO Siguiente
+    LABEL Opcion6]]Has elegido la opción 6.[[  
+    LABEL Siguiente
+    WAITKEY : END]]
+```
+
+De acuerdo a lo que hemos explicado, al usar `MENUCONFIG 1,2`, entonces cuando pulsamos **O** y **P**, la opción seleccionada se decrementa e incrementa en 1, y al pulsar **Q** y **A**, la opción seleccionada se decrementa e incrementa en 2. Eso nos está pidiendo un menú con dos elementos por fila, ya que al darle *abajo* o *arriba*, saltamos de dos en dos. Con esto, debemos ocuparnos de colocar las opciones en dos columnas y en orden de izquierda a derecha.
+
+![Menú Lateral](assets/tut041.png)
+
+El comportamiento por defecto, y que simula el comportamiento *vertical* de las versiones anteriores, se hace con `MENUCONFIG 0,1`. Esto es, cuando pulsamos **O** y **P**, la opción seleccionada se decrementa e incrementa en 0, es decir, **no hace nada**, no se mueve. Y al pulsar **Q** y **A**, la opción seleccionada se decrementa e incrementa en 1, con lo que tendremos un menú estrictamente vertical.
+
+De esta manera, si con `MENUCONFIG 0,1` tendremos un menú vertical en una columna, con `MENUCONFIG 1,0` tendremos un menñu horizontal en una fila. Con `MENUCONFIG 1,3` tendremos un menú a tres columnas, etc. Pero recuerda que `MENUCONFIG` no indica la disposición de las opciones, eso lo definimos nosotros al declararlas, sino el comportamiento de los botones.
+
+En este caso, es mejor que pruebes el ejemplo en vivo y experimentes por tu cuenta. Ten en cuenta que el puntero nunca superará los límites por debajo de cero, ni por encima del número de opciones de la lista. Por tanto, deberías introducir valores *razonables* o el menú no funcionará bien.
+
+---
+
+## Copia de fragmentos de imágen a pantalla (V0.8+)
+
+Si has seguido el tutorial en órden, ya sabrás que con el comando `PICTURE` cargamos una imagen en el buffer de pantalla, y con `DISPLAY` la mostramos, es decir, se copia desde es buffer a pantalla, pero siempre a pantalla completa. Desde la **versión 0.8** se permite copiar un trozo de la imagen cargada en el buffer a cierta posición definida de la pantalla mediante el comando `BLIT`.
+
+Pero primero, vamos a crear la siguiente imagen SCR con algún editor gráfico para Spectrum:
+
+![Ejemplo](assets/tut042.png)
+
+Y la dejamos en el directorio `IMAGES`. Puedes observar que hemos dibujado en el primer bloque de 16x16 pixels, o lo que es lo mismo, 2x2 caracteres.
+
+Ahora, vamos a usar el siguiente ejemplo:
+
+```
+[[
+    INK 7
+    PAPER 0
+    BORDER 1
+    CLEAR
+    PICTURE 0            /* Cargando imagen 0 en el buffer */
+    DECLARE 0 AS row     /* Variable para filas */
+    DECLARE 1 AS col     /* Variable para columnas */
+    SET row TO 0
+    WHILE (@row < 24)
+        SET col TO 0
+        WHILE (@col < 32)
+            BLIT 0, 0, 2, 2 AT @col, @row /* Copiando a pantalla */
+            SET col TO @col+2
+        WEND
+        SET row TO @row+2
+    WEND
+    AT 31, 23
+    WAITKEY
+    END]]
+```
+
+Este ejemplo lo que hace básicamente es borrar la pantalla y cargar la imagen 0 en el buffer de pantalla (la que hemos creado antes), y luego recorremos las filas de 0 a 24 y las columnas de 0 a 32, saltando de dos en dos caracteres. Si has seguido este tutorial, no te costará entender el funcionamiento.
+
+El componente clave es el comando `BLIT 0, 0, 2, 2 AT @col, @row`. Lo que le estamos indicando al motor es "coge el rectángulo del buffer con origen (0,0) y tamaño 2x2 caracteres y lo copie en pantalla en la posición definida por las variables col y row". Como estamos haciendo un recorrido por toda la pantalla mediante dos bucles anidados, el resultado es el siguiente:
+
+![BLIT](assets/tut043.png)
+
+En general, con `BLIT x_orig, y_orig, anchura, altura AT x_dest, y_dest`, lo que hacemos es copiar desde la imagen cargada en el buffer un trozo de la misma definido por los 4 primeros parámetros, y lo copiamos en pantalla a partir de los dos últimos. Esto nos da muchas posibilidades para construir la imagen en pantalla mediante "tiles", crear animaciones, cortinillas, etc.
+
+Como últimos apuntes, destacar tres cosas:
+
+- Sólo se pueden usar variables en los dos últimos parámetros, como es el caso de este ejemplo. Los parámetros que definen el rectángulo a recortar siempre son fijos.
+- En todos los parámetros, la unidad es el carácter de 8x8 píxeles.
+- La implementación es lenta debido a su genericidad, con lo que si estás tentado de usarlos como "sprites", los resultados serán decepcionantes debido al parpadeo.
+
+---
+
+## Leyendo el teclado, arrays e indirecciones (V0.8+)
+
+Primero aviso que este es un capítulo bastante avanzado donde se introducen conceptos de programación algo elevados si no has programado nunca. Si no lo entiendes, te lo puedes saltar sin problemas.
+
+En la *versión 0.8* se añaden una serie de comandos que permiten la lectura de caracteres desde el teclado y el borrado en pantalla, además de que, junto con la indirección, nos permite almacenar cadenas de texto en las variables y usar éstas como arrays. Sin embargo, **CUIDADO**, sólo tenemos 256 variables disponibles... Eso quiere decir que no podemos almacenar cadenas de texto demasiado largas, pero nos puede servir para almacenar una pequeña, como el nombre de nuestro protagonista o crear una línea de comandos sencilla.
+
+Vamos a verlo con el siguiente ejemplo:
+
+```cyd
+[[ /* Pone colores de pantalla y la borra */
+   PAPER 0    /* Color de fondo negro  */
+   INK   7    /* Color de texto blanco */
+   BORDER 0   /* Borde de color negro  */
+   CLEAR      /* Borramos la pantalla*/
+   PAGEPAUSE 1
+   
+   DECLARE 0 AS str        /* Comienzo del array de 16 caracteres */
+   DECLARE 16 AS ptr       /* Puntero actual sobre la cadena */
+   DECLARE 17 AS chr       /* Carácter Leído del teclado */
+
+]]Introduce tu nombre:[[
+   GOSUB inputStr]]
+Bienvenido [[
+   GOSUB printStr
+   NEWLINE /* Salto de línea */
+   WAITKEY
+   END
+  
+   /* Subrutina para imprimir una cadena de 16 caracteres*/
+   #printStr
+   /* Inicializamos el puntero con la dirección de la variable inicial de la cadena */
+   SET ptr TO @@str
+   /* 
+   Mientras el puntero sea menor a la dirección del mismo... 
+   (La dirección nos sirve como marcador para indicar el final de la cadena) 
+   */
+   WHILE (@ptr < @@ptr)
+      /* Si el contenido de la variable marcada con el puntero es cero acabamos */
+      IF [@ptr] = 0 THEN RETURN ENDIF
+      /* Imprimimos el carácter haciendo indirección sobre el puntero */
+      CHAR [@ptr]
+      /* Incrementamos el puntero una posición */
+      SET ptr TO @ptr + 1
+   WEND
+   RETURN
+
+   #inputStr
+   /* Inicializamos el puntero con la dirección de la variable inicial de la cadena */
+   SET ptr TO @@str
+   /* Rellenamos toda la cadena con ceros */
+   WHILE (@ptr < @@ptr)
+      SET [ptr] TO 0
+      SET ptr TO @ptr + 1
+   WEND
+   /* Volvemos a poner el puntero al principio */
+   SET ptr TO @@str
+   /* Bucle infinito */
+   WHILE ()
+      /* Ponemos el carácter '_' como cursor */
+      CHAR 95
+      /* Leeemos una tecla pulsada y guardamos su código ASCII en chr */
+      SET chr TO INKEY()
+      /* Borramos el cursor */
+      BACKSPACE
+      /* Si la tecla es ENTER, salimos */
+      IF @chr = 13 THEN RETURN ENDIF
+      /* Si la tecla es DELETE... */
+      IF @chr = 12 THEN
+         /* Ponemos el puntero actual a cero, si no estamos al final del array */
+         IF @ptr < @@ptr THEN
+            SET [ptr] TO 0
+         ENDIF
+         /* Si no estamos al principio del array... */
+         IF @ptr > @@str THEN
+            /* Borramos la posición actual en pantalla y volvemos atrás */
+            BACKSPACE
+            /* Movemos el puntero a la posición anterior */
+            SET ptr TO @ptr - 1
+            /* Lo rellenamos también con cero */
+            SET [ptr] TO 0
+         ENDIF
+      ELSE 
+         /* 
+         Si el carácter es mayor que 32 y menor que 128 (caractéres ASCII imprimibles)
+         y no estamos al final del array...
+         */
+         IF @chr >= 32 AND @chr < 128 AND @ptr < @@ptr THEN 
+            /* Imprimimos el carácter */
+            CHAR @chr
+            /* Guardamos el carácter en el array */
+            SET [ptr] TO @chr
+            /* Avanzamos el puntero */
+            SET ptr TO @ptr + 1 
+         ENDIF
+      ENDIF
+   WEND
+]]
+```
+
+Como siempre, si lo probamos:
+
+![INPUT](assets/tut044.png)
+
+Nos aparece una "línea de comandos" donde podemos teclear; con el **ENTER** validamos, y con **DELETE** podemos borrar el último carácter que hayamos tecleado. Notarás, si juegas con el programa, que si superamos los 16 caractéres, no nos deja meter más, y sólo nos permite borrar el último carácter o darle a **ENTER**. Si hacemos ésto último:
+
+![OUTPUT](assets/tut045.png)
+
+¡Nos imprime la cadena que hayamos introducido! De esta manera sencilla, ya tenemos un par de subrutinas que podemos usar para leer e imprimir pequeñas cadenas de texto. Los comentarios incluidos son suficientes para saber lo que está haciendo a cada paso, pero hay cosas que necesitamos afianzar y con conceptos ya bastante complejos; con lo que esta sección va a tener, de forma excepcional, subsecciones.
+
+### Indirección
+
+En el código del ejemplo habrás visto que se ponen variables entre corchetes, por ejemplo `SET [ptr] TO 0`. A esto se le llama indirección, y lo que significa es que **el resultado de la expresión de dentro de los corchetes se usa como el indicador de la variable a la que se va a acceder**. A este concepto se le llama **indirección**, lo cual nos permite crear **punteros** e implementar **arrays** o, como se ha traducido en español, **arreglos**.
+
+La diferencia entre `SET 1 TO 0` y `SET [1] TO 0` es que el primer comando significa *"guarda cero en la variable 1"*, y el segundo significa *"guarda cero en la variable cuyo número corresponda con el contenido de la variable 1"*. De tal manera que, si en la variable 1 teníamos un dos, entonces guardará cero en la variable 2. En este caso, estamos usando la variable número 1 como un *puntero*, ya que la variable 1 *apunta* a otra variable.
+
+Vamos a ver un ejemplo. Queremos rellenar con ceros las variables desde la 0 a la 7, usando la variable número 8 como puntero.
+El código para hacer esto sería el siguiente:
+
+```cyd
+[[
+SET 8 TO 0
+WHILE (@8 < 8)
+   SET [8] TO 0
+   SET 8 TO @8 + 1
+WEND
+]]
+```
+
+En la primera línea inicializamos el puntero a 0 con  con `SET 8 TO 0`, con lo que tendríamos esta situación:
+
+```text
+       0 1 2 3 4 5 6 7 8
+      +-+-+-+-+-+-+-+-+-+-
+      | | | | | | | | |0|...
+      +-+-+-+-+-+-+-+-+-+-
+```
+
+Ya dentro del bucle, vemos que tenemos `SET [8] TO 0`, que indica que en la variable cuyo índice corresponda con el valor del contenido de la variable 8, guardaremos el valor cero:
+
+```text
+       0 1 2 3 4 5 6 7 8
+      +-+-+-+-+-+-+-+-+-+-
+      |0| | | | | | | |0|...
+      +-+-+-+-+-+-+-+-+-+-
+       ^               |
+       |               |
+       +---------------+
+
+```
+
+El siguiente paso es incrementar el puntero en uno (`SET 8 TO @8 + 1`):
+
+```text
+       0 1 2 3 4 5 6 7 8
+      +-+-+-+-+-+-+-+-+-+-
+      |0| | | | | | | |1|...
+      +-+-+-+-+-+-+-+-+-+-
+```
+
+Como el valor de la variable 8 sigue siendo menor que 8, volvemos a ejecutar `SET [8] TO 0` y guardamos 0 en la variable 1:
+
+```text
+       0 1 2 3 4 5 6 7 8
+      +-+-+-+-+-+-+-+-+-+-
+      |0|0| | | | | | |1|...
+      +-+-+-+-+-+-+-+-+-+-
+         ^             |
+         |             |
+         +-------------+
+
+```
+
+Volvemos a incrementar:
+
+```text
+       0 1 2 3 4 5 6 7 8
+      +-+-+-+-+-+-+-+-+-+-
+      |0|0| | | | | | |2|...
+      +-+-+-+-+-+-+-+-+-+-
+```
+
+Este proceso se ejecuta hasta que deja de cumplirse la condición del bucle, con lo que nos resultaría al final esto:
+
+```text
+       0 1 2 3 4 5 6 7 8
+      +-+-+-+-+-+-+-+-+-+-
+      |0|0|0|0|0|0|0|0|8|...
+      +-+-+-+-+-+-+-+-+-+-
+```
+
+Hasta ahora he usado la denominación numérica de las variables. Pero, ¿cómo lo haríamos con declaraciones nombres de variables?:
+
+```cyd
+[[
+DECLARE array AS 0
+DECLARE ptr AS 8
+
+SET ptr TO 0
+WHILE (@ptr < 8)
+   SET [ptr] TO 0
+   SET ptr TO @ptr + 1
+WEND
+]]
+```
+
+El ejemplo anterior nos podría valer... pero si decidimos mover el array y su puntero a otras variables tendremos un problema porque además de las declaraciones, habría que cambiar `SET ptr TO 0` y `WHILE (@ptr < 8)` también. Pero tenemos la siguiente posibilidad:
+
+```cyd
+[[
+DECLARE array AS 0
+DECLARE ptr AS 8
+
+SET ptr TO @@array
+WHILE (@ptr < @@ptr)
+   SET [ptr] TO 0
+   SET ptr TO @ptr + 1
+WEND
+]]
+```
+
+Notarás que en su lugar, estamos usando los nombres de las variables con dos arrobas `@@`. Como ya sabrás, cuando dentro de una expresión nos encontramos una arroba, eso indica que vamos a acceder al contenido de la variable correspondiente. Pues las dos arrobas indican que vamos a usar en la expresión **el número de la variable**. De tal manera que en el ejemplo anterior `@@array` será 0 y `@@ptr` será 8. En cambio, si hiciésemos lo siguiente, `@@array` sería 8 y `@@ptr` sería 16:
+
+```cyd
+[[
+DECLARE array AS 8
+DECLARE ptr AS 16
+
+SET ptr TO @@array
+WHILE (@ptr < @@ptr)
+   SET [ptr] TO 0
+   SET ptr TO @ptr + 1
+WEND
+]]
+```
+
+Además, nos sirve para acceder a elementos individuales del array. Por ejempo, para imprimir el valor de la cuarta posición del array, tal que si *array* es la variable cero:
+
+```text
+       0 1 2 3 4 5 6 7 
+      +-+-+-+-+-+-+-+-+-
+      |0|0| |4| | | | |...
+      +-+-+-+-+-+-+-+-+-
+             ^
+```
+
+Lo haríamos así con `PRINT [@@array + 3]`, y nos imprimiría 4. Recuerda que los arrays se cuentan desde el cero, no desde el uno. Otra forma de ver la operación `@@` es como la inversa de `[]`, de tal manera que `PRINT [@@array]` sería equivalente a `PRINT @array`.
+
+Este es un concepto bastante avanzado para alguien que no ha programado nunca. He intentado dar una explicación sencilla, pero si no lo entiendes, es normal y no es necesario para hacer una aventura interesante, pero si lo captas te puede dar una herramienta poderosa.
+
+Con estos conceptos afianzados y con los comentarios, podrás entender cómo funciona el primer ejemplo.
+
+### Lectura del teclado (INKEY)
+
+Para leer una tecla pulsada, tenemos la función `INKEY()`, la cual nos devuelve el código de la tecla pulsada. Esta función funciona igual que su equivalente en Sinclair BASIC, pero con la salvedad de que la versión de BASIC devuelve cero si no hay una tecla válida pulsada, mientras que el comportamiento por defecto en CYD es esperar a que se haya pulsado una tecla válida. Si queremos reproducir el comportamiento de Sinclair BASIC, podemos hacerlo si usamos `INKEY(1)`.
+
+El valor que se devuelve cuando se pulsa una tecla corresponde (normalmente) con su valor **[ASCII](https://es.wikipedia.org/wiki/ASCII)**, pero adaptado a la versión de **[Sinclair](https://en.wikipedia.org/wiki/ZX_Spectrum_character_set)**.
+
+En el ejemplo inicial, comprobamos si el valor de la tecla devuelta es 13 (ENTER) para validar y 12 (DELETE) para borrar. Si es un valor entre 32 y 127, entonces es un carácter que podemos imprimir.
+
+### Borrar carácteres y hacer saltos de línea (BACKSPACE y NEWLINE)
+
+Para implementar una línea de comandos, se precisa borrar en caso de equivocación. Para ello se ha añadido el comando `BACKSPACE`, que desplaza el cursor una posición hacia atrás y borra el contenido de la nueva posición. Si está en el lado izquierdo del borde definido, saltará una línea hacia atrás y se pondrá al final de la línea anterior (si puede).
+
+Hay que tener en cuenta que el tamaño usado en la operación es el del carácter número 32 (el espacio). Esto es importante si se usan caracteres de tamaños diferentes al del espacio, el comando no los borrará bien, ya que CYD no tiene "memoria" de lo que ya hay impreso.
+
+También se introduce el comando `NEWLINE`, que imprime un salto de línea sin necesidad de pasar del modo "comando" al modo "texto".
+
+Tanto `NEWLINE` como `BACKSPACE` permiten un parámetro opcional para indicar el número de veces que se imprime, de tal manera que `NEWLINE 3` haría 3 saltos de línea y `BACKSPACE 2` borraría dos posiciones.
+
+---
 
 (TBC)
