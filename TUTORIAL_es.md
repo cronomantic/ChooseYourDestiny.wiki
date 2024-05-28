@@ -479,7 +479,7 @@ Para terminar, hablar del comando `TYPERATE`, que es un poco especial comparado 
 
 ```
 [[TYPERATE 100]]Esto imprime lento
-[[TYPERATE 1]]Esto imprime normal[[WAITKEY]]
+[[TYPERATE 0]]Esto imprime normal[[WAITKEY]]
 ```
 
 ---
