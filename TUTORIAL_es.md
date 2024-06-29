@@ -31,6 +31,9 @@
     - [Indirección](#indirección)
     - [Lectura del teclado (INKEY)](#lectura-del-teclado-inkey)
     - [Borrar carácteres y hacer saltos de línea (BACKSPACE y NEWLINE)](#borrar-carácteres-y-hacer-saltos-de-línea-backspace-y-newline)
+  - [Usar el juego de caracteres alternativo (V0.9+)](#usar-el-juego-de-caracteres-alternativo-v09)
+  - [Ventanas (V0.9+)](#ventanas-v09)
+  - [Alterar el juego de caracteres](#alterar-el-juego-de-caracteres)
 
 ---
 
@@ -1769,6 +1772,99 @@ Hay que tener en cuenta que el tamaño usado en la operación es el del carácte
 También se introduce el comando `NEWLINE`, que imprime un salto de línea sin necesidad de pasar del modo "comando" al modo "texto".
 
 Tanto `NEWLINE` como `BACKSPACE` permiten un parámetro opcional para indicar el número de veces que se imprime, de tal manera que `NEWLINE 3` haría 3 saltos de línea y `BACKSPACE 2` borraría dos posiciones.
+
+---
+
+## Usar el juego de caracteres alternativo (V0.9+)
+
+CYD incorpora por defecto dos juegos de caracteres para los textos, el utilizado por defecto (que tiene tiene 6 píxeles de ancho) y otro alternativo que ocupa 4 píxeles de ancho. Para cambiar de uno a otro, se usa el comando `CHARSET` de la siguiente forma:
+
+```cyd
+[[CHARSET 0]]Juego de caracteres 6x8
+[[CHARSET 1]]Juego de caracteres 4x8
+[[CHARSET 0]]Volvemos al juego por defecto[[
+   WAITKEY
+   END]]
+```
+
+Con este resultado:
+
+![CHARSET](assets/tut046.png)
+
+El juego de caracteres por defecto (`CHARSET 0`) son los caracteres desde el cero al 127, que contienen los caracteres de ancho 6 píxeles. Con `CHARSET 1`, indicamos que se usen los caracteres desde el 128 al 255, que contienen los caracteres de ancho 4 píxeles.
+
+---
+
+## Ventanas (V0.9+)
+
+Las ventanas son hasta 8 diferentes áreas de texto independientes que podemos definir en la pantalla. En cada una podemos definir los márgenes de forma diferente, y cada una tiene su propia posición del cursor y atributos. En cada momento, sólo podemos tener una ventana "activa", es decir, una ventana sobre la cual escribir y configurar. Se cambia de una a otra usando el comando `WINDOW`. La ventana activa por defecto es la cero.
+
+Como siempre, un ejemplo es más elocuente:
+
+```cyd
+[[/* La ventana por defecto es la cero */
+  MARGINS 0, 0, 16, 12
+  INK 2
+  CLEAR
+  WINDOW 1
+  MARGINS 16, 0, 16, 12
+  INK 6
+  CLEAR
+  WINDOW 2
+  MARGINS 0, 12, 16, 12
+  INK 4
+  CLEAR
+  WINDOW 3
+  MARGINS 16, 12, 16, 12
+  INK 5
+  CLEAR
+  WINDOW 0
+]]Esto es la ventana 0
+[[
+  WINDOW 1
+]]Esto es la ventana 1
+[[
+  WINDOW 2
+]]Esto es la ventana 2
+[[
+  WINDOW 3
+]]Esto es la ventana 3
+[[
+  WINDOW 0
+]]Volvemos a la ventana 0
+[[
+  WINDOW 1
+]]Volvemos a la ventana 1
+[[
+  WINDOW 2
+]]Volvemos a la ventana 2
+[[
+  WINDOW 3
+]]Volvemos a la ventana 3
+[[
+  WAITKEY
+  END]]
+```
+
+En el ejemplo se usan 4 ventanas, de la 0 a la 3. Primero empezamos con la ventana cero, que por defecto está seleccionada y le definimos la posición, el tamaño y el color de la tinta. Luego cambiamos a la ventana 1 y hacemos lo mismo, y así con el resto. Finalmente vamos cambiando de ventanas para poner texto en cada una.
+
+Y éste es el resultado:
+
+![WINDOW](assets/tut047.png)
+
+Como se puede ver, en cada ventana se conservan el color, los márgenes y la posición del cursor y podemos ir cambiando de una a otra de forma sencilla. Esto nos permite tener diferentes áreas de texto para menús, descripciones, marcadores, etc.
+
+Por último destacar que estas ventanas no son equivalentes a las ventanas de un entorno de escritorio, como Windows, Mac, KDE o GNOME. Si dos ventanas se solapan, y se escribe en una de ellas, el contenido de la otra ventana no se conserva. Considéralas mejor como áreas de texto.
+
+---
+
+## Alterar el juego de caracteres
+
+![Juego de caracteres por defecto](assets/default_charset.png)
+
+![Caracteres especiales](assets/special_characters.png)
+
+(TO DO)
 
 ---
 
