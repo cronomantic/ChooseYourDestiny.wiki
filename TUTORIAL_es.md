@@ -191,7 +191,7 @@ Si compilamos y cargamos de nuevo, vemos que ahora el icono está en la siguient
 
 Eso es debido a que el salto de línea, al estar fuera de los dobles corchetes, es considerado texto imprimible y, por tanto, el icono de espera pasa a la siguiente línea. Ten en cuenta estas situaciones cuando escribas la aventura.
 
-Dejemos de momento esto como estaba y vamos a añadir más comandos. Teclea esto dentro de `Tutorial.txt`:
+Dejemos de momento esto como estaba y vamos a añadir más comandos. Teclea esto dentro de `Tutorial.cyd`:
 
 ```
 [[CLEAR]]Hola Mundo[[WAITKEY]]
