@@ -937,7 +937,7 @@ Necesitas 10 gamusinos para poder salir...
 [[OPTION GOTO Suma1]]Cojo 1 gamusino.
 [[OPTION GOTO Resta1]]Dejo 1 gamusino.
 [[ 
-   IF 0 <> 10 THEN GOTO Escoger
+   IF @0 <> 10 THEN GOTO Escoger
    OPTION GOTO Final]]Salir.
 [[
    #Escoger  
