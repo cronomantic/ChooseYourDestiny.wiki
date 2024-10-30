@@ -25,14 +25,14 @@
   - [Compresión de textos y abreviaturas](#compresión-de-textos-y-abreviaturas)
   - [Flujo de trabajo](#flujo-de-trabajo)
   - [Versiones para los diferentes modelos de Zx Spectrum](#versiones-para-los-diferentes-modelos-de-zx-spectrum)
-  - [Menús con desplazamiento lateral (V0.8+)](#menús-con-desplazamiento-lateral-v08)
-  - [Copia de fragmentos de imágen a pantalla (V0.8+)](#copia-de-fragmentos-de-imágen-a-pantalla-v08)
-  - [Leyendo el teclado, arrays e indirecciones (V0.8+)](#leyendo-el-teclado-arrays-e-indirecciones-v08)
+  - [Menús con desplazamiento lateral](#menús-con-desplazamiento-lateral)
+  - [Copia de fragmentos de imágen a pantalla](#copia-de-fragmentos-de-imágen-a-pantalla)
+  - [Leyendo el teclado, arrays e indirecciones](#leyendo-el-teclado-arrays-e-indirecciones)
     - [Indirección](#indirección)
     - [Lectura del teclado (INKEY)](#lectura-del-teclado-inkey)
     - [Borrar carácteres y hacer saltos de línea (BACKSPACE y NEWLINE)](#borrar-carácteres-y-hacer-saltos-de-línea-backspace-y-newline)
-  - [Usar el juego de caracteres alternativo (V0.9+)](#usar-el-juego-de-caracteres-alternativo-v09)
-  - [Ventanas (V0.9+)](#ventanas-v09)
+  - [Usar el juego de caracteres alternativo](#usar-el-juego-de-caracteres-alternativo-v09)
+  - [Ventanas](#ventanas-v09)
   - [Alterar el juego de caracteres](#alterar-el-juego-de-caracteres)
 
 ---
@@ -227,7 +227,7 @@ Esto ya está mejor.
 Pero tanto corchete puede ser bastante confuso y poco agradable a la vista. Como ya he indicado, cada vez que se encuentra `[[`, el compilador interpreta que lo siguiente son comandos. ¿Cómo podemos encadenarlos sin estar abriendo y cerrando corchetes? Pues hay dos maneras:
 
 - Mediante saltos de línea:
-  
+
 ```
 [[
     INK 5
@@ -448,8 +448,8 @@ En los ejemplos anteriores ya habrás visto el comando `WAITKEY`. Ese comando ge
 Un ejemplo sería cuando se está acabando la "página" y queremos que el usuario pulse una tecla para pasar a la siguiente, que podemos hacer así:
 
 ```
-Texto al final de la página.[[ 
-  WAITKEY 
+Texto al final de la página.[[
+  WAITKEY
   CLEAR
 ]]Texto al principio de la siguiente página.
 ```
@@ -463,14 +463,14 @@ Además, también se dispone de esperas "temporizadas", siendo `CHOOSE IF WAIT X
 Con ésto, ya tenemos lo necesario para conocer los comandos:
 
 - Con el comando `WAIT`, se realiza una espera incondicional, es una detención hasta que se agote el contador.
-  
+
 ```
 Espera tres segundos[[WAIT 150]]
 Ya está[[WAITKEY]]
 ```
 
 - El comando `PAUSE` es una combinación de `WAITKEY` y `WAIT`, se realiza una espera hasta que se agote el contador ó el usuario pulse la tecla de confirmación, podríamos considerarlo un `WAITKEY` con caducidad.
-  
+
 ```
 Espera tres segundos o pulsa una tecla[[PAUSE 150]]
 Ya está[[WAITKEY]]
@@ -826,7 +826,7 @@ Vamos a poner un ejemplo, pon esto como código de la aventura:
   [[ OPTION GOTO Efecto4 ]]Efecto 4
   [[ OPTION GOTO Final ]]Salir
 
-[[ CHOOSE 
+[[ CHOOSE
    LABEL Efecto0 : SFX 0 : GOTO Menu
    LABEL Efecto1 : SFX 1 : GOTO Menu
    LABEL Efecto2 : SFX 2 : GOTO Menu
@@ -936,11 +936,11 @@ Necesitas 10 gamusinos para poder salir...
 
 [[OPTION GOTO Suma1]]Cojo 1 gamusino.
 [[OPTION GOTO Resta1]]Dejo 1 gamusino.
-[[ 
+[[
    IF @0 <> 10 THEN GOTO Escoger
    OPTION GOTO Final]]Salir.
 [[
-   #Escoger  
+   #Escoger
    CHOOSE
    #Suma1
    SET 0 TO @0 + 1
@@ -988,11 +988,11 @@ Necesitas 10 gamusinos para poder salir...
 
 [[OPTION GOTO Suma1]]Cojo 1 gamusino.
 [[OPTION GOTO Resta1]]Dejo 1 gamusino.
-[[ 
+[[
    IF 0 <> 10 THEN GOTO Escoger
    OPTION GOTO Final]]Salir.
 [[
-   #Escoger  
+   #Escoger
    CHOOSE
    #Suma1
    SET 0 TO @0 + 1
@@ -1021,11 +1021,11 @@ Necesitas 10 gamusinos para poder salir...
 
 [[OPTION GOTO Suma1]]Cojo 1 gamusino.
 [[OPTION GOTO Resta1]]Dejo 1 gamusino.
-[[ 
+[[
    IF 0 <> 10 THEN GOTO Escoger
    OPTION GOTO Final]]Salir.
 [[
-   #Escoger  
+   #Escoger
    CHOOSE
    #Suma1
    SET NumGamusinos TO @NumGamusinos + 1
@@ -1067,7 +1067,7 @@ Como siempre, vamos a verlo con un ejemplo simple para entenderlo:
 [[OPTION GOTO Resta1]]Dejo 1 gamusino.
 [[OPTION GOTO Final]]Salir.
 [[
-   #Escoger  
+   #Escoger
    CHOOSE
    #Suma1
    SET NumGamusinos TO @NumGamusinos + 1
@@ -1360,7 +1360,7 @@ Si usas el guión `make_adv.cmd`, para cambiar el modelo, simplemente tienes que
 ```batch
 @echo off  &SETLOCAL
 
-REM ---- Configuration variables 
+REM ---- Configuration variables
 
 REM Name of the game
 SET GAME=Tutorial
@@ -1380,7 +1380,7 @@ SET LOAD_SCR=%~dp0\IMAGES\000.scr
 
 ---
 
-## Menús con desplazamiento lateral (V0.8+)
+## Menús con desplazamiento lateral
 
 Como novedad en la **versión v0.8**, ahora los menús de opciones permiten desplazamiento *lateral* y el comando `MENUCONFIG` permite configurar este comportamiento.
 Antes hay que destacar que todo lo explicado anteriormente en el tutorial sigue siendo aplicable, pero se ha convertido en un caso particular que detallaremos.
@@ -1436,7 +1436,7 @@ Vamos a verlo, como siempre con el siguiente ejemplo:
     GOTO Siguiente
     LABEL Opcion5]]Has elegido la opción 5.[[
     GOTO Siguiente
-    LABEL Opcion6]]Has elegido la opción 6.[[  
+    LABEL Opcion6]]Has elegido la opción 6.[[
     LABEL Siguiente
     WAITKEY : END]]
 ```
@@ -1453,7 +1453,7 @@ En este caso, es mejor que pruebes el ejemplo en vivo y experimentes por tu cuen
 
 ---
 
-## Copia de fragmentos de imágen a pantalla (V0.8+)
+## Copia de fragmentos de imágen a pantalla
 
 Si has seguido el tutorial en órden, ya sabrás que con el comando `PICTURE` cargamos una imagen en el buffer de pantalla, y con `DISPLAY` la mostramos, es decir, se copia desde es buffer a pantalla, pero siempre a pantalla completa. Desde la **versión 0.8** se permite copiar un trozo de la imagen cargada en el buffer a cierta posición definida de la pantalla mediante el comando `BLIT`.
 
@@ -1504,7 +1504,7 @@ Como últimos apuntes, destacar tres cosas:
 
 ---
 
-## Leyendo el teclado, arrays e indirecciones (V0.8+)
+## Leyendo el teclado, arrays e indirecciones
 
 Primero aviso que este es un capítulo bastante avanzado donde se introducen conceptos de programación algo elevados si no has programado nunca. Si no lo entiendes, te lo puedes saltar sin problemas.
 
@@ -1519,7 +1519,7 @@ Vamos a verlo con el siguiente ejemplo:
    BORDER 0   /* Borde de color negro  */
    CLEAR      /* Borramos la pantalla*/
    PAGEPAUSE 1
-   
+
    DECLARE 0 AS str        /* Comienzo del array de 16 caracteres */
    DECLARE 16 AS ptr       /* Puntero actual sobre la cadena */
    DECLARE 17 AS chr       /* Carácter Leído del teclado */
@@ -1531,14 +1531,14 @@ Bienvenido [[
    NEWLINE /* Salto de línea */
    WAITKEY
    END
-  
+
    /* Subrutina para imprimir una cadena de 16 caracteres*/
    #printStr
    /* Inicializamos el puntero con la dirección de la variable inicial de la cadena */
    SET ptr TO @@str
-   /* 
-   Mientras el puntero sea menor a la dirección del mismo... 
-   (La dirección nos sirve como marcador para indicar el final de la cadena) 
+   /*
+   Mientras el puntero sea menor a la dirección del mismo...
+   (La dirección nos sirve como marcador para indicar el final de la cadena)
    */
    WHILE (@ptr < @@ptr)
       /* Si el contenido de la variable marcada con el puntero es cero acabamos */
@@ -1585,18 +1585,18 @@ Bienvenido [[
             /* Lo rellenamos también con cero */
             SET [ptr] TO 0
          ENDIF
-      ELSE 
-         /* 
+      ELSE
+         /*
          Si el carácter es mayor que 32 y menor que 128 (caractéres ASCII imprimibles)
          y no estamos al final del array...
          */
-         IF @chr >= 32 AND @chr < 128 AND @ptr < @@ptr THEN 
+         IF @chr >= 32 AND @chr < 128 AND @ptr < @@ptr THEN
             /* Imprimimos el carácter */
             CHAR @chr
             /* Guardamos el carácter en el array */
             SET [ptr] TO @chr
             /* Avanzamos el puntero */
-            SET ptr TO @ptr + 1 
+            SET ptr TO @ptr + 1
          ENDIF
       ENDIF
    WEND
@@ -1742,7 +1742,7 @@ WEND
 Además, nos sirve para acceder a elementos individuales del array. Por ejempo, para imprimir el valor de la cuarta posición del array, tal que si *array* es la variable cero:
 
 ```text
-       0 1 2 3 4 5 6 7 
+       0 1 2 3 4 5 6 7
       +-+-+-+-+-+-+-+-+-
       |0|0| |4| | | | |...
       +-+-+-+-+-+-+-+-+-
@@ -1775,7 +1775,7 @@ Tanto `NEWLINE` como `BACKSPACE` permiten un parámetro opcional para indicar el
 
 ---
 
-## Usar el juego de caracteres alternativo (V0.9+)
+## Usar el juego de caracteres alternativo
 
 CYD incorpora por defecto dos juegos de caracteres para los textos, el utilizado por defecto (que tiene tiene 6 píxeles de ancho) y otro alternativo que ocupa 4 píxeles de ancho. Para cambiar de uno a otro, se usa el comando `CHARSET` de la siguiente forma:
 
@@ -1858,11 +1858,136 @@ Por último destacar que estas ventanas no son equivalentes a las ventanas de un
 
 ---
 
+## Arrays o secuencias
+
+Los llamados "arrays" son secuencias de números a las que se pueden acceder mediante un índice. Mediante el comando `DIM` podemos declarar un "array", de tal manera que con `DIM nombre(tamaño)` declaramos un array de nombre `nombre` y tamaño `tamaño`. El tamaño de un array no puede ser mayor de 256 ni ser cero. Accedemos a cada uno de los elementos del array con la nomenclatura `nombre(pos)`, donde `pos` es el número de posición del elemento a acceder dentro del array, empezando desde cero.
+
+Vamos a ver un ejemplo:
+
+```cyd
+[[
+  DIM miArray(3)          /* Declaramos un array de 3 elementos del 0 al 2              */
+  LET miArray(0) = 10     /* Asignamos valores a cada elemento                          */
+  LET miArray(1) = 11
+  LET miArray(2) = 12
+  PRINT miArray(0)        /* Imprimimos el valor almacenado en la posición 0            */
+  NEWLINE
+  PRINT miArray(1)        /* Imprimimos el valor almacenado en la posición 1            */
+  NEWLINE
+  PRINT miArray(2)        /* Imprimimos el valor almacenado en la posición 2            */
+  NEWLINE : WAITKEY]]
+```
+
+
+![ARRAY1](assets/tut048.png)
+
+Si te fijas, estamos tratando `miArray(0)`, por ejemplo, como si fuese una variable. Se le pueden asignar y recoger sus valores.
+
+Pero **¡cuidado!**, los arrays empiezan a contar desde cero hasta el tamaño que hayamos definido en la declaración del array menos uno. Si intentamos acceder a una posición fuera de su rango, nos dará un error tipo 7:
+
+
+```cyd
+[[
+  DIM miArray(3)          /* Declaramos un array de 3 elementos del 0 al 2              */
+  LET miArray(0) = 10     /* Asignamos valores a cada elemento                          */
+  LET miArray(1) = 11
+  LET miArray(2) = 12
+  PRINT miArray(0)        /* Imprimimos el valor almacenado en la posición 0            */
+  NEWLINE
+  PRINT miArray(1)        /* Imprimimos el valor almacenado en la posición 1            */
+  NEWLINE
+  PRINT miArray(2)        /* Imprimimos el valor almacenado en la posición 2            */
+  NEWLINE
+  PRINT miArray(3)        /* ¡ESTO DA ERROR!                                            */
+  NEWLINE : WAITKEY]]
+```
+
+![ARRAY2](assets/tut049.png)
+
+Para evitar estar situaciones, dispones de la funcion `LASTPOS(nombre_array)` que devuelve la última posición permitida para el array dado para poder comprobar antes de asignar :
+
+```cyd
+[[
+  DIM miArray(3)          /* Declaramos un array de 3 elementos del 0 al 2              */
+  LET miArray(0) = 10     /* Asignamos valores a cada elemento                          */
+  LET miArray(1) = 11
+  LET miArray(2) = 12
+  PRINT miArray(0)        /* Imprimimos el valor almacenado en la posición 0            */
+  NEWLINE
+  PRINT miArray(1)        /* Imprimimos el valor almacenado en la posición 1            */
+  NEWLINE
+  PRINT miArray(2)        /* Imprimimos el valor almacenado en la posición 2            */
+  NEWLINE
+  ]]Última posición:[[
+  PRINT LASTPOS(miArray)  /* Vemos la última posición permitida     */
+  ]]
+  Tamaño del Array:[[
+  PRINT LASTPOS(miArray)+1  /* Sumándo uno, tenemos su tamaño total */
+  NEWLINE : WAITKEY]]
+```
+
+![ARRAY3](assets/tut050.png)
+
+Los arrays nos permiten tener tablas de valores, pero inicializar los elementos uno a uno puede ser muy pesado y poco elegante.
+
+Podemos inicializar los valores de los arrays al declararlos de la siguiente forma:
+
+```cyd
+[[ DIM precios(5) = {10, 40, 100, 200, 250} ]]
+```
+
+De hecho, podemos ahorrarnos indicar el tamaño ya que lo calculará a partir del número de elementos que se indiquen:
+
+```cyd
+[[ DIM precios() = {10, 40, 100, 200, 250} ]]
+```
+
+Ten en cuenta que el array tendrá en este caso el tamaño del número de elementos que hayamos indicado **y no más**.
+
+Los arrays no se pueden re-dimensionar y sólo admiten valores entre 0 y 255, de la misma manera que las variables. El tamaño máximo es 256 y el mínimo 0.
+
+
+Vamos a ver un último ejemplo para afianzar conceptos:
+
+```cyd
+[[
+  DECLARE 0 AS c
+  DIM precios(5) = {10, 40, 100, 200, 250}
+]] Los [[ PRINT LASTPOS(precios)+1 ]] precios son:
+[[
+  LET c = 0
+  WHILE(@c <= LASTPOS(precios))
+      PRINT precios(@c)
+      NEWLINE
+      LET c = @c + 1
+  WEND
+  WAITKEY
+]]
+```
+
+En el ejemplo, usamos la variable `c` para recorrer el array de precios hasta su última posición e imprimimos el contenido de cada una:
+
+![ARRAY4](assets/tut051.png)
+
+Por último, indicar que otra limitación que tienen los arrays no se pueden grabar en cinta o disco directamente, a menos que sus contenidos se vuelquen en variables previamente.
+
+---
+
 ## Alterar el juego de caracteres
+
+`CYD` dispone del siguiente juego de caracteres por defecto:
 
 ![Juego de caracteres por defecto](assets/default_charset.png)
 
+Están organizados en la imagen en forma de cuadrícula, empezando desde arriba a la izquierda, y yendo de izquierda a derecha y arriba y abajo.
+
+Se pueden ver tanto los caracteres 6x8 del modo normal, y luego los caracteres 4x8 del modo alternativo. Además de los caracteres usados en el icono animado de espera y selección:
+
 ![Caracteres especiales](assets/special_characters.png)
+
+- El carácter 127 es el carácter usado cuando una opción no está seleccionada en un menú. (En rojo en la captura anterior)
+- Los caracteres del 128 al 135 forman el ciclo de animación de una opción seleccionada en un menú. (En verde en la captura anterior)
+- Los caracteres del 135 al 143 forman el ciclo de animación del indicador de espera. (En azul en la captura anterior)
 
 (TO DO)
 

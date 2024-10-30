@@ -16,15 +16,18 @@ Además, también puede mostrar imágenes comprimidas y almacenadas en el mismo 
   - [CSC (Compresor de Imágenes)](#csc-compresor-de-imágenes)
   - [CYD Character Set Converter](#cyd-character-set-converter)
   - [Sintaxis Básica](#sintaxis-básica)
-  - [Flags y expresiones numéricas](#flags-y-expresiones-numéricas)
+  - [Variables y expresiones numéricas](#variables-y-expresiones-numéricas)
   - [Control de flujo y expresiones condicionales](#control-de-flujo-y-expresiones-condicionales)
   - [Asignaciones e indirección](#asignaciones-e-indirección)
+  - [Constantes](#constantes)
+  - [Arrays o "secuencias"](#arrays-o-secuencias)
   - [Listado de comandos](#listado-de-comandos)
-    - [**NOTA IMPORTANTE PARA USUARIOS DE VERSIONES ANTERIORES A v0.7**](#nota-importante-para-usuarios-de-versiones-anteriores-a-v07)
-    - [**NOTA IMPORTANTE PARA USUARIOS DE VERSIONES ANTERIORES A v0.9**](#nota-importante-para-usuarios-de-versiones-anteriores-a-v09)
     - [LABEL ID](#label-id)
     - [#ID](#id)
     - [DECLARE expression AS ID](#declare-expression-as-id)
+    - [CONST ID = expression](#const-id--expression)
+    - [DIM ID(expression)](#dim-idexpression)
+    - [DIM ID(expression) = {expression, expression...}](#dim-idexpression--expression-expression)
     - [GOTO ID](#goto-id)
     - [GOSUB ID](#gosub-id)
     - [RETURN](#return)
@@ -32,22 +35,23 @@ Además, también puede mostrar imágenes comprimidas y almacenadas en el mismo 
     - [IF condexpression THEN ... ELSE ... ENDIF](#if-condexpression-then--else--endif)
     - [IF condexpression1 THEN ... ELIF condexpression2 THEN ... ELSE ... ENDIF](#if-condexpression1-then--elif-condexpression2-then--else--endif)
     - [WHILE (condexpression) ... WEND](#while-condexpression--wend)
-    - [SET varID TO numexpression](#set-varid-to-numexpression)
-    - [SET \[varID\] TO numexpression](#set-varid-to-numexpression-1)
-    - [SET varID TO {numexpression1, numexpression2,...}](#set-varid-to-numexpression1-numexpression2)
-    - [SET \[varID\] TO {numexpression1, numexpression2,...}](#set-varid-to-numexpression1-numexpression2-1)
-    - [LET varID = numexpression](#let-varid--numexpression)
-    - [LET \[varID\] = numexpression](#let-varid--numexpression-1)
-    - [LET varID = {numexpression1, numexpression2,...}](#let-varid--numexpression1-numexpression2)
-    - [LET \[varID\] = {numexpression1, numexpression2,...}](#let-varid--numexpression1-numexpression2-1)
+    - [REPEAT ... UNTIL (condexpression)](#repeat--until-condexpression)
+    - [SET varID TO varexpression](#set-varid-to-varexpression)
+    - [SET \[varID\] TO varexpression](#set-varid-to-varexpression-1)
+    - [SET varID TO {varexpression1, varexpression2,...}](#set-varid-to-varexpression1-varexpression2)
+    - [SET \[varID\] TO {varexpression1, varexpression2,...}](#set-varid-to-varexpression1-varexpression2-1)
+    - [LET varID = varexpression](#let-varid--varexpression)
+    - [LET \[varID\] = varexpression](#let-varid--varexpression-1)
+    - [LET varID = {varexpression1, varexpression2,...}](#let-varid--varexpression1-varexpression2)
+    - [LET \[varID\] = {varexpression1, varexpression2,...}](#let-varid--varexpression1-varexpression2-1)
     - [END](#end)
     - [CLEAR](#clear)
     - [CENTER](#center)
     - [WAITKEY](#waitkey)
     - [OPTION GOTO ID](#option-goto-id)
     - [OPTION GOSUB ID](#option-gosub-id)
-    - [OPTION VALUE(numexpression) GOTO ID](#option-valuenumexpression-goto-id)
-    - [OPTION VALUE(numexpression) GOSUB ID](#option-valuenumexpression-gosub-id)
+    - [OPTION VALUE(varexpression) GOTO ID](#option-valuevarexpression-goto-id)
+    - [OPTION VALUE(varexpression) GOSUB ID](#option-valuevarexpression-gosub-id)
     - [CHOOSE](#choose)
     - [CHOOSE IF WAIT expression THEN GOTO ID](#choose-if-wait-expression-then-goto-id)
     - [CHOOSE IF CHANGED THEN GOSUB ID](#choose-if-changed-then-gosub-id)
@@ -55,37 +59,37 @@ Además, también puede mostrar imágenes comprimidas y almacenadas en el mismo 
     - [NUMOPTIONS()](#numoptions)
     - [OPTIONVAL()](#optionval)
     - [CLEAROPTIONS](#clearoptions)
-    - [MENUCONFIG numexpression, numexpression, numexpression, numexpression](#menuconfig-numexpression-numexpression-numexpression-numexpression)
-    - [MENUCONFIG numexpression, numexpression, numexpression](#menuconfig-numexpression-numexpression-numexpression)
-    - [MENUCONFIG numexpression, numexpression](#menuconfig-numexpression-numexpression)
-    - [CHAR numexpression](#char-numexpression)
+    - [MENUCONFIG varexpression, varexpression, varexpression, varexpression](#menuconfig-varexpression-varexpression-varexpression-varexpression)
+    - [MENUCONFIG varexpression, varexpression, varexpression](#menuconfig-varexpression-varexpression-varexpression)
+    - [MENUCONFIG varexpression, varexpression](#menuconfig-varexpression-varexpression)
+    - [CHAR varexpression](#char-varexpression)
     - [REPCHAR expression, expression](#repchar-expression-expression)
     - [TAB expression](#tab-expression)
-    - [PRINT numexpression](#print-numexpression)
+    - [PRINT varexpression](#print-varexpression)
     - [PAGEPAUSE expression](#pagepause-expression)
-    - [INK numexpression](#ink-numexpression)
-    - [PAPER numexpression](#paper-numexpression)
-    - [BORDER numexpression](#border-numexpression)
-    - [BRIGHT numexpression](#bright-numexpression)
-    - [FLASH numexpression](#flash-numexpression)
+    - [INK varexpression](#ink-varexpression)
+    - [PAPER varexpression](#paper-varexpression)
+    - [BORDER varexpression](#border-varexpression)
+    - [BRIGHT varexpression](#bright-varexpression)
+    - [FLASH varexpression](#flash-varexpression)
     - [NEWLINE expression](#newline-expression)
     - [NEWLINE](#newline)
     - [BACKSPACE expression](#backspace-expression)
     - [BACKSPACE](#backspace)
-    - [SFX numexpression](#sfx-numexpression)
-    - [PICTURE numexpression](#picture-numexpression)
-    - [DISPLAY numexpression](#display-numexpression)
-    - [BLIT numexpression, numexpression, numexpression, numexpression AT numexpression, numexpression](#blit-numexpression-numexpression-numexpression-numexpression-at-numexpression-numexpression)
+    - [SFX varexpression](#sfx-varexpression)
+    - [PICTURE varexpression](#picture-varexpression)
+    - [DISPLAY varexpression](#display-varexpression)
+    - [BLIT varexpression, varexpression, varexpression, varexpression AT varexpression, varexpression](#blit-varexpression-varexpression-varexpression-varexpression-at-varexpression-varexpression)
     - [WAIT expression](#wait-expression)
     - [PAUSE expression](#pause-expression)
     - [TYPERATE expression](#typerate-expression)
     - [MARGINS expression, expression, expression, expression](#margins-expression-expression-expression-expression)
     - [FADEOUT  expression, expression, expression, expression](#fadeout--expression-expression-expression-expression)
-    - [AT numexpression, numexpression](#at-numexpression-numexpression)
-    - [FILLATTR numexpression, numexpression, numexpression, numexpression, numexpression](#fillattr-numexpression-numexpression-numexpression-numexpression-numexpression)
-    - [PUTATTR numexpression, numexpression AT numexpression, numexpression](#putattr-numexpression-numexpression-at-numexpression-numexpression)
-    - [PUTATTR numexpression AT numexpression, numexpression](#putattr-numexpression-at-numexpression-numexpression)
-    - [GETATTR (numexpression, numexpression)](#getattr-numexpression-numexpression)
+    - [AT varexpression, varexpression](#at-varexpression-varexpression)
+    - [FILLATTR varexpression, varexpression, varexpression, varexpression, varexpression](#fillattr-varexpression-varexpression-varexpression-varexpression-varexpression)
+    - [PUTATTR varexpression, varexpression AT varexpression, varexpression](#putattr-varexpression-varexpression-at-varexpression-varexpression)
+    - [PUTATTR varexpression AT varexpression, varexpression](#putattr-varexpression-at-varexpression-varexpression)
+    - [GETATTR (varexpression, varexpression)](#getattr-varexpression-varexpression)
     - [ATTRVAL (expression COMMA expression COMMA expression COMMA expression)](#attrval-expression-comma-expression-comma-expression-comma-expression)
     - [ATTRMASK (expression COMMA expression COMMA expression COMMA expression)](#attrmask-expression-comma-expression-comma-expression-comma-expression)
     - [RANDOM(expression)](#randomexpression)
@@ -93,28 +97,29 @@ Además, también puede mostrar imágenes comprimidas y almacenadas en el mismo 
     - [RANDOM(expression, expression)](#randomexpression-expression)
     - [INKEY(expression)](#inkeyexpression)
     - [INKEY()](#inkey)
-    - [MIN(numexpression,numexpression)](#minnumexpressionnumexpression)
-    - [MAX(numexpression,numexpression)](#maxnumexpressionnumexpression)
+    - [MIN(varexpression,varexpression)](#minvarexpressionvarexpression)
+    - [MAX(varexpression,varexpression)](#maxvarexpressionvarexpression)
     - [YPOS()](#ypos)
     - [XPOS()](#xpos)
     - [WINDOW expression](#window-expression)
     - [CHARSET expression](#charset-expression)
     - [RANDOMIZE](#randomize)
-    - [TRACK numexpression](#track-numexpression)
-    - [PLAY numexpression](#play-numexpression)
-    - [LOOP numexpression](#loop-numexpression)
+    - [TRACK varexpression](#track-varexpression)
+    - [PLAY varexpression](#play-varexpression)
+    - [LOOP varexpression](#loop-varexpression)
     - [RAMSAVE varID, expression](#ramsave-varid-expression)
     - [RAMSAVE varID](#ramsave-varid)
     - [RAMSAVE](#ramsave)
     - [RAMLOAD varID, expression](#ramload-varid-expression)
     - [RAMLOAD varID](#ramload-varid)
     - [RAMLOAD](#ramload)
-    - [SAVE numexpression, varId, expression](#save-numexpression-varid-expression)
-    - [SAVE numexpression, varId](#save-numexpression-varid)
-    - [SAVE numexpression](#save-numexpression)
-    - [LOAD numexpression](#load-numexpression)
+    - [SAVE varexpression, varId, expression](#save-varexpression-varid-expression)
+    - [SAVE varexpression, varId](#save-varexpression-varid)
+    - [SAVE varexpression](#save-varexpression)
+    - [LOAD varexpression](#load-varexpression)
     - [SAVERESULT()](#saveresult)
     - [ISDISK()](#isdisk)
+    - [LASTPOS(ID)](#lastposid)
   - [Imágenes](#imágenes)
   - [Efectos de sonido](#efectos-de-sonido)
   - [Melodías](#melodías)
@@ -159,7 +164,7 @@ Para estos sistemas, los requerimientos son:
 - wget
 - git
 - libdsk
-  
+
 Estos requerimientos son necesarios para compilar `SjAsmPlus` y `TAPTOOLS`. No existe distribución en binario de estas herramientas para sistemas compatibles UNIX, con lo que se requiere compilarlas directamente.
 
 Debido a la heterodoxa naturaleza de las diferentes distribuciones, me resulta imposible dar instrucciones detalladas para instalar los requerimientos en cada caso en particular, con lo que se requieren conocimientos por parte del usuario para ello.
@@ -220,7 +225,7 @@ Este programa es el compilador que traduce el texto de la aventura a un fichero 
 cydc_cli.py [-h] [-l MIN_LENGTH] [-L MAX_LENGTH] [-s SUPERSET_LIMIT]
               [-T EXPORT-TOKENS_FILE] [-t IMPORT-TOKENS-FILE] [-C EXPORT-CHARSET]
               [-c IMPORT-CHARSET] [-S] [-n NAME] [-csc CSC_IMAGES_PATH] [-trk TRACKS_PATH]
-              [-sfx SFX_ASM_FILE] [-scr LOAD_SCR_FILE] [-v] [-V] [-trim] 
+              [-sfx SFX_ASM_FILE] [-scr LOAD_SCR_FILE] [-v] [-V] [-trim]
               {48k,128k,plus3} input.txt SJASMPLUS_PATH MKP3FS_PATH OUTPUT_PATH
 ```
 
@@ -318,7 +323,7 @@ Los comentarios dentro del código se delimitan con `/*` y `*/`, todo lo que hay
 
 Este es un ejemplo resumido y auto explicativo de la sintaxis:
 
-```
+```cyd
 Esto es texto [[ INK 6 ]] Esto es texto de nuevo pero amarillo
     Sigue siendo texto [[
          /* Esto es un comentario y lo siguiente son comandos */
@@ -330,10 +335,10 @@ Esto es texto [[ INK 6 ]] Esto es texto de nuevo pero amarillo
 
 El intérprete recorre el texto desde el principio, imprimiéndolo en pantalla si es "texto imprimible". Cuando una palabra completa no cabe en lo que queda de la línea, la imprime en la línea siguiente. Y si no cabe en lo que queda de pantalla, se genera una espera y petición al usuario de que pulse la tecla de confirmación para borrar la sección de texto y seguir imprimiendo (este último comportamiento es opcional).
 
-Cuando el intérprete detecta comandos, los ejecuta secuencialmente, a menos que encuentre saltos. Los comandos permiten introducir lógica programable dentro del texto para hacerlo dinámico y variado según ciertas condiciones. La más común y poderosa es la de solicitar escoger al jugador entre una serie de opciones (hasta un límite de 8 a la vez), y que puede elegir con las teclas `P` y `Q` y seleccionar con `SPACE` o `ENTER`.  
+Cuando el intérprete detecta comandos, los ejecuta secuencialmente, a menos que encuentre saltos. Los comandos permiten introducir lógica programable dentro del texto para hacerlo dinámico y variado según ciertas condiciones. La más común y poderosa es la de solicitar escoger al jugador entre una serie de opciones (hasta un límite de 8 a la vez), y que puede elegir con las teclas `P` y `Q` y seleccionar con `SPACE` o `ENTER`.
 De nuevo, éste es un ejemplo auto explicativo:
 
-```
+```cyd
 [[ /* Comandos que ponen colores de pantalla y la borra */
    PAPER 0   /* Color de fondo a cero (negro)*/
    INK   7   /* Color de la tinta (blanco) */
@@ -350,17 +355,17 @@ De nuevo, éste es un ejemplo auto explicativo:
 [[ LABEL Final : WAITKEY: END ]]
 ```
 
-El comando `OPTION GOTO etiqueta` generará un punto de selección en el lugar en donde se haya llegado al comando.  
+El comando `OPTION GOTO etiqueta` generará un punto de selección en el lugar en donde se haya llegado al comando.
 Cuando llegue al comando `CHOOSE`, el intérprete permitirá elegir al usuario entre uno de los puntos de opción que haya acumulados en pantalla hasta el momento. Se permiten un máximo de 32.
 
-Al escoger una opción, el intérprete saltará a la sección del texto donde se encuentre la etiqueta correspondiente indicada en la opción. Las etiquetas se declaran con el pseudo-comando `LABEL identificador` dentro del código, y cuando se indica un salto a la misma, el intérprete comenzará a procesar a partir del punto en donde hemos declarado la etiqueta.  
+Al escoger una opción, el intérprete saltará a la sección del texto donde se encuentre la etiqueta correspondiente indicada en la opción. Las etiquetas se declaran con el pseudo-comando `LABEL identificador` dentro del código, y cuando se indica un salto a la misma, el intérprete comenzará a procesar a partir del punto en donde hemos declarado la etiqueta.
 En el caso del ejemplo, si elegimos la opción 1, el intérprete saltará al punto indicado en `LABEL localidad2`, con lo que imprimirá el texto _"¡¡¡Lo lograste!!!"_, y después pasa a `GOTO Final` que hará un salto incondicional a donde está definido `LABEL Final` e ignorando todo lo que haya entre medias.
 
 Los identificadores de las etiquetas sólo soportan caracteres alfanuméricos (cifras y letras), deben empezar con una letra y son sensibles al caso (se distinguen mayúsculas y minúsculas), es decir `LABEL Etiqueta` no es lo mismo que `LABEL etiqueta`. Los comandos, por el contrario, no son sensibles al caso, pero por claridad, es recomendable ponerlos en mayúsculas.
 
 También se permite una versión acortada de las etiquetas precediendo el caracter `#` al identificador de la etiqueta, de tal manera que `#MiEtiqueta` es lo mismo que `LABEL MiEtiqueta`. Con esto, podríamos reescribir el anterior código así:
 
-```
+```cyd
 [[ /* Comandos que ponen colores de pantalla y la borra */
    PAPER 0   /* Color de fondo a cero (negro)*/
    INK   7   /* Color de la tinta (blanco) */
@@ -381,15 +386,15 @@ Los comandos disponibles están descritos en su [sección](#comandos) correspond
 
 ---
 
-## Flags y expresiones numéricas
+## Variables y expresiones numéricas
 
 Los valores numéricos constantes se puede expresar en base 10 por defecto, en hexadecimal con el prefijo `0x` o en binario con el prefijo `0b`. Por ejemplo, `240` sería en decimal, `0xF0` en hexadecimal y `0b11110000` en binario.
 
-Hay a disposición del programador 256 contenedores de un byte (de 0 a 255) para almacenar valores, realizar operaciones y comparaciones con ellos. Constituyen el estado del programa. A partir de este momento, pueden ser llamados variables, banderas o "flags" indistintamente a lo largo de este documento.
+Hay a disposición del programador 256 contenedores de un byte (de 0 a 255) para almacenar valores, realizar operaciones y comparaciones con ellos. Constituyen el estado del programa. A partir de este momento, pueden ser llamados variables, banderas o "variables" indistintamente a lo largo de este documento.
 
 Para referirnos a una variable en una expresión numérica, el número debe estar precedido por el carácter `@`. Pero es posible dar un nombre significativo a las variables usando el comando `DECLARE` de la siguiente manera:
 
-```
+```cyd
 [[
 DECLARE 7 AS ColorTinta
 INK @ColorTinta
@@ -398,39 +403,39 @@ INK @ColorTinta
 
 Hay que indicar que no se puede declarar una variable dos veces, ni puede haber etiquetas y variables con los mismos nombres, pero se permiten sinónimos de la siguiente forma:
 
-```
+```cyd
 [[
 DECLARE 10 AS UnNombre
 DECLARE 10 AS OtroNombre
 ]]
 ```
 
-Así, tanto _UnNombre_ como _OtroNombre_ servirán para identificar el flag 10. Ten en cuenta de a pesar de tener distinto nombre, son la misma variable.
+Así, tanto _UnNombre_ como _OtroNombre_ servirán para identificar el variable 10. Ten en cuenta de a pesar de tener distinto nombre, son la misma variable.
 
-Para asignar valores a un flag, usamos el comando `SET varId TO numexpression`, de la siguiente manera:
+Para asignar valores a un variable, usamos el comando `SET varId TO varexpression`, de la siguiente manera:
 
-```
+```cyd
 [[
-  SET 0 TO 1                      /* Ponemos el flag cero a 1 */
-  SET variable TO 2               /* Ponemos el flag llamado variable a 2 */
-  SET variable2 TO @variable + 2  /* Ponemos el flag llamado variable2 al dos sumado al valor del flag llamado variable */
+  SET 0 TO 1                      /* Ponemos el variable cero a 1 */
+  SET variable TO 2               /* Ponemos el variable llamado variable a 2 */
+  SET variable2 TO @variable + 2  /* Ponemos el variable llamado variable2 al dos sumado al valor del variable llamado variable */
   SET variable2 TO @variable2 - (@variable + 2)  /* Permite paréntesis */
 ]]
 
 ```
 
-También tenemos ahora el siguiente sinónimo con `LET varId = numexpression`, de tal forma que los ejemplos anteriores se podrían reescribir así:
+También tenemos ahora el siguiente sinónimo con `LET varId = varexpression`, de tal forma que los ejemplos anteriores se podrían reescribir así:
 
-```
+```cyd
 [[
-  LET 0 = 1                      /* Ponemos el flag cero a 1 */
-  LET variable = 2               /* Ponemos el flag llamado variable a 2 */
-  LET variable2 = @variable + 2  /* Ponemos el flag llamado variable2 al dos sumado al valor del flag llamado variable */
+  LET 0 = 1                      /* Ponemos el variable cero a 1 */
+  LET variable = 2               /* Ponemos el variable llamado variable a 2 */
+  LET variable2 = @variable + 2  /* Ponemos el variable llamado variable2 al dos sumado al valor del variable llamado variable */
   LET variable2 = @variable2 - (@variable + 2)  /* Permite paréntesis */
 ]]
 ```
 
-Como se puede ver, a un flag se le puede asignar el valor de una expresión matemática compuesta por números, funciones y variables. Como ya se ha indicado, las variables dentro de una expresión numérica, es decir, el lado derecho de una asignación **siempre deben estar precedidas del carácter `@`**.
+Como se puede ver, a un variable se le puede asignar el valor de una expresión matemática compuesta por números, funciones y variables. Como ya se ha indicado, las variables dentro de una expresión numérica, es decir, el lado derecho de una asignación **siempre deben estar precedidas del carácter `@`**.
 
 Los operandos disponibles son:
 
@@ -444,11 +449,11 @@ Los operandos disponibles son:
 
 El resultado de una expresión numérica no pueden ser mayor de 255 (1 byte) ni menor que cero (no se soportan números negativos). Si al realizar las operaciones se rebasan ambos límites, el resultado se ajustará al límite correspondiente, es decir, si una suma supera 255, se ajustará a 255 y una resta que dé un resultado inferior a cero, se quedará en cero.
 
-Una cosa a destacar es que los operadores binarios **no son los mismos que los operadores lógicos de las expresiones condicionales** descritos más abajo. Un **&** no es lo mismo que un **AND**. Los operadores binarios realizan las correspondientes operaciones sobre los bits del flag.
+Una cosa a destacar es que los operadores binarios **no son los mismos que los operadores lógicos de las expresiones condicionales** descritos más abajo. Un **&** no es lo mismo que un **AND**. Los operadores binarios realizan las correspondientes operaciones sobre los bits del variable.
 
 La mayor parte de los comandos aceptan expresiones numéricas en sus parámetros, por ejemplo:
 
-```
+```cyd
 [[
 INK 7
 INK @7
@@ -457,7 +462,7 @@ INK @7
 
 El primer comando pondrá el color del texto en blanco (color 7), mientras que el segundo pondrá el color del texto con el valor contenido en la variable número 7. Combinando con todo lo anteriormente descrito, se podría hacer:
 
-```
+```cyd
 [[
 INK 3+4
 INK @Var-1
@@ -472,12 +477,13 @@ Por último, hay una serie de comandos especiales llamados **funciones**. Estos 
 - **RANDOM()** : Devuelve un número aleatorio entre 0 y 255. Es el equivalente a `RANDOM(0)`.
 - **RANDOM(expression,expression)**: Devuelve un número aleatorio entre el valor indicado en el primer parámetro y el segundo, ambos inclusive.
 - **INKEY()** Se espera hasta que se pulse una tecla y devuelve el código de la tecla pulsada.
-- **MIN(numexpression,numexpression)**: Acota el valor del primer parámetro al mínimo indicado por el segundo. Es decir, si el parámetro 1 es menor que el parámetro 2, se devuelve el parámetro 2, en otro caso se devuelve el 1.
-- **MAX(numexpression,numexpression)**: Acota el valor del primer parámetro al máximo indicado por el segundo. Es decir, si el parámetro 1 es mayor que el parámetro 2, se devuelve el parámetro 2, en otro caso se devuelve el 1.
+- **MIN(varexpression,varexpression)**: Acota el valor del primer parámetro al mínimo indicado por el segundo. Es decir, si el parámetro 1 es menor que el parámetro 2, se devuelve el parámetro 2, en otro caso se devuelve el 1.
+- **MAX(varexpression,varexpression)**: Acota el valor del primer parámetro al máximo indicado por el segundo. Es decir, si el parámetro 1 es mayor que el parámetro 2, se devuelve el parámetro 2, en otro caso se devuelve el 1.
 - **POSY()**: Devuelve la fila actual en la que se encuentra el cursor en coordenadas 8x8.
 - **POSX()**: Devuelve la columna actual en la que se encuentra el cursor en coordenadas 8x8 (Debido a la naturaleza de la fuente de ancho variable, el valor devuelto será la columna 8x8 donde esté actualmente el cursor).
+- **LASTPOS(ID)**: Devuelve el índice de la última posición del array dado.
 
-Así que, por ejemplo `SET flag_no TO RANDOM(6)`, asigna a la variable _flag_no_ un número aleatorio del 0 al 5. Y de la misma manera, podemos operar con ellos: `SET flag_no TO RANDOM(6) + @var + 1`
+Así que, por ejemplo `SET variable_no TO RANDOM(6)`, asigna a la variable _variable_no_ un número aleatorio del 0 al 5. Y de la misma manera, podemos operar con ellos: `SET variable_no TO RANDOM(6) + @var + 1`
 
 ---
 
@@ -491,7 +497,7 @@ Salta a la etiqueta _ID_.
 
 - **GOSUB ID**
 
-Salto de subrutina, hace un salto a la etiqueta _ID_, pero vuelve al siguiente comando cuanto encuentra un comando `RETURN`.  
+Salto de subrutina, hace un salto a la etiqueta _ID_, pero devuelve la ejecución a la siguiente instrucción al `GOSUB` en cuanto encuentre un comando `RETURN`.
 
 - **RETURN**
 
@@ -514,13 +520,17 @@ verifica si la expresión condicional _condexpression2_ se cumple, en cuyo caso 
 
 Se repiten repetidamente el texto y los comandos que haya hasta el `WEND` mientras la condición _condexpression_ evalúe a cierto. La evaluación se realiza al principio de cada iteración.
 
+- **REPEAT ... UNTIL (condexpression)**
+
+Se repiten repetidamente el texto y los comandos que haya desde `REPEAT` hasta el `UNTIL` mientras la condición _condexpression_ evalúe a falso. La evaluación se realiza al final de cada iteración.
+
 Como se puede ver, muchos de estas funciones se ejecutan dependiendo de si se cumple una condición. Por ejemplo:
 
-```
+```cyd
 [[IF @var = 0 THEN GOTO salto ENDIF]]
 ```
 
-Para que se ejecute el salto, tiene que cumplirse que la variable _var_ sea igual a cero. Esto es una expresión condicional.
+Para que se ejecute el salto, tiene que cumplirse que la variable _var_ sea igual a cero. Esto es lo que se llama una expresión condicional.
 
 Una condición es siempre una comparación entre dos expresiones numéricas:
 
@@ -533,25 +543,27 @@ Una condición es siempre una comparación entre dos expresiones numéricas:
 
 Además, las condiciones se pueden combinar formando expresiones condicionales mediante operaciones lógicas. Por ejemplo:
 
-```
+```cyd
 [[IF (@variable = 0 AND @variable2 = 1) AND NOT @variable3 = 1 THEN GOTO salto ENDIF]]
 ```
 
-- Cond1 AND Cond2: Cierto si se cumple tanto como Cond1 como Cond2.
-- Cond1 OR Cond2: Cierto si se cumple Cond1 o Cond2.
-- NOT Cond1: Cierto si la condición Cond1 es falsa.
+- Cond1 **AND** Cond2: Cierto si se cumple tanto como Cond1 como Cond2.
+- Cond1 **OR** Cond2: Cierto si se cumple Cond1 o Cond2.
+- **NOT** Cond1: Cierto si la condición Cond1 es falsa.
 
-Recuerdo de nuevo que los operadores lógicos de las expresiones condicionales **no son los mismos que los operadores binarios**. Además para aquellos que tengan nociones avanzadas de programación, las condiciones no son "cortocircuitantes", es decir, se evalúan todas las operaciones lógicas y comparaciones hasta el final.
+Recuerdo de nuevo que los operadores lógicos de las expresiones condicionales **no son los mismos que los operadores binarios**.
+
+Además, para aquellos que tengan nociones avanzadas de programación, las condiciones no son "cortocircuitantes", es decir, se evalúan todas las operaciones lógicas y comparaciones hasta el final.
 
 ---
 
 ## Asignaciones e indirección
 
-Las asignaciones y expresiones numéricas ya las hemos visto en [su sección](#flags-y-expresiones-numéricas), pero vamos a explicar más detalladamente su funcionamiento con la indirección, lo cual merece una sección aparte.
+Las asignaciones y expresiones numéricas ya las hemos visto en [su sección](#variables-y-expresiones-numéricas), pero vamos a explicar más detalladamente su funcionamiento con la indirección, lo cual merece una sección aparte.
 
-La indirección se realiza poniendo entre corchetes simples una expresión numérica, por ejemplo `[@var+1]`. Lo que estamos queriendo decir es que **nos vamos a referir al flag o variable con el número calculado por la expresión numérica encerrada entre corchetes**. Vamos a verlo con ejemplos:
+La indirección se realiza poniendo entre corchetes simples una expresión numérica, por ejemplo `[@var+1]`. Lo que estamos queriendo decir es que **nos vamos a referir al variable o variable con el número calculado por la expresión numérica encerrada entre corchetes**. Vamos a verlo con ejemplos:
 
-- `SET var to [2+2]`: indica que vamos a asignar a _var_ el contenido del flag 2+2, es decir 4. Esto es equivalente a `SET var TO @4`, pero nos permite ir afianzando el concepto.
+- `SET var to [2+2]`: indica que vamos a asignar a _var_ el contenido del variable 2+2, es decir 4. Esto es equivalente a `SET var TO @4`, pero nos permite ir afianzando el concepto.
 - `SET var TO [@indice]`: aquí es donde se muestra realmente la utilidad, ya que estamos indicando que guardamos en _var_ el contenido de la variable cuyo número corresponde con el contenido de la variable _indice_. Es decir, podemos cambiar de forma dinámica la variable a la cual hacemos la asignación.
 - `SET var TO [@indice+2]`: la indirección soporta cualquier expresión numérica, esto significa que guardamos en _var_ el contenido de la variable corresponda con el contenido de _indice_ mas dos.
 - `SET [var] TO 0`: La indirección también puede usarse en el lado derecho, y en este caso, no se soportan expresiones numéricas, sólo el número o el identificador de la variable si se ha declarado. Esto significa "asigna cero a la variable cuyo índice corresponda con el contenido de la variable _var_.
@@ -560,19 +572,19 @@ La indirección se realiza poniendo entre corchetes simples una expresión numé
 
 Si usamos los indicadores numéricos con las variables (p.ej. `@0`) no resulta muy útil. Su verdadera utilidad reside en usarlo con los identificadores de variables, tal que si tenemos:
 
-```
+```cyd
 [[
 DECLARE 20 AS var : DECLARE 10 AS index: SET index AS @@var : SET [index] AS 0
 ]]
 ```
 
 Vemos que esto nos permite inicializar variables que vayamos a usar para indirección con el identificador de otra variable.
-  
-La indirección constituye una herramienta poderosa que nos permite implementar arrays en los flags, pero ¡ojo, que sólo tenemos 256!
 
-Por último, y relacionado con los arrays, podemos realizar asignaciones múltiples mediante la siguiente construcción:
+La indirección constituye una herramienta poderosa que nos permite implementar arrays en los variables, pero ¡ojo, que sólo tenemos 256! Además, no hay que confundirlos con los arrays descritos en la siguiente sección, que son de una naturaleza diferente.
 
-```
+Por último, podemos realizar asignaciones múltiples mediante la siguiente construcción:
+
+```cyd
 [[
 DECLARE 10 AS var
 SET var AS {0, 1, 2, 3}
@@ -581,7 +593,7 @@ SET var AS {0, 1, 2, 3}
 
 Esto sería equivalente a:
 
-```
+```cyd
 [[
 SET 10 AS 0
 SET 11 AS 1
@@ -590,7 +602,80 @@ SET 13 AS 3
 ]]
 ```
 
-Es decir, podemos asignar de forma consecutiva una secuencia de valores a una secuencia de variables, comenzando por la variable indicada en el lado izquierdo. Lo cual permite asignar valores para arrays, o asignar múltiples valores de forma consecutiva.
+Es decir, podemos asignar de forma consecutiva una secuencia de valores a una secuencia de variables, comenzando por la variable indicada en el lado izquierdo. Lo cual permite asignar múltiples valores de forma consecutiva.
+
+---
+
+## Constantes
+
+A lo largo del desarrollo, puede que necesitemos tener valores con una denominación significativa. De la misma forma que con las variables, podemos darles nombre con `CONST nombre = valor`, y luego usar `nombre` en su lugar. Por ejemplo:
+
+```cyd
+[[
+  CONST maxBalas = 10      /* declaramos la constante maxBalas con valor 10 */
+  PRINT maxBalas           /* imprimimos el valor 10 */
+]]
+```
+
+Al contrario que las variables, podemos usar tantas constantes como queramos, ya que durante el proceso de compilación se sustituirán por su valor correspondiente.
+
+El nombre de la constante no puede coincidir con el de otra variable, etiqueta o alguno de los comandos.
+
+---
+
+## Arrays o "secuencias"
+
+En la sección anterior hemos descrito el uso de la indirección para usar las variables como un array, pero `CYD` también dispone de una forma alternativa de crear arrays de datos mediante el comando `DIM`, de tal manera que con `DIM nombre(tamaño)` declaramos un array de nombre `nombre` y tamaño `tamaño`. El tamaño de un array no puede ser mayor de 256 ni ser cero. Accedemos a cada uno de los elementos del array con la nomenclatura `nombre(pos)`, donde `pos` es el número de posición del elemento a acceder dentro del array, empezando desde cero. Vamos a verlo con ejemplos:
+
+```cyd
+[[
+  DIM miArray(5)          /* Declaramos un array de 5 elementos del 0 al 4              */
+  LET miArray(3) = 1      /* Asignamos 1 a la posición 3 del array, que sería la cuarta */
+  PRINT miArray(3)         /* Imprimimos el valor almacenado en la posición 3           */
+]]
+```
+
+Si intentamos acceder a una posición fuera del rango, el motor fallará y dará un error. Para saber cual es la última posición accessible del array, tenemos la función `LASTPOS`:
+
+```cyd
+[[
+  DIM miArray(5)          /* Declaramos un array de 5 elementos  */
+  PRINT LASTPOS(miArray)  /* Devolvería 4                        */
+]]
+```
+
+Asignar valores iniciales a un array se puede hacer de la siguiente forma: `DIM nombre_array(tamaño) = {valor1, valor2, ...}`. Siguiendo el ejemplo anterior:
+
+```cyd
+[[
+  DIM miArray(5) = {1, 2, 3, 4, 5}   /* Asignamos valores al array */
+  PRINT miArray(1)                   /* Esto imprimiría 2          */
+]]
+```
+
+Las posiciones no inicializadas siempre tendrán valor 0 por defecto, con lo que podemos tener un array con más posiciones que valores. Lo contrario nos daría un error:
+
+```cyd
+[[
+  DIM miArray(5) = {1, 2, 3}         /* Esto se permite  */
+  DIM miArray(3) = {1, 2, 3, 4, 5}   /* Esto daría error */
+]]
+```
+
+Por último, y como conveniencia, podemos dejar vacío el número de posiciones del array al declararlo con valores. El compilador creará un array de tantas posiciones como elementos haya en la inicialización:
+
+```cyd
+[[
+  DIM miArray() = {1, 2, 3}  /* Esto se permite, miArray sería de 3 posiciones  */
+  DIM miArray()              /* Esto daría error                                */
+]]
+```
+
+Este tipo arrays tienen una serie de limitaciones que hay que tener en cuenta a la hora de usarlos. La más evidente es que no pueden tener más de 256 elementos y son unidimensionales y no se pueden redimensionar.
+
+Otra limitación es que no se pueden salvar ni recuperar los datos de estos arrays mediante `SAVE` y `LOAD` directamente. La única opción es mover los datos del array desde o hacia las variables y realizar las operaciones de grabar o recuperar en las mismas.
+
+Por último, si se modifican los datos de un array, no se pueden recuperar los valores originales a menos que se haga una copia en otro array previamente.
 
 ---
 
@@ -600,29 +685,9 @@ Antes de describir los comandos, vamos a hablar resumidamente de la leyenda util
 
 - **ID** es un identificador y es una cadena de cifras, letras o subrayado. No se admiten letras acentuadas ni la ñ.
 - **expression** es una expresión numérica sin variables. Es un número en decimal o hexadecimal, pero también se admiten operaciones aritméticas simples que serán calculadas en tiempo de compilación.
-- **numexpression**, expresión numérica tal y como es descrita en su [sección](#flags-y-expresiones-numéricas) correspondiente. Puede contener variables con `@` e indirecciones.
+- **varexpression**, expresión numérica tal y como es descrita en su [sección](#variables-y-expresiones-numéricas) correspondiente. Puede contener variables con `@` e indirecciones.
 - **condexpression**, expresión condicional tal y como es descrita en su [sección](#control-de-flujo-y-expresiones-condicionales) correspondiente. Consisten en una comparación o varias comparaciones con operaciones lógicas entre las mismas.
 - **varID**, identificador de variable, puede ser una _expression_ si usamos su índice numérico o un _ID_ si lo hemos declarado así con `DECLARE`.
-
-### **NOTA IMPORTANTE PARA USUARIOS DE VERSIONES ANTERIORES A v0.7**
-
-Debido a las adiciones al lenguaje, los comandos siguientes quedan obsoletos y las aventuras que los usen no compilarán. También indico el sustituto correspondiente para recuperar la funcionalidad:
-
-| Comando obsoleto                    | Sustituir por...                          |
-| ----------------------------------- | ----------------------------------------- |
-| `IF condexpression THEN GOTO ID`    | `IF condexpression THEN GOTO ID ENDIF`    |
-| `IF condexpression THEN GOSUB ID`   | `IF condexpression THEN GOSUB ID ENDIF`   |
-| `IF condexpression OPTION GOTO ID`  | `IF condexpression OPTION GOTO ID ENDIF`  |
-| `IF condexpression OPTION GOSUB ID` | `IF condexpression OPTION GOSUB ID ENDIF` |
-
-### **NOTA IMPORTANTE PARA USUARIOS DE VERSIONES ANTERIORES A v0.9**
-
-Debido a las adiciones al lenguaje, los comandos siguientes quedan obsoletos y las aventuras que los usen no compilarán. También indico el sustituto correspondiente para recuperar la funcionalidad:
-
-| Comando obsoleto                                          | Sustituir por...                                                   |
-| --------------------------------------------------------- | ------------------------------------------------------------------ |
-| `FILLATTR x, y, width, height, ink, paper, bright, flash` | `FILLATTR x, y, width, height, ATTRVAL(ink, paper, bright, flash)` |
-| `PUTATTR x, y, ink, paper, bright, flash`                 | `PUTATTR ATTRVAL(ink, paper, bright, flash), AT (x, y)`            |
 
 ---
 
@@ -638,7 +703,19 @@ Versión resumida para declarar la etiqueta _ID_, de tal manera que `#LabelId` e
 
 ### DECLARE expression AS ID
 
-Declara el identificador _ID_ como un símbolo que representa al flag _expression_ en su lugar.
+Declara el identificador _ID_ como un símbolo que representa al variable _expression_ en su lugar.
+
+### CONST ID = expression
+
+Declara la constante _ID_ con el valor de _expression_.
+
+### DIM ID(expression)
+
+Crea un array de nombre _ID_ con tantos elementos como se indique en _expression_. El número de elementos no puede ser mayor de 256.
+
+### DIM ID(expression) = {expression, expression...}
+
+Igual que [DIM ID(expression)](#dim-idexpression), pero asignando valores separados por comas.
 
 ### GOTO ID
 
@@ -646,7 +723,7 @@ Salta a la etiqueta _ID_.
 
 ### GOSUB ID
 
-Salto de subrutina, hace un salto a la etiqueta _ID_, pero vuelve al siguiente comando cuanto encuentra un comando `RETURN`.  
+Salto de subrutina, hace un salto a la etiqueta _ID_, pero vuelve al siguiente comando cuanto encuentra un comando `RETURN`.
 
 ### RETURN
 
@@ -669,37 +746,41 @@ verifica si la expresión condicional _condexpression2_ se cumple, en cuyo caso 
 
 Se repiten repetidamente el texto y los comandos que haya hasta el `WEND` mientras la condición _condexpression_ evalúe a cierto. La evaluación se realiza al principio de cada iteración.
 
-### SET varID TO numexpression
+### REPEAT ... UNTIL (condexpression)
 
-Asigna el valor de _numexpression_ a la variable _varID_.
+Se repiten repetidamente el texto y los comandos que haya desde `REPEAT` hasta el `UNTIL` mientras la condición _condexpression_ evalúe a falso. La evaluación se realiza al final de cada iteración.
 
-### SET [varID] TO numexpression
+### SET varID TO varexpression
 
-Asigna el valor de _numexpression_ a la variable cuyo índice corresponde con el contenido de _varID_.
+Asigna el valor de _varexpression_ a la variable _varID_.
 
-### SET varID TO {numexpression1, numexpression2,...}
+### SET [varID] TO varexpression
 
-Asigna el valor de _numexpression1_ a la variable _varID_,  _numexpression2_ a la variable _varID_+1, y así.
+Asigna el valor de _varexpression_ a la variable cuyo índice corresponde con el contenido de _varID_.
 
-### SET [varID] TO {numexpression1, numexpression2,...}
+### SET varID TO {varexpression1, varexpression2,...}
 
-Asigna el valor de _numexpression1_ a la variable cuyo índice corresponde con el contenido de _varID_, _numexpression2_ a la variable cuyo índice corresponde con el contenido de _varID_+1, y así.
+Asigna el valor de _varexpression1_ a la variable _varID_,  _varexpression2_ a la variable _varID_+1, y así.
 
-### LET varID = numexpression
+### SET [varID] TO {varexpression1, varexpression2,...}
 
-Asigna el valor de _numexpression_ a la variable _varID_.
+Asigna el valor de _varexpression1_ a la variable cuyo índice corresponde con el contenido de _varID_, _varexpression2_ a la variable cuyo índice corresponde con el contenido de _varID_+1, y así.
 
-### LET [varID] = numexpression
+### LET varID = varexpression
 
-Asigna el valor de _numexpression_ a la variable cuyo índice corresponde con el contenido de _varID_.
+Asigna el valor de _varexpression_ a la variable _varID_.
 
-### LET varID = {numexpression1, numexpression2,...}
+### LET [varID] = varexpression
 
-Asigna el valor de _numexpression1_ a la variable _varID_,  _numexpression2_ a la variable _varID_+1, y así.
+Asigna el valor de _varexpression_ a la variable cuyo índice corresponde con el contenido de _varID_.
 
-### LET [varID] = {numexpression1, numexpression2,...}
+### LET varID = {varexpression1, varexpression2,...}
 
-Asigna el valor de _numexpression1_ a la variable cuyo índice corresponde con el contenido de _varID_, _numexpression2_ a la variable cuyo índice corresponde con el contenido de _varID_+1, y así.
+Asigna el valor de _varexpression1_ a la variable _varID_,  _varexpression2_ a la variable _varID_+1, y así.
+
+### LET [varID] = {varexpression1, varexpression2,...}
+
+Asigna el valor de _varexpression1_ a la variable cuyo índice corresponde con el contenido de _varID_, _varexpression2_ a la variable cuyo índice corresponde con el contenido de _varID_+1, y así.
 
 ### END
 
@@ -725,24 +806,24 @@ Crea un punto de opción que el usuario puede seleccionar (ver `CHOOSE`). Si con
 
 Crea un punto de opción que el usuario puede seleccionar (ver `CHOOSE`). Si confirma esta opción, hace un salto de subrutina a etiqueta _ID_, volviendo después del `CHOOSE` cuando encuentra un `RETURN`. Si se borra la pantalla, el punto de opción se elimina y sólo se permiten 32 como máximo en una pantalla. Los puntos de opción se van acumulando en orden de declaración en una lista que será recorrida de acuerdo a la pulsación de las teclas de manejo.Si resulta la opción seleccionada en el menú, el valor devuelto por `OPTIONVAL()` es su posición dentro de la lista de opciones del menú.
 
-### OPTION VALUE(numexpression) GOTO ID
+### OPTION VALUE(varexpression) GOTO ID
 
 Funciona igual que `OPTION GOTO ID`, pero le asignamos un valor específico que será lo que devuelva `OPTIONVAL()` si resulta la opción elegida en el menú.
 
-### OPTION VALUE(numexpression) GOSUB ID
+### OPTION VALUE(varexpression) GOSUB ID
 
 Funciona igual que `OPTION GOSUB ID`, pero le asignamos un valor específico que será lo que devuelva `OPTIONVAL()` si resulta la opción elegida en el menú.
 
 ### CHOOSE
 
 Detiene la ejecución y permite al jugador seleccionar una de las opciones que haya en este momento en pantalla. Realizará el salto a la etiqueta indicada en la opción correspondiente.
-La selección se realiza con las teclas **O** y **P** para "desplazamiento horizontal" y **Q** y **A** para desplazamiento vertical. Cuando se pulsan las teclas, un puntero se desplaza sobre la lista de opciones realizando incrementos o decrementos de acuerdo a la configuración actual del mismo (ver [MENUCONFIG](#menuconfig-numexpression-numexpression)). Por defecto, sólo tiene configurado un desplazamiento vertical con las teclas **Q** y **A**. Es responsabilidad del usuario colocar los puntos de opción en pantalla de una forma coherente al movimiento del menú configurado.
+La selección se realiza con las teclas **O** y **P** para "desplazamiento horizontal" y **Q** y **A** para desplazamiento vertical. Cuando se pulsan las teclas, un puntero se desplaza sobre la lista de opciones realizando incrementos o decrementos de acuerdo a la configuración actual del mismo (ver [MENUCONFIG](#menuconfig-varexpression-varexpression)). Por defecto, sólo tiene configurado un desplazamiento vertical con las teclas **Q** y **A**. Es responsabilidad del usuario colocar los puntos de opción en pantalla de una forma coherente al movimiento del menú configurado.
 
 Recuerda que si se borra la pantalla antes de este comando, perderás las opciones y dará un error de sistema.
 
 ### CHOOSE IF WAIT expression THEN GOTO ID
 
-Funciona exactamente igual que `CHOOSE`, pero con la salvedad de que se declara un timeout, que si se agota sin seleccionar ninguna opción, salta a la etiqueta _ID_.  
+Funciona exactamente igual que `CHOOSE`, pero con la salvedad de que se declara un timeout, que si se agota sin seleccionar ninguna opción, salta a la etiqueta _ID_.
 El timeout tiene como máximo 65535 (16 bits).
 
 ### CHOOSE IF CHANGED THEN GOSUB ID
@@ -765,7 +846,7 @@ _Función_ que devuelve el valor asignado a la opción seleccionada y aceptada e
 
 Elimina las opciones almacenadas en el menú.
 
-### MENUCONFIG numexpression, numexpression, numexpression, numexpression
+### MENUCONFIG varexpression, varexpression, varexpression, varexpression
 
 Configura el menú de opciones. Los parñametros que se pueden configurar son los siguientes:
 
@@ -777,15 +858,15 @@ Configura el menú de opciones. Los parñametros que se pueden configurar son lo
 El comportamiento al iniciarse el intérprete es como si se hubiese ejecutado `MENUCONFIG 0,1,0,1`.
 **Si se cambia la configuración para un menú, es recomendable hacerlo lo primero, antes de situar las opciones.**
 
-### MENUCONFIG numexpression, numexpression, numexpression
+### MENUCONFIG varexpression, varexpression, varexpression
 
 Si se omite el cuarto parámetro, `MENUCONFIG x,y,d` equivale a `MENUCONFIG x,y,d,1`.
 
-### MENUCONFIG numexpression, numexpression
+### MENUCONFIG varexpression, varexpression
 
 Si se omiten el tercer parámetro y cuarto parámetros, `MENUCONFIG x,y` equivale a `MENUCONFIG x,y,0,1`.
 
-### CHAR numexpression
+### CHAR varexpression
 
 Imprime el carácter indicando con su número correspondiente.
 
@@ -797,7 +878,7 @@ Imprime el carácter indicado en el primer parámetro tantas veces como número 
 
 Imprime tantos espacios como los indicados en el parámetro. Es el equivalente a `REPCHAR 32, expression`, pero ocupa menos memoria.
 
-### PRINT numexpression
+### PRINT varexpression
 
 Imprime el valor numérico indicado.
 
@@ -805,23 +886,23 @@ Imprime el valor numérico indicado.
 
 Controla si al rellenar el área de texto actual, debe solicitar continuar al jugador, presentando un icono animado de espera (parámetro \<> 0) ó hace un borrado de pantalla y sigue imprimiendo (parámetro = 0).
 
-### INK numexpression
+### INK varexpression
 
 Define el valor del color de los caracteres (tinta). Valores de 0-7, correspondientes a los colores del Spectrum.
 
-### PAPER numexpression
+### PAPER varexpression
 
 Define el valor del color del fondo (papel). Valores de 0-7, correspondientes a los colores del Spectrum.
 
-### BORDER numexpression
+### BORDER varexpression
 
 Define el color del borde, valores 0-7.
 
-### BRIGHT numexpression
+### BRIGHT varexpression
 
 Activa o desactiva el brillo (0 desactivado, 1 activado).
 
-### FLASH numexpression
+### FLASH varexpression
 
 Activa o desactiva el parpadeo (0 desactivado, 1 activado).
 
@@ -842,23 +923,23 @@ Hay que tener en cuenta que si se usan carácteres de distintos tamaños al del 
 
 Equivalente a `BACKSPACE 1`.
 
-### SFX numexpression
+### SFX varexpression
 
-Si se ha cargado un fichero de efectos de sonido, reproduce el efecto indicado.  
+Si se ha cargado un fichero de efectos de sonido, reproduce el efecto indicado.
 Si no se ha cargado dicho fichero, el comando es ignorado.
 
-### PICTURE numexpression
+### PICTURE varexpression
 
-Carga en el buffer la imagen indicada como parámetro. Por ejemplo, si se indica 3, cargará el fichero `003.CSC`.  
+Carga en el buffer la imagen indicada como parámetro. Por ejemplo, si se indica 3, cargará el fichero `003.CSC`.
 La imagen no se muestra, lo que permite controlar cuándo se realiza la carga del fichero.
 
-### DISPLAY numexpression
+### DISPLAY varexpression
 
-Muestra el contenido actual del buffer en pantalla.  
+Muestra el contenido actual del buffer en pantalla.
 El parámetro indica si se muestra o no la imagen, con un 0 no se muestra, y con un valor distinto de cero, sí.
 Se muestran tantas líneas como se hayan definido en la imagen correspondiente y el contenido de la pantalla será sobrescrito.
 
-### BLIT numexpression, numexpression, numexpression, numexpression AT numexpression, numexpression
+### BLIT varexpression, varexpression, varexpression, varexpression AT varexpression, varexpression
 
 Copia una parte de la imagen cargada en el buffer a la pantalla.
 Definimos con los parámetros un rectángulo dentro del buffer que se copiará en la pantalla a partir de la posición indicada.
@@ -908,9 +989,9 @@ Hace un fundido en negro en el área de pantalla definida por los parámetros qu
 
 Los tamaños y posiciones siempre se definen como si fuesen caracteres 8x8.
 
-### AT numexpression, numexpression
+### AT varexpression, varexpression
 
-Sitúa el cursor en una posición dada, relativa al área definida por el comando `MARGINS`.  
+Sitúa el cursor en una posición dada, relativa al área definida por el comando `MARGINS`.
 Los parámetros, por orden, son:
 
 - Columna relativa al origen del área de texto.
@@ -918,7 +999,7 @@ Los parámetros, por orden, son:
 
 Las posiciones se asumen en tamaño de carácter 8x8.
 
-### FILLATTR numexpression, numexpression, numexpression, numexpression, numexpression
+### FILLATTR varexpression, varexpression, varexpression, varexpression, varexpression
 
 Rellenamos en pantalla un rectángulo con un valor de atributos determinado. Los píxeles no se alteran.
 Los parámetros, por órden, son:
@@ -929,7 +1010,7 @@ Los parámetros, por órden, son:
 - Alto del rectángulo a rellenar.
 - Valor de atributos en formato de pantalla de Spectrum, es decir, un byte con bits en formato FBPPPIII (F = Flash, B = Brillo, P = Papel, I = Tinta).
 
-### PUTATTR numexpression, numexpression AT numexpression, numexpression
+### PUTATTR varexpression, varexpression AT varexpression, varexpression
 
 Ponemos los atributos de un carácter 8x8 en pantalla con unos valores determinados. Los píxeles no se alteran.
 Los parámetros, por órden, son:
@@ -939,11 +1020,11 @@ Los parámetros, por órden, son:
 - Columna del carácter 8x8.
 - Fila del carácter 8x8.
 
-### PUTATTR numexpression AT numexpression, numexpression
+### PUTATTR varexpression AT varexpression, varexpression
 
-Equivalente a `PUTATTR numexpression, 0xFF AT numexpression, numexpression`
+Equivalente a `PUTATTR varexpression, 0xFF AT varexpression, varexpression`
 
-### GETATTR (numexpression, numexpression)
+### GETATTR (varexpression, varexpression)
 
 _Función_ que devuelve el valor de atributo de un carácter 8x8 en pantalla, en formato de pantalla de Spectrum, es decir, un byte con bits en formato FBPPPIII (F = Flash, B = Brillo, P = Papel, I = Tinta).
 
@@ -980,7 +1061,7 @@ _Función_ que devuelve un número aleatorio entre 0 y el valor indicado en **ex
 
 ### RANDOM()
 
-_Función_ que devuelve un número aleatorio entre 0 y 255. Es el equivalente a `SET flag_no TO RANDOM(0)`.
+_Función_ que devuelve un número aleatorio entre 0 y 255. Es el equivalente a `SET variable_no TO RANDOM(0)`.
 
 ### RANDOM(expression, expression)
 
@@ -994,11 +1075,11 @@ _Función_ que devuelve el código de la tecla pulsada. Si el parámetro es cero
 
 _Función_ que espera hasta que se pulse una tecla y devuelve el código de la tecla pulsada. Es equivalente a `INKEY(0)`
 
-### MIN(numexpression,numexpression)
+### MIN(varexpression,varexpression)
 
 _Función_ que acota el valor del primer parámetro al mínimo indicado por el segundo. Es decir, si el parámetro 1 es menor que el parámetro 2, se devuelve el parámetro 2, en otro caso se devuelve el 1.
 
-### MAX(numexpression,numexpression)
+### MAX(varexpression,varexpression)
 
 _Función_ que acota el valor del primer parámetro al máximo indicado por el segundo. Es decir, si el parámetro 1 es mayor que el parámetro 2, se devuelve el parámetro 2, en otro caso se devuelve el 1.
 
@@ -1023,15 +1104,15 @@ Cambia el juego de carácteres empleado al imprimir textos. Con el parámetro a 
 
 Inicializa el generador de números aleatorios. La generación de números aleatorios no es realmente "aleatoria" y esto puede ocasionar que el generador devuelva siempre los mismos resultados si se usa en un emulador, por lo que se necesita alguna fuente de aleatoriedad o entropía. Lo que hace este comando es inicializar el generador usando el número de "frames" o "fotogramas" transcurridos, con lo que si se ejecuta en respuesta a algún evento arbitrario, como la pulsación de una tecla, garantizamos la aleatoriedad.
 
-### TRACK numexpression
+### TRACK varexpression
 
 Carga en memoria el fichero de Vortex Tracker como parámetro. Por ejemplo, si se indica 3, cargará la pista de música del fichero `003.PT3`. Si existiese una pista cargada previamente, la sobrescribirá.
 
-### PLAY numexpression
+### PLAY varexpression
 
 Si el parámetro es distinto de cero y la música está desactivada, reproduce la pista musical cargada. Si está en ese momento reproduciendo, y se pasa 0 como parámetro, para la reproducción.
 
-### LOOP numexpression
+### LOOP varexpression
 
 Establece si al acabar la pista musical cargada en ese momento, se repite de nuevo o no. Un valor 0 significa falso y distinto de cero, verdadero.
 
@@ -1059,25 +1140,25 @@ Es el equivalente a `RAMLOAD varId, 0`, es decir, copia todas las variables desd
 
 Es el equivalente a `RAMLOAD 0, 0`, es decir, copia todas las variables desde el almacén temporal.
 
-### SAVE numexpression, varId, expression
+### SAVE varexpression, varId, expression
 
 Salva una serie de variables en cinta o disco.  El primer parámetro indica el número de fichero a guardar, el segundo parámetro es la variable inicial del rango de variables que se guardará el fichero, y el tercero en número de variables a guardar en ese rango (si es cero, se considera como 256).
 Cualquier cosa que haya en el almacén temporal que se haya cargado con `RAMSAVE` será eliminado, ya que se usará para almacenar el fichero de forma temporal.
 
 - En el caso del disco, se guardará el fichero con el número indicado de tres dígitos y extensión `.SAV`. P.ej. el fichero a cargar con 16 sería el `016.SAV`. Si el fichero ya existiese, se sobreescribirá.
 - En el caso de la cinta, se guardará en ésta. El sistema empezará inmediatamente a guardar, con lo que el autor es el responsable de indicar al usuario que se va a grabar y que tiene que poner la unidad de casette (o equivalente) a grabar. El proceso puede interrumpirse con la tecla **BREAK**.
-  
+
 El resultado de la operación se puede consultar con la función `SAVERESULT()`.
 
-### SAVE numexpression, varId
+### SAVE varexpression, varId
 
-Es el equivalente a `SAVE numexpression, varId, 0`, es decir, guarda todas las variables desde el segundo parámetro hasta el final.
+Es el equivalente a `SAVE varexpression, varId, 0`, es decir, guarda todas las variables desde el segundo parámetro hasta el final.
 
-### SAVE numexpression
+### SAVE varexpression
 
-Es el equivalente a `SAVE numexpression, 0, 0`, es decir, guarda todas las variables
+Es el equivalente a `SAVE varexpression, 0, 0`, es decir, guarda todas las variables
 
-### LOAD numexpression
+### LOAD varexpression
 
 Carga una serie de variables desde cinta o disco. El parámetro indica el número de fichero a cargar, y se cargará el rango de variables que se haya indicado al salvar el fichero. Cualquier cosa que haya en el almacén temporal que se haya cargado con `RAMSAVE` será eliminado, ya que se usará para almacenar el fichero de forma temporal.
 
@@ -1102,11 +1183,15 @@ Con cualquier otro valor, el resultado está indefinido.
 
 _Función_ que devuelve 1 si el intérprete es la versión de Plus3 y 0 en caso contrario.
 
+### LASTPOS(ID)
+
+_Función_ que devuelve la última posición accessible del array dado. A todos los efectos, el tamaño del array menos 1.
+
 ---
 
 ## Imágenes
 
-Para mostrar imágenes, tenemos que comprimir ficheros en formato SCR de la pantalla de Spectrum con la utilidad `CSC`.  
+Para mostrar imágenes, tenemos que comprimir ficheros en formato SCR de la pantalla de Spectrum con la utilidad `CSC`.
 Los ficheros deben estar nombradas con un número de 3 dígitos, que corresponderá al número de imagen que se invocará desde el programa, es decir, `000.CSC` para la imagen 0, `001.CSC` para la imagen 1, y así con el resto.
 
 Se puede configurar el número de líneas horizontales de la imagen a mostrar usando el parámetro correspondiente con la utilidad `CSC` para reducir aún más el tamaño. Además, si detecta que la mitad derecha de la misma está espejada con la izquierda, descarta ésta para reducir aún mas el tamaño, aunque se puede forzar esto con otro parámetro de la misma.
@@ -1145,7 +1230,7 @@ Es importante que la codificación del fichero sea UTF-8, pero hay que tener en 
 
 Una vez tenemos la aventura, usamos el compilador `CYDC` para generar un fichero DSK o TAP. EL compilador busca las mejores abreviaturas para comprimir el texto lo máximo posible. El proceso puede ser muy largo dependiendo del tamaño de la aventura. Por eso es importante tener la aventura perfilada antes, para realizar este proceso al principio. La compilación la realizaremos con el parámetro `-T` de tal manera que con `-T abreviaturas.json`, por ejemplo, exportaremos las abreviaturas encontradas al fichero _abreviaturas.json_.
 
-A partir de este momento, si ejecutamos el compilador con el parámetro `-t abreviaturas.json`, éste no realizará la búsqueda de abreviaturas y usará las que ya habíamos encontrado antes, con lo que la compilación será casi instantánea.  
+A partir de este momento, si ejecutamos el compilador con el parámetro `-t abreviaturas.json`, éste no realizará la búsqueda de abreviaturas y usará las que ya habíamos encontrado antes, con lo que la compilación será casi instantánea.
 Cuando ya consideremos que la aventura está terminada, podremos volver a realizar una nueva búsqueda de abreviaturas para intentar conseguir algo más de compresión.
 
 Para añadir efectos de sonido, imágenes y melodías, consulta las secciones correspondientes.
@@ -1238,7 +1323,7 @@ CYDC_EXTRA_PARAMS=
 
 Dispones de una serie de ejemplos para comprobar las capacidades del motor y aprender de ellos:
 
-- En la carpeta `examples\test` hay una muestra ampliada del ejemplo incluido en la sección de [Sintaxis](#sintaxis). Se incluye imágenes de prueba en el directorio `examples\test\IMAGES`, y una canción de prueba dentro de su directorio `examples\test\TRACKS`.
+- En la carpeta `examples\test` hay una muestra ampliada del ejemplo incluido en la sección de [Sintaxis](#sintaxis). Se incluye imágenes de prueba en el directorio `examples\test\IMAGES`, y una canción de prueba dentro de su directorio `examples\test\TRACKS`. Solo funciona en los ordenadores de 128K.
 
 - En la carpeta `examples\ETPA_ejemplo` tienes un ejemplo del comienzo de un libro tipo "Elije Tu Propia Aventura" simple, que resulta algo más avanzado. Se incluyen imágenes de prueba en `examples\ETPA_ejemplo\IMAGES`
 
@@ -1252,7 +1337,9 @@ Dispones de una serie de ejemplos para comprobar las capacidades del motor y apr
 
 - En la carpeta `examples\windows` tienes un ejemplo sencillo que ilustra el uso del comando `WINDOW`.
 
-Para probarlos en vivo, simplemente habría que copiar los ficheros y directorios del ejemplo que quieras probar en el directorio principal de la distribución y ejecutar `make_adv.cmd`. Recuerda borrar (y guardar si fuese el caso) los ficheros que ya existiesen antes.
+Se incluye en cada directorio un fichero TAP con el resultado compilado para que poder probarlos en vivo en un emulador.
+
+Para compilarlos por uno mismo, simplemente habría que copiar los ficheros y directorios del ejemplo que quieras probar en el directorio principal de la distribución y ejecutar `make_adv.cmd`. Recuerda borrar (y guardar si fuese el caso) los ficheros que ya existiesen antes.
 
 ---
 
@@ -1311,7 +1398,7 @@ Para facilitar la tarea de creación de un juego de caracteres alternativo, se h
 
 ## Códigos de error
 
-La aplicación puede generar errores en tiempo de ejecución. Los errores son de dos tipos, de disco y del motor.  
+La aplicación puede generar errores en tiempo de ejecución. Los errores son de dos tipos, de disco y del motor.
 
 Los errores de motor son, como su nombre indica, los errores propios del motor cuando detecta una situación anómala. Son los siguientes:
 
@@ -1321,6 +1408,7 @@ Los errores de motor son, como su nombre indica, los errores propios del motor c
 - Error 4: El fichero con el módulo de música a cargar es demasiado grande, tiene que ser menor que 16Kib.
 - Error 5: No hay un módulo de música cargado para reproducir.
 - Error 6: Código de instrucción inválido.
+- Error 7: Acceso a posición del array fuera del rango.
 
 Los errores de disco son los errores que pudiesen ocasionarse cuando el motor del juego accede al disco, y corresponden con los errores de +3DOS:
 
