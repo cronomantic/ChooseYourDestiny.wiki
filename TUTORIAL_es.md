@@ -27,12 +27,13 @@
   - [Versiones para los diferentes modelos de Zx Spectrum](#versiones-para-los-diferentes-modelos-de-zx-spectrum)
   - [Menús con desplazamiento lateral](#menús-con-desplazamiento-lateral)
   - [Copia de fragmentos de imágen a pantalla](#copia-de-fragmentos-de-imágen-a-pantalla)
-  - [Leyendo el teclado, arrays e indirecciones](#leyendo-el-teclado-arrays-e-indirecciones)
+  - [Leyendo el teclado, arrays de variables e indirecciones](#leyendo-el-teclado-arrays-de-variables-e-indirecciones)
     - [Indirección](#indirección)
     - [Lectura del teclado (INKEY)](#lectura-del-teclado-inkey)
     - [Borrar carácteres y hacer saltos de línea (BACKSPACE y NEWLINE)](#borrar-carácteres-y-hacer-saltos-de-línea-backspace-y-newline)
-  - [Usar el juego de caracteres alternativo](#usar-el-juego-de-caracteres-alternativo-v09)
-  - [Ventanas](#ventanas-v09)
+  - [Usar el juego de caracteres alternativo](#usar-el-juego-de-caracteres-alternativo)
+  - [Ventanas](#ventanas)
+  - [Arrays o secuencias](#arrays-o-secuencias)
   - [Alterar el juego de caracteres](#alterar-el-juego-de-caracteres)
 
 ---
@@ -1504,7 +1505,7 @@ Como últimos apuntes, destacar tres cosas:
 
 ---
 
-## Leyendo el teclado, arrays e indirecciones
+## Leyendo el teclado, arrays de variables e indirecciones
 
 Primero aviso que este es un capítulo bastante avanzado donde se introducen conceptos de programación algo elevados si no has programado nunca. Si no lo entiendes, te lo puedes saltar sin problemas.
 
@@ -1795,7 +1796,7 @@ El juego de caracteres por defecto (`CHARSET 0`) son los caracteres desde el cer
 
 ---
 
-## Ventanas (V0.9+)
+## Ventanas
 
 Las ventanas son hasta 8 diferentes áreas de texto independientes que podemos definir en la pantalla. En cada una podemos definir los márgenes de forma diferente, y cada una tiene su propia posición del cursor y atributos. En cada momento, sólo podemos tener una ventana "activa", es decir, una ventana sobre la cual escribir y configurar. Se cambia de una a otra usando el comando `WINDOW`. La ventana activa por defecto es la cero.
 
@@ -1981,16 +1982,77 @@ Por último, indicar que otra limitación que tienen los arrays no se pueden gra
 
 Están organizados en la imagen en forma de cuadrícula, empezando desde arriba a la izquierda, y yendo de izquierda a derecha y arriba y abajo.
 
-Se pueden ver tanto los caracteres 6x8 del modo normal, y luego los caracteres 4x8 del modo alternativo. Además de los caracteres usados en el icono animado de espera y selección:
+Se pueden ver tanto los caracteres 6x8 del modo normal y los caracteres 4x8 del modo alternativo, además de los caracteres usados en el icono animado de espera y selección:
 
 ![Caracteres especiales](assets/special_characters.png)
+
+Los caracteres desde el 127 hasta el 143 (ambos incluidos y empezando a contar desde cero) son especiales y tienen las siguientes funciones:
 
 - El carácter 127 es el carácter usado cuando una opción no está seleccionada en un menú. (En rojo en la captura anterior)
 - Los caracteres del 128 al 135 forman el ciclo de animación de una opción seleccionada en un menú. (En verde en la captura anterior)
 - Los caracteres del 135 al 143 forman el ciclo de animación del indicador de espera. (En azul en la captura anterior)
 
-(TO DO)
+Una vez teniendo esto claro, lo que muchos de vosotros querréis es cambiar los iconos animados para darles un toque personal.
+Para esta tarea vamos a necesitar **ZxPaintbrush**. Hay una copia incluida en la carpeta `Utiles`. También necesitaremos la fuente por defecto que se encuentra en el fichero `assets\default_charset.chr`.
+
+Copiaremos el fichero al directorio superior, lo renombramos como `charset.chr` y lo abriremos con ZxPaintbrush y con lo que tendremos esto:
+
+![charset1](assets/tut052.png)
+
+Vamos a editar el ciclo de animación de espera de tecla (los marcados en azúl en la segunda captura). Voy a poner un reloj, disculpad mis pésimas dotes artísticas:
+
+![charset2](assets/tut053.png)
+
+Ahora necesitamos convertirlos a un formato que pueda digerir el compilador. Para ello hacemos uso de la herramienta cyd_char_conv, que se encuentra en `.\dist\cyd_chr_conv.cmd`. Esta herramienta es por línea de comandos, con lo que nos tocará abrir una ventana de *Símbolo de Sistema* en el directorio del proyecto. Si ejecutamos este comando `.\dist\cyd_chr_conv.cmd --help`, podemos ver las opciones.
+
+![charset3](assets/tut054.png)
+
+Para hacer la conversión, vamos a usarlo así: 
+
+```batch
+.\dist\cyd_chr_conv.cmd -w 6 -W 4 charset.chr charset.json
+```
+
+Con el parámetro `-w`, le indicamos el ancho que van a tener los caracteres del juego inferior, que en nuestro caso son 6 y con `-W` le indicamos el tamaño de los caracteres del juego superior, 4 en este caso. 
+
+Con esto, ya tenemos el fichero `charset.json` que le tendríamos que pasar al compilador.
+
+![charset4](assets/tut055.png)
+
+Para indicarle al compilador que vamos a usar el nuevo juego de caracteres, se lo tenemos que indicar con el parámetro `-c`. Afortunadamente, el fichero `make_adv.cmd` harás este trabajo por nosotros.
+
+Para ello, modificamos la cabecera de ese fichero, poniendo `-c charset.json` dentro de la variable `CYDC_EXTRA_PARAMS`, de esta forma:
+
+```batch
+REM ---- Configuration variables ----------
+
+REM Name of the game
+SET GAME=test
+REM This name will be used as:
+REM   - The file to compile will be test.cyd with this example
+REM   - The name of the TAP file or +3 disk image
+
+REM Target for the compiler (48k, 128k for TAP, plus3 for DSK)
+SET TARGET=48k
+
+REM Number of lines used on SCR files at compressing
+SET IMGLINES=192
+
+REM Loading screen
+SET LOAD_SCR="LOAD.scr"
+
+REM Parameters for compiler
+SET CYDC_EXTRA_PARAMS=-c charset.json
+
+REM --------------------------------------
+...
+```
+
+Ejecutando el archivo `make_adv.cmd` y lanzando en fichero de cinta resultante con un emulador, vemos que el icono ha cambiado:
+
+![charset4](assets/tut056.png)
+
+De esta forma, podemos cambiar el resto de iconos animados, las fuentes en general o incluso hacer caracteres gráficos especiales, tipo "UDG", y mostrándolos con el comando `CHAR`.
 
 ---
 
-(TBC)
