@@ -66,6 +66,12 @@ Then download the `ChooseYourDestiny.Linux_x64.zip` file from the [Releases](htt
 
 ### Highlighter for VSCode
 
+To start using the extension with Visual Studio Code, [download](https://github.com/cronomantic/chooseyourdestiny-highlighter/releases) the file chooseyourdestiny-highlighter-x.x.x.vsix from Releases. On VsCode, go to the extensions screen, and on the ... button, it will open a new menu. From that, select the Install from VSIX option and open the previous file.
+
+![Resaltador](assets/tut057.png)
+
+Otherwise, download this repository and copy the folder into the `<user home>/.vscode/extensions` folder and restart Code. If your Code installation is portable, it must be copied on the folder `data/extensions/` inside of the VSCode folder.
+
 ---
 
 

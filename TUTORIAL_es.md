@@ -64,6 +64,12 @@ Luego descarga el archivo `ChooseYourDestiny.Linux_x64.zip` de la sección [Rele
 
 ### Resaltador para VSCode
 
+Para escribir el código más fácilmente, dispones de un [resaltador](https://github.com/cronomantic/chooseyourdestiny-highlighter/releases) el archivo `chooseyourdestiny-highlighter-x.x.x.vsix desde Releases`. En VsCode, ve a la pantalla de extensiones, y en el botón ..., se abrirá un nuevo menú. Desde ahí, selecciona la opción Instalar desde VSIX y abre el archivo anterior.
+
+![Resaltador](assets/tut057.png)
+
+De lo contrario, descarga este repositorio y copia la carpeta en la carpeta `<user home>/.vscode/extensions` y reinicia Code. Si tu instalación de Code es portable, debe copiarse en la carpeta `data/extensions/` dentro de la carpeta donde tengas instalado VSCode.
+
 ---
 
 ## Preparando nuestra primera aventura
