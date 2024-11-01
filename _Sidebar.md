@@ -2,6 +2,14 @@
 
 ***
 
+[Manual](MANUAL_en)
+
+***
+
+[Tutorial](TUTORIAL_en)
+
+***
+
 [Manual (ES)](MANUAL_es)
 
 ***

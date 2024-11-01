@@ -16,6 +16,7 @@
   - [Disposición del texto en pantalla](#disposición-del-texto-en-pantalla)
   - [Imágenes](#imágenes)
   - [Efectos de sonido (Beeper)](#efectos-de-sonido-beeper)
+  - [Versiones para los diferentes modelos de Zx Spectrum](#versiones-para-los-diferentes-modelos-de-zx-spectrum)
   - [Música (AY)](#música-ay)
   - [Variables](#variables)
   - [Declaración de variables](#declaración-de-variables)
@@ -24,7 +25,6 @@
   - [Bucles](#bucles)
   - [Compresión de textos y abreviaturas](#compresión-de-textos-y-abreviaturas)
   - [Flujo de trabajo](#flujo-de-trabajo)
-  - [Versiones para los diferentes modelos de Zx Spectrum](#versiones-para-los-diferentes-modelos-de-zx-spectrum)
   - [Menús con desplazamiento lateral](#menús-con-desplazamiento-lateral)
   - [Copia de fragmentos de imágen a pantalla](#copia-de-fragmentos-de-imágen-a-pantalla)
   - [Leyendo el teclado, arrays de variables e indirecciones](#leyendo-el-teclado-arrays-de-variables-e-indirecciones)
@@ -82,7 +82,7 @@ REM   - The file to compile will be test.cyd with this example
 REM   - The name of the TAP file or +3 disk image
 
 REM Target for the compiler (48k, 128k for TAP, plus3 for DSK)
-SET TARGET=plus3
+SET TARGET=48k
 
 REM Number of lines used on SCR files at compressing
 SET IMGLINES=192
@@ -108,7 +108,7 @@ REM   - The file to compile will be test.cyd with this example
 REM   - The name of the TAP file or +3 disk image
 
 REM Target for the compiler (48k, 128k for TAP, plus3 for DSK)
-SET TARGET=plus3
+SET TARGET=48k
 
 REM Number of lines used on SCR files at compressing
 SET IMGLINES=192
@@ -133,7 +133,7 @@ GAME="Tutorial"
 #   - The name of the TAP file or +3 disk image
 #
 # Target for the compiler (48k, 128k for TAP, plus3 for DSK)
-TARGET="plus3"
+TARGET="48k"
 #
 # Number of lines used on SCR files at compressing
 IMGLINES="192"
@@ -152,17 +152,17 @@ Guardamos el fichero y ahora creamos un fichero nuevo de texto, llamado `Tutoria
 Hola Mundo[[WAITKEY]]
 ```
 
-Y lo guardamos en el mismo sitio que `make_adv.cmd` y `make_adv.sh`. Ejecutamos el fichero BAT y si todo va bien, habrá creado un fichero de disco llamado Tutorial.DSK, que puedes ejecutar con tu emulador favorito.
+Y lo guardamos en el mismo sitio que `make_adv.cmd` y `make_adv.sh`. Ejecutamos el fichero CMD y si todo va bien, habrá creado un fichero de cinta llamado Tutorial.TAP, que puedes ejecutar con tu emulador favorito.
 
 ## Formato del fichero fuente
 
-Al lanzar el fichero DSK resultante con un emulador, sale esto:
+Al lanzar el fichero TAP resultante con un emulador, sale esto:
 
 ![Pantalla 1](assets/tut001.png)
 
 Vamos a analizar lo que sucede...
 
-Aparte de `GAME`, otra variable importante es `TARGET`, la cual indica el modelo de Spectrum y el tipo de archivo de salida a emplear. De momento usaremos el valor `plus3` para este tutorial.
+Aparte de `GAME`, otra variable importante es `TARGET`, la cual indica el modelo de Spectrum y el tipo de archivo de salida a emplear. De momento usaremos el valor `48k`, que luego cambiaremos cuando deseemos características más avanzadas.
 
 Volviendo al código de la aventura, vemos que se pinta el texto *Hola Mundo* y después sale una especie de cursor. Si pulsamos la tecla `Enter` o `Space`, se reinicia el programa. Si volvemos al código:
 
@@ -842,9 +842,43 @@ Una peculiaridad del comando SFX es que, al contrario que las imágenes, si el f
 
 ---
 
+## Versiones para los diferentes modelos de Zx Spectrum
+
+Hasta este momento, sólo hemos desarrollado aventuras para el Zx Spectrum original de 48k, sin embargo también se permite usar los modelos de 128k en cinta o disco. El soporte de disco tiene la peculiaridad de que las imágenes y las melodías no se almacenan en memoria, si no que se cargarán de forma dinámica desde disco cuando se ejecuten los comandos `PICTURE` y `TRACK`.
+
+El espacio disponible variará dependiendo de la aventura y de los recursos extra a utilizar ya que si se obvian músicas y efectos de sonido, el tamaño del interprete se reducirá, dejando más espacio para textos e imágenes. Como promedio, calcula que tendrás unos 96 Kb disponibles en los modelos de 128K y unos 24 Kb en los modelos de 40K. Por este motivo, la versión de 48K no incluye soporte para melodías AY.
+
+Si usas el guión `make_adv.cmd`, para cambiar el modelo, simplemente tienes que cambiar la variable `TARGET` por los valores `48k` o `128k` si quieres generar los TAPs para los modelos correspondientes. Por ejemplo, si queremos crear una versión de nuestro tutorial para Spectrum 128k:
+
+```batch
+@echo off  &SETLOCAL
+
+REM ---- Configuration variables
+
+REM Name of the game
+SET GAME=Tutorial
+REM This name will be used as:
+REM   - The file to compile will be test.txt with this example
+REM   - The name of the TAP file or +3 disk image
+
+REM Target for the compiler (48k, 128k for TAP, plus3 for DSK)
+SET TARGET=128k
+
+REM Number of lines used on SCR files at compressing
+SET IMGLINES=192
+
+REM Loading screen
+SET LOAD_SCR=%~dp0\IMAGES\000.scr
+```
+
+Con el modelo `plus3`, el formato de salida será una imagen de disco en formato DSK.
+
+---
+
 ## Música (AY)
 
-CYD también permite tocar música usando el chip AY, usando módulos creados con Vortex Tracker, en formato `PT3`.
+CYD también permite tocar música usando el chip AY, usando módulos creados con Vortex Tracker, en formato `PT3`. La música AY no está disponible para los modelos de 48K, así que necesitaremos cambiar la variable `TARGET` en `made_adv.cmd`, tal y como se describe en el capítulo anterior.
+
 El funcionamiento es intencionadamente similar al de las imágenes. Los nombres de los ficheros de los módulos tienen que ser números de 3 dígitos con la extensión `.PT3`, de tal manera que sean `000.PT3`, `001.PT3` y así sucesivamente, e incluirse en el disco. Para facilitar la tarea, el guion `make_adv.cmd` lo hará por nosotros con todos los ficheros que cumplan ésta nomenclatura y se encuentren dentro de la carpeta `.\TRACKS`.
 
 Los comandos que disponemos también son similares a los comandos de manejo de imágenes. Con el comando `TRACK`, cargamos desde disco en memoria un módulo de música, de tal manera que con `TRACK 0`, cargaríamos el módulo `000.PT3`, con `TRACK 1` cargaríamos `001.PT3`, etc.
@@ -1347,43 +1381,9 @@ Espero que estas técnicas te ayuden a crear tu aventura de la manera más cómo
 
 ---
 
-## Versiones para los diferentes modelos de Zx Spectrum
-
-Hasta este momento, sólo hemos desarrollado aventuras para el Zx Spectrum +3, que disponía de una unidad de disco. La primera versión del intérprete estaba dirigida a este modelo, ya que tiene el mayor espacio disponible (180 kb) y permite cargar los textos e imágenes de forma dinámica, según se requieran en cada momento y con un tiempo de espera razonable.
-
-Sin embargo, el formato DSK es bastante poco común y poco usado, con lo que se ha añadido soporte para ficheros TAP para usarlo con modelos 48k y 128k. Esto conlleva una serie de ventajas y limitaciones que hay que considerar.
-Las versiones para TAP cargarán todo (textos, imágenes) de una sola vez. Esto implica que el tiempo de acceso a éstos será inmediato en el momento de utilizarlos, pero incrementará el tiempo de carga desde la cinta de forma considerable (si no se usa algún tipo de aceleración), además de estar limitados a la memoria disponible en la máquina.
-
-El espacio disponible variará dependiendo de la aventura y de los recursos extra a utilizar ya que si se obvian músicas y efectos de sonido, el tamaño del interprete se reducirá, dejando más espacio para textos e imágenes. Como promedio, calcula que tendrás unos 96 Kb disponibles en los modelos de 128K y unos 24 Kb en los modelos de 40K. Por este motivo, la versión de 48K no incluye soporte para melodías AY.
-
-Si usas el guión `make_adv.cmd`, para cambiar el modelo, simplemente tienes que cambiar la variable `TARGET` por los valores `48k` o `128k` si quieres generar los TAPs para los modelos correspondientes. Por ejemplo, si queremos crear una versión de nuestro tutorial para Spectrum 128k:
-
-```batch
-@echo off  &SETLOCAL
-
-REM ---- Configuration variables
-
-REM Name of the game
-SET GAME=Tutorial
-REM This name will be used as:
-REM   - The file to compile will be test.txt with this example
-REM   - The name of the TAP file or +3 disk image
-
-REM Target for the compiler (48k, 128k for TAP, plus3 for DSK)
-SET TARGET=128k
-
-REM Number of lines used on SCR files at compressing
-SET IMGLINES=192
-
-REM Loading screen
-SET LOAD_SCR=%~dp0\IMAGES\000.scr
-```
-
----
-
 ## Menús con desplazamiento lateral
 
-Como novedad en la **versión v0.8**, ahora los menús de opciones permiten desplazamiento *lateral* y el comando `MENUCONFIG` permite configurar este comportamiento.
+Los menús de opciones permiten también desplazamiento *lateral* y el comando `MENUCONFIG` permite configurar este comportamiento.
 Antes hay que destacar que todo lo explicado anteriormente en el tutorial sigue siendo aplicable, pero se ha convertido en un caso particular que detallaremos.
 Sin entrar en muchos detalles técnicos del motor, vamos a explicar cómo funciona ahora el sistema de menús.
 
@@ -1456,7 +1456,7 @@ En este caso, es mejor que pruebes el ejemplo en vivo y experimentes por tu cuen
 
 ## Copia de fragmentos de imágen a pantalla
 
-Si has seguido el tutorial en órden, ya sabrás que con el comando `PICTURE` cargamos una imagen en el buffer de pantalla, y con `DISPLAY` la mostramos, es decir, se copia desde es buffer a pantalla, pero siempre a pantalla completa. Desde la **versión 0.8** se permite copiar un trozo de la imagen cargada en el buffer a cierta posición definida de la pantalla mediante el comando `BLIT`.
+Si has seguido el tutorial en órden, ya sabrás que con el comando `PICTURE` cargamos una imagen en el buffer de pantalla, y con `DISPLAY` la mostramos, es decir, se copia desde es buffer a pantalla, pero siempre a pantalla completa. Pero también se permite copiar un trozo de la imagen cargada en el buffer a cierta posición definida de la pantalla mediante el comando `BLIT`.
 
 Pero primero, vamos a crear la siguiente imagen SCR con algún editor gráfico para Spectrum:
 
@@ -1509,7 +1509,7 @@ Como últimos apuntes, destacar tres cosas:
 
 Primero aviso que este es un capítulo bastante avanzado donde se introducen conceptos de programación algo elevados si no has programado nunca. Si no lo entiendes, te lo puedes saltar sin problemas.
 
-En la *versión 0.8* se añaden una serie de comandos que permiten la lectura de caracteres desde el teclado y el borrado en pantalla, además de que, junto con la indirección, nos permite almacenar cadenas de texto en las variables y usar éstas como arrays. Sin embargo, **CUIDADO**, sólo tenemos 256 variables disponibles... Eso quiere decir que no podemos almacenar cadenas de texto demasiado largas, pero nos puede servir para almacenar una pequeña, como el nombre de nuestro protagonista o crear una línea de comandos sencilla.
+Hay una serie de comandos que permiten la lectura de caracteres desde el teclado y el borrado en pantalla, además de que, junto con la indirección, nos permite almacenar cadenas de texto en las variables y usar éstas como arrays. Sin embargo, **CUIDADO**, sólo tenemos 256 variables disponibles... Eso quiere decir que no podemos almacenar cadenas de texto demasiado largas, pero nos puede servir para almacenar una pequeña, como el nombre de nuestro protagonista o crear una línea de comandos sencilla.
 
 Vamos a verlo con el siguiente ejemplo:
 
