@@ -24,6 +24,7 @@
   - [Conditional Execution](#conditional-execution)
   - [Loops](#loops)
   - [Text compression and abbreviations](#text-compression-and-abbreviations)
+  - [Organizing Code with INCLUDE](#organizing-code-with-include)
   - [Workflow](#workflow)
   - [Side-scrolling menus](#side-scrolling-menus)
   - [Copying image fragments to screen](#copying-image-fragments-to-screen)
@@ -1322,9 +1323,197 @@ The process of looking for abbreviations can be very expensive as the amount of 
 
 ---
 
+## Organizing Code with INCLUDE
+
+As your adventure grows larger, managing all the code in a single file can become challenging. The `INCLUDE` directive allows you to split your adventure into multiple files, making it easier to organize and maintain your project.
+
+### Basic Usage
+
+The `INCLUDE` directive lets you insert the contents of one CYD file into another during compilation:
+
+```cyd
+INCLUDE "filename.cyd"
+```
+
+For example, if you have a file called `variables.cyd` with all your variable declarations:
+
+**variables.cyd:**
+```cyd
+[[
+DECLARE 0 AS PlayerHealth
+DECLARE 1 AS PlayerGold
+DECLARE 2 AS HasSword
+DECLARE 3 AS HasKey
+]]
+```
+
+You can include it in your main file:
+
+**main.cyd:**
+```cyd
+[[
+INCLUDE "variables.cyd"
+PAPER 0 : INK 7 : CLEAR
+]]
+You are in a dark dungeon...
+```
+
+When compiled, the preprocessor will automatically insert the contents of `variables.cyd` where the `INCLUDE` directive appears.
+
+### Organizing a Larger Project
+
+Here's a recommended structure for a larger adventure:
+
+```
+my_adventure/
+  ├── main.cyd              # Main entry point
+  ├── config/
+  │   ├── variables.cyd     # All variable declarations
+  │   └── settings.cyd      # Initial settings (colors, etc.)
+  ├── lib/
+  │   └── common.cyd        # Common subroutines
+  └── chapters/
+      ├── intro.cyd         # Introduction
+      ├── chapter1.cyd      # Chapter 1
+      ├── chapter2.cyd      # Chapter 2
+      └── ending.cyd        # Ending sequences
+```
+
+**Example main.cyd:**
+```cyd
+[[
+// Load configuration
+INCLUDE "config/variables.cyd"
+INCLUDE "config/settings.cyd"
+
+// Load common functions
+INCLUDE "lib/common.cyd"
+]]
+
+#Start
+[[INCLUDE "chapters/intro.cyd"]]
+[[GOTO Chapter1]]
+
+#Chapter1
+[[INCLUDE "chapters/chapter1.cyd"]]
+
+#Chapter2
+[[INCLUDE "chapters/chapter2.cyd"]]
+
+#TheEnd
+[[INCLUDE "chapters/ending.cyd"]]
+[[END]]
+```
+
+### Practical Example: Common Subroutines
+
+Let's say you frequently show the player's status. Instead of repeating the code, create a subroutine file:
+
+**lib/common.cyd:**
+```cyd
+[[
+#ShowStatus
+INK 6
+PRINT "Health: "
+PRINT @PlayerHealth
+PRINT " | Gold: "
+PRINT @PlayerGold
+INK 7
+NEWLINE
+RETURN
+
+#GameOver
+CENTER
+INK 2
+PRINT "GAME OVER"
+INK 7
+NEWLINE : NEWLINE
+PRINT "Press any key to restart..."
+WAITKEY
+GOTO Start
+]]
+```
+
+Then use it throughout your chapters:
+
+**chapters/chapter1.cyd:**
+```cyd
+[[CLEAR]]
+You enter a dark corridor...
+[[NEWLINE]]
+[[GOSUB ShowStatus]]
+
+[[OPTION GOTO Door1]]Open the left door
+[[OPTION GOTO Door2]]Open the right door
+[[CHOOSE]]
+
+#Door1
+You found treasure!
+[[SET @PlayerGold TO @PlayerGold + 50]]
+[[GOSUB ShowStatus]]
+[[GOTO Chapter2]]
+
+#Door2
+A trap! You lose health.
+[[SET @PlayerHealth TO @PlayerHealth - 20]]
+[[IF @PlayerHealth <= 0 THEN
+    GOSUB GameOver
+ELSE
+    GOSUB ShowStatus
+    GOTO Chapter2
+ENDIF]]
+```
+
+### Important Features
+
+- **Case-insensitive:** `INCLUDE`, `include`, and `Include` all work
+- **Quotes:** Both `"file.cyd"` and `'file.cyd'` are supported
+- **Relative paths:** Paths are resolved relative to the file containing the `INCLUDE`
+- **Nested includes:** Files can include other files (up to 20 levels deep)
+- **Comments:** `INCLUDE "file.cyd" // Load utilities`
+- **Error detection:** Circular includes (A includes B, B includes A) are detected automatically
+
+### Benefits
+
+1. **Organization:** Keep related code together (all variables in one place, each chapter in its own file)
+2. **Reusability:** Share common subroutines across multiple adventures
+3. **Maintainability:** Find and fix bugs more easily in smaller, focused files
+4. **Collaboration:** Multiple people can work on different files
+5. **Testing:** Test individual chapters or components separately
+
+### Tips for Using INCLUDE
+
+1. **Start simple:** Begin with a single file, then split into modules as the adventure grows
+2. **Logical grouping:** Group related functions, variables, or story sections together
+3. **Consistent naming:** Use clear, descriptive filenames like `chapter1.cyd` or `combat_functions.cyd`
+4. **Directory structure:** Use subdirectories (`chapters/`, `lib/`, `config/`) to keep things organized
+5. **Document dependencies:** Add comments explaining what each included file provides
+
+---
+
 ## Workflow
 
 From this point on, you should have enough knowledge to be able to tackle your own adventure. From here on, I cannot give you advice on how to write your adventure, that is up to your imagination. However, I am going to recommend a workflow based on the experience of developing the adventure *The Rings of Saturn*, which I submitted to the Radastán 2023 Adventure Contest.
+
+### GUI Compiler Alternative
+
+Instead of manually editing and running the `make_adv` scripts, you can use the **make_adventure_gui** tool, which provides a graphical interface for compiling your adventures.
+
+**Launching the GUI:**
+
+**Windows:**
+```batch
+make_adventure_gui.cmd
+```
+
+**Linux/macOS:**
+```bash
+./make_adventure_gui.sh
+```
+
+The GUI allows you to configure all compilation options (target, paths, image lines, abbreviation settings, and more) without touching any scripts. Once configured, you can compile your adventure with a single button click. The GUI will display detailed compilation messages and automatically open the compiled file on your chosen emulator if configured.
+
+This approach eliminates the need to understand batch or shell scripts, making the compilation process more accessible for users who prefer graphical interfaces.
 
 My first recommendation is to write **before** the bulk of your adventure, as you will have already read in the previous chapter. With that, you will have a valid list of abbreviations to start working on, since the process of searching for abbreviations is **very expensive**. To give you an idea, compressing the entire *The Rings of Saturn* (a book of about 150 pages) takes up to three quarters of an hour. In addition, our workflow is essentially going to consist of writing, compiling and testing over and over again, so we are interested in making this process as fast as possible.
 
@@ -1510,6 +1699,34 @@ As final notes, three things to highlight:
 - Variables can only be used in the last two parameters, as is the case in this example. The parameters that define the rectangle to be cut are always fixed.
 - In all parameters, the unit is the 8x8 pixel character.
 - The implementation is slow due to its genericity, so if you are tempted to use them as "sprites", the results will be disappointing due to flickering.
+
+### Strict Colon Mode (Syntax Enforcement)
+
+As of version 1.2.x, the compiler enforces **Strict Colon Mode by default**. This means that when you write multiple statements on the same line, they **must** be separated by colons (`:`).
+
+**Correct Syntax:**
+```cyd
+SET x TO 10 : SET y TO 20 : PRINT "Values set"
+```
+
+**Incorrect Syntax (will fail):**
+```cyd
+SET x TO 10 SET y TO 20 PRINT "Values set"
+```
+
+However, when statements are on separate lines, colons are **optional**:
+
+```cyd
+SET x TO 10
+SET y TO 20
+PRINT "Values set"
+```
+
+**Key points:**
+- Line breaks automatically separate statements, making colons unnecessary when using new lines
+- If you prefer the old behavior (without strict colon mode), you can use the `--no-strict-colons` flag with the compiler
+- Strict Colon Mode improves code readability and prevents accidental statement concatenation
+- The compilation process enforces this rule consistently across all your adventure files
 
 ---
 

@@ -342,6 +342,31 @@ LABEL Location1]]You are in location 1. Where do you want to go?
 
 The available commands are described in their corresponding [section](#commands).
 
+### Strict Colon Mode (Syntax Enforcement)
+
+As of version 1.2.x, the compiler enforces **Strict Colon Mode by default**. This means that when multiple code statements are placed on the same line within `[[ ]]` blocks, they **must** be separated by colons (`:`)
+
+**Correct syntax** (Strict Colon Mode enabled - DEFAULT):
+```cyd
+[[ PRINT "Hello" : INK 5 : GOTO Label1 ]]
+[[ SET myvar TO 10 : WAITKEY : END ]]
+```
+
+**Incorrect syntax** (missing colons):
+```cyd
+[[ PRINT "Hello" INK 5 GOTO Label1 ]]  <-- ERROR: Statements must be separated by colons
+```
+
+**If you need to support old code** without colon separators, pass the `--no-strict-colons` flag to the compiler:
+```bash
+cydc_cli.py --no-strict-colons 48k input.cyd sjasmplus output
+```
+
+**Key points:**
+- Line breaks automatically separate statements, so colons are only needed when multiple commands are on the same line
+- Colons are optional with the `--no-strict-colons` flag for backwards compatibility
+- This change improves code readability and prevents parsing ambiguities
+
 ---
 
 ## Variables and Numeric Expressions
@@ -997,6 +1022,17 @@ The parameters, in order, are:
 
 _Function_ that returns the attribute value in Spectrum screen format, that is, a byte with bits in FBPPPIII format (F = Flash, B = Bright, P = Paper, I = Ink).
 
+### ATTRMASK (expression COMMA expression COMMA expression COMMA expression)
+
+_Function_ that returns a mask value, used in the `PUTATTR` and `FILLATTR` commands.
+
+The parameters, in order, are:
+
+- Ink mask. If the value is zero, we preserve the screen value, and if it is one we use the new value.
+- Paper mask. If the value is zero, we preserve the screen value, and if it is one we use the new value.
+- Bright mask. If the value is zero, we preserve the screen value, and if it is one we use the new value.
+- Flash mask. If the value is zero, we preserve the screen value, and if it is one we use the new value.
+
 ### RANDOM(expression)
 
 _Function_ that returns a random number between 0 and the value specified in **expression**. The maximum value is 255.
@@ -1292,6 +1328,42 @@ REM --------------------------------------
 
 The script will produce a DSK or TAP file (depending on the format selected in `TARGET`) that you can run with your favorite emulator. But if you want to speed up the work even more, if you download [Zesarux](https://github.com/chernandezba/zesarux) and install it in the `.\tools\zesarux` folder, after compilation it will run automatically with the appropriate options.
 
+### GUI Compiler (make_adventure_gui v1.0.0)
+
+For those who prefer a graphical interface instead of editing scripts or command lines, the **make_adventure_gui** tool provides a cross-platform GUI for compiling Choose Your Destiny adventures.
+
+**Features:**
+- Cross-platform support (Windows, Linux, macOS with Python 3.11+)
+- Embedded Python on Windows (no separate Python installation needed)
+- 26 configurable options including compilation targets, paths, and post-build actions
+- Settings persistence (remembered between sessions)
+- Full internationalization support (Spanish included)
+- Real-time compilation output display
+
+**Launching the GUI:**
+
+**Windows:**
+```batch
+make_adventure_gui.cmd
+```
+
+**Linux/macOS:**
+```bash
+./make_adventure_gui.sh
+```
+
+**Configurable Options:**
+
+| Category | Options |
+|----------|---------|
+| **Project** | Game name, Target (48k/128k/plus3) |
+| **Paths** | Output directory, Images path, Tracks path, SFX file, Loading screen, Tokens file, Character set |
+| **Compiler** | Image display lines, Text abbreviation limits, Superset limit, Verbose mode, Trim interpreter code, Show bytecode, Strict colon mode, WyzTracker support, 720KB disk |
+| **Post-Build** | Run emulator after compilation, Backup CYD file |
+| **Appearance** | Font size, Log font family/size, Log text/background colors |
+
+All compiled output files are placed in the specified output directory, and the GUI will display detailed compilation messages for debugging if needed.
+
 ### Linux, BSDs and Unices version
 
 As an example, the file `make_adv.sh` has been included in the root of the repository, which will compile the sample adventure included in the file `test.cyd`.
@@ -1329,27 +1401,204 @@ CYDC_EXTRA_PARAMS=
 
 ## Examples
 
-A number of examples are available to test the engine's capabilities and learn from them:
+A comprehensive set of examples is available to test the engine's capabilities and learn from them. Each example is designed to illustrate specific features of the CYD language, from basic concepts to advanced techniques.
 
-- In the folder `examples\test` there is an extended sample of the example included in the [Syntax](#syntax) section. There are test images in the directory `examples\test\IMAGES`, and a test song inside its directory `examples\test\TRACKS`. It only works on 128K computers.
+### Basic Examples
 
-- In the folder `examples\ETPA_example` you have an example of the beginning of a simple "Choose Your Own Adventure" type book, which is somewhat more advanced. There are test images in `examples\ETPA_example\IMAGES`
+#### `examples\test` - Engine Introduction
+**Level:** Beginner | **Requirements:** ZX Spectrum 128K
 
-- In the folder `examples\guess_the_number` there is a usage example for multi-column menus.
+This is the perfect starting point. It demonstrates the fundamental concepts of the engine:
+- **Options and navigation system:** Implements a basic menu with `OPTION` and `CHOOSE`, showing how to create story branching.
+- **Variables and operations:** Uses variables to keep track of objects ("gamusinos") and perform basic arithmetic operations.
+- **Music and sound:** Includes a sample song in the `TRACKS` directory and demonstrates how to play music with `PLAY` and `LOOP`.
+- **Images:** Loads and displays SCR images from the `IMAGES` directory using `PICTURE` and `DISPLAY`.
+- **Flow control:** Illustrates the use of `GOTO`, `LABEL`, `WAITKEY`, and screen clearing with `CLEAR`.
 
-- The `examples\input_test` folder demonstrates how to read from the keyboard and the use of indirection to simulate arrays.
+This example is an expanded version of the code shown in the [Syntax](#syntax) section of the manual.
 
-- The `BLIT` command is demonstrated in the `examples\blit` folder, with progressively more advanced examples in `examples\blit_island`, `examples\Rocky_Horror_Show`, and `examples\CYD_presents`. Test images are included in the `IMAGES` subfolder.
+#### `examples\multicolumn_menu` - Multi-column Menus
+**Level:** Beginner
 
-- The `examples\Golden_Axe_select_character` folder teaches you about the `FILLATTR` and `CHOOSE IF CHANGED...` commands. The `IMAGES` subfolder contains test images.
+Demonstrates how to organize options in multiple columns to create more compact and visually appealing menus:
+- **Menu configuration:** Uses `MENUCONFIG 1,2` to define a menu with 1 row and 2 columns.
+- **Visual layout:** Shows how to place options side-by-side instead of vertically.
+- **Use cases:** Ideal for games with many options, character selection, inventories, etc.
 
-- The `examples\windows` folder contains a simple example that illustrates the use of the `WINDOW` command.
+#### `examples\guess_the_number` - Guessing Game
+**Level:** Beginner-Intermediate
 
-- In the `examples\SCUMM_16` folder, there's an example of a SCUMM-style menu for creating such an adventure. And in the `examples\delerict` folder, there's the skeleton of a more complete adventure, including object and location handling logic.
+A complete "guess the number" game that illustrates:
+- **Random numbers:** Generates a secret number using `RANDOM(1, 32)`.
+- **6-column menu:** Uses `MENUCONFIG 1,6` to create a compact menu with 32 options (numbers 1 to 32).
+- **Game logic:** Compares the player's guess with the secret number and provides hints ("higher"/"lower").
+- **Variable management:** Demonstrates how to use variables to store the secret number and player attempts.
 
-A TAP file with the compiled result is included in each directory so you can test them live on an emulator.
+This example is excellent for learning how to create simple interactive games.
 
-To compile them yourself, you would simply copy the files and directories of the example you want to test into the main directory of the distribution and run `make_adv.cmd`. Remember to delete (and save if necessary) any files that already existed.
+#### `examples\input_test` - Keyboard Input and Arrays
+**Level:** Intermediate
+
+Technical example showcasing advanced data handling features:
+- **Keyboard reading:** Captures user input using `INKEY()` to read pressed keys.
+- **Array simulation:** Uses indirection with brackets `[@ptr]` to create and manipulate character arrays.
+- **String management:** Implements functions to print and edit text strings up to 16 characters.
+- **Subroutines:** Demonstrates the use of `GOSUB` and `RETURN` to create reusable functions (`inputStr` and `printStr`).
+- **Interactive editing:** Allows character deletion with DELETE and displays a blinking cursor.
+
+This example is fundamental for understanding how to work with complex data and create custom input interfaces.
+
+#### `examples\windows` - Multiple Windows
+**Level:** Beginner-Intermediate
+
+Illustrates the window system for dividing the screen into different areas:
+- **Window definition:** Creates 4 windows using `WINDOW` and `MARGINS`.
+- **Independent areas:** Each window has its own text color (`INK`) and can be cleared independently.
+- **Window navigation:** Demonstrates how to switch between windows to print text in different areas.
+- **Use cases:** Useful for creating SCUMM-like interfaces, separating description from actions, displaying permanent stats, etc.
+
+### Intermediate Examples
+
+#### `examples\ETPA_ejemplo` - "Choose Your Own Adventure" Book
+**Level:** Intermediate | **Requirements:** Images in `IMAGES`
+
+Complete implementation of the first paragraphs of a "Choose Your Own Adventure" book (CYOA):
+- **Branching narrative:** Demonstrates how to create a story with multiple paths and endings using `OPTION` and `GOTO`.
+- **Configuration variables:** Uses variables to control display modes (text-only vs. with images, image position).
+- **Color system:** Differentiates between narrative text and options using different ink colors.
+- **Image management:** Loads SCR images to illustrate key scenes in the adventure.
+- **Modular structure:** Organizes code with labels for each paragraph/section (`LABEL s1`, `LABEL s2`, etc.).
+- **Screen subroutines:** Uses `GOSUB Pantalla` to manage different presentation modes.
+
+This example is ideal for creating conversational adventures or interactive gamebooks.
+
+#### `examples\include_demo` - Multi-file Organization
+**Level:** Intermediate
+
+Demonstrates the use of the `INCLUDE` system to organize large projects:
+- **Code separation:** The main file `main.cyd` includes other files with `INCLUDE "file.cyd"`.
+- **Modular organization:**
+  - `variables.cyd`: Variable declarations
+  - `common.cyd`: Shared subroutines
+  - `intro.cyd`: Introduction sequence
+  - `chapter1.cyd` and `chapter2.cyd`: Independent chapters
+- **Maintainability:** Facilitates teamwork and complex project organization.
+- **Reusability:** Common subroutines can be shared between multiple chapters.
+
+See the `examples\include_demo\README.md` file for more details.
+
+### Advanced Graphics Examples
+
+#### `examples\blit` - Introduction to BLIT
+**Level:** Intermediate | **Requirements:** Images in `IMAGES`
+
+Introduction to the `BLIT` command for copying sprites and graphics:
+- **Basic graphics copying:** Uses `BLIT x, y, width, height AT col, row` to copy image sections.
+- **Rendering loop:** Combines `BLIT` with `WHILE` loops to fill the screen with a pattern.
+- **Fundamental concept:** Foundation for understanding animations and more complex graphics.
+
+#### `examples\blit_island` - Advanced Graphics
+**Level:** Intermediate-Advanced
+
+More sophisticated example of `BLIT` usage:
+- **Scene composition:** Builds complex scenes by combining multiple sprites.
+- **Optimization:** Demonstrates techniques for efficient drawing.
+- **Multiple sprites:** Management of several graphic elements on screen.
+
+#### `examples\Rocky_Horror_Show` - Character Animation
+**Level:** Advanced
+
+Implements an arcade-style character selection screen:
+- **Frame-by-frame animation:** Uses `BLIT` to create animations by changing frames.
+- **Precise timing:** Combines `WAIT` with `BLIT` to control animation speed.
+- **Large sprites:** Handling larger characters on screen.
+
+#### `examples\CYD_presents` - Complex Visual Effects
+**Level:** Advanced
+
+Technically impressive example with visual effects:
+- **Presentation effects:** Implements Spectrum "demo scene" style animations.
+- **Synchronization:** Coordinates multiple visual elements with music.
+- **Advanced techniques:** Combines `BLIT`, `WAIT`, `PICTURE`, and color effects.
+
+The series `blit` → `blit_island` → `Rocky_Horror_Show` → `CYD_presents` forms a natural progression for mastering graphics in CYD.
+
+#### `examples\Golden_Axe_select_character` - Dynamic Selection with Colors
+**Level:** Advanced | **Requirements:** Images in `IMAGES`
+
+Recreates a Golden Axe-style character selection screen:
+- **Option change detection:** Uses `CHOOSE IF CHANGED THEN GOSUB` to execute code when the player moves the cursor.
+- **Dynamic color effects:** Uses `FILLATTR` to change color attributes of screen areas in real-time.
+- **Selection highlighting:** Illuminates the selected character with a blinking effect using loops.
+- **Fade out effects:** Implements a fade-out effect by dividing the screen into 4 sections with `FADEOUT`.
+- **Contextual information:** Displays descriptive text that changes based on the selected character.
+- **Helper functions:** `OPTIONSEL()` returns the index of the currently selected option.
+
+This example is perfect for creating visually appealing and interactive selection menus.
+
+### Complete Project Examples
+
+#### `examples\SCUMM_16` - SCUMM/LucasArts-style Interface
+**Level:** Advanced
+
+Complete implementation of a SCUMM-style graphic adventure interface (like Monkey Island or Maniac Mansion):
+- **Multiple windows:** Divides the screen into graphics area, text area, and verb area.
+- **Verb menu:** Implements a 9-verb menu (3x3) at the bottom of the screen.
+- **Two-level system:** First level for selecting verb, second level for selecting object/direction.
+- **Sprite display:** Uses `BLIT` to copy location image and verbs.
+- **Object management:** Prints a list of visible objects in the location.
+- **Custom charset:** Loads a 4x8 character set for more compact text using `CHARSET 1`.
+- **Visual feedback:** Changes the color of the selected verb with `FILLATTR`.
+- **Modular organization:** Uses subroutines to print objects, directions, and manage selection.
+
+This example is an excellent template for creating point-and-click graphic adventures.
+
+#### `examples\Delerict` - Complete Adventure with Custom Engine
+**Level:** Advanced-Expert | **Requirements:** Images in `IMAGES`
+
+Skeleton of a complete space adventure with all necessary systems:
+- **Complete object system:**
+  - Object properties (can be carried, worn, opened, turned on, etc.)
+  - Bit mask for object flags using binary constants (`0b00000001`)
+  - Object location management (carried, worn, on the ground, etc.)
+- **Location system:**
+  - Location descriptions
+  - Exits in 8 directions (N, S, E, W, Up, Down, Enter, Exit)
+  - Location flags (doors open/closed, etc.)
+- **Command system:**
+  - 10 implemented verbs (Examine, Use, Take, Drop, Wear, Take Off, Turn On, Turn Off, Open, Close)
+  - Action parser with direct object
+  - Action validation based on object properties
+- **Extensive use of constants:** Defines constants with `CONST` to make code more readable.
+- **Scalable architecture:** Designed to easily add new objects, locations, and commands.
+- **1428 lines of code:** Demonstrates how to structure large projects.
+
+This is the most complex example and serves as a foundation for creating traditional text adventures or hybrid (text + graphics) adventures. Studying this code is a masterclass in structured programming with CYD.
+
+### How to Use the Examples
+
+**To test without compiling:**
+Each directory includes a precompiled `.tap` file that you can load directly into your favorite ZX Spectrum emulator.
+
+**To compile them yourself:**
+1. Copy the contents of the example folder to the root directory of the CYD distribution.
+2. **Important:** If you have your own files, save them first, as they will be overwritten.
+3. Run `make_adv.cmd` (Windows) or `./make_adv.sh` (Linux/macOS).
+4. The resulting `.tap` file will be ready to test.
+
+**Recommended study order:**
+It's recommended to study the examples in this order for a gradual learning curve:
+1. `test` → Basic concepts
+2. `multicolumn_menu` → Menus
+3. `guess_the_number` → Game logic
+4. `windows` → Split interface
+5. `input_test` → Advanced input
+6. `ETPA_ejemplo` → Branching narrative
+7. `include_demo` → Code organization
+8. `blit` → `blit_island` → `Rocky_Horror_Show` → `CYD_presents` → Progressively complex graphics
+9. `Golden_Axe_select_character` → Dynamic visual effects
+10. `SCUMM_16` → Complete LucasArts-style interface
+11. `Delerict` → Complete adventure engine
 
 ---
 

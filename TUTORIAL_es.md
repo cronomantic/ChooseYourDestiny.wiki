@@ -24,6 +24,7 @@
   - [Ejecución condicional](#ejecución-condicional)
   - [Bucles](#bucles)
   - [Compresión de textos y abreviaturas](#compresión-de-textos-y-abreviaturas)
+  - [Organización del Código con INCLUDE](#organización-del-código-con-include)
   - [Flujo de trabajo](#flujo-de-trabajo)
   - [Menús con desplazamiento lateral](#menús-con-desplazamiento-lateral)
   - [Copia de fragmentos de imagen a pantalla](#copia-de-fragmentos-de-imagen-a-pantalla)
@@ -1342,9 +1343,197 @@ El proceso de búsqueda de abreviaturas puede ser muy costoso conforme se increm
 
 ---
 
+## Organización del Código con INCLUDE
+
+A medida que tu aventura crece, gestionar todo el código en un solo archivo puede volverse complicado. La directiva `INCLUDE` te permite dividir tu aventura en múltiples archivos, facilitando la organización y el mantenimiento de tu proyecto.
+
+### Uso Básico
+
+La directiva `INCLUDE` permite insertar el contenido de un archivo CYD dentro de otro durante la compilación:
+
+```cyd
+INCLUDE "archivo.cyd"
+```
+
+Por ejemplo, si tienes un archivo llamado `variables.cyd` con todas tus declaraciones de variables:
+
+**variables.cyd:**
+```cyd
+[[
+DECLARE 0 AS SaludJugador
+DECLARE 1 AS OroJugador
+DECLARE 2 AS TieneEspada
+DECLARE 3 AS TieneLlave
+]]
+```
+
+Puedes incluirlo en tu archivo principal:
+
+**principal.cyd:**
+```cyd
+[[
+INCLUDE "variables.cyd"
+PAPER 0 : INK 7 : CLEAR
+]]
+Te encuentras en un oscuro calabozo...
+```
+
+Al compilar, el preprocesador insertará automáticamente el contenido de `variables.cyd` donde aparece la directiva `INCLUDE`.
+
+### Organización de un Proyecto Grande
+
+Esta es una estructura recomendada para una aventura más grande:
+
+```
+mi_aventura/
+  ├── principal.cyd         # Punto de entrada principal
+  ├── config/
+  │   ├── variables.cyd     # Todas las declaraciones de variables
+  │   └── ajustes.cyd       # Configuración inicial (colores, etc.)
+  ├── lib/
+  │   └── comunes.cyd       # Subrutinas comunes
+  └── capitulos/
+      ├── intro.cyd         # Introducción
+      ├── capitulo1.cyd     # Capítulo 1
+      ├── capitulo2.cyd     # Capítulo 2
+      └── final.cyd         # Secuencias de final
+```
+
+**Ejemplo principal.cyd:**
+```cyd
+[[
+// Cargar configuración
+INCLUDE "config/variables.cyd"
+INCLUDE "config/ajustes.cyd"
+
+// Cargar funciones comunes
+INCLUDE "lib/comunes.cyd"
+]]
+
+#Inicio
+[[INCLUDE "capitulos/intro.cyd"]]
+[[GOTO Capitulo1]]
+
+#Capitulo1
+[[INCLUDE "capitulos/capitulo1.cyd"]]
+
+#Capitulo2
+[[INCLUDE "capitulos/capitulo2.cyd"]]
+
+#ElFinal
+[[INCLUDE "capitulos/final.cyd"]]
+[[END]]
+```
+
+### Ejemplo Práctico: Subrutinas Comunes
+
+Digamos que muestras frecuentemente el estado del jugador. En lugar de repetir el código, crea un archivo de subrutinas:
+
+**lib/comunes.cyd:**
+```cyd
+[[
+#MostrarEstado
+INK 6
+PRINT "Salud: "
+PRINT @SaludJugador
+PRINT " | Oro: "
+PRINT @OroJugador
+INK 7
+NEWLINE
+RETURN
+
+#JuegoTerminado
+CENTER
+INK 2
+PRINT "JUEGO TERMINADO"
+INK 7
+NEWLINE : NEWLINE
+PRINT "Pulsa una tecla para reiniciar..."
+WAITKEY
+GOTO Inicio
+]]
+```
+
+Luego úsalo en tus capítulos:
+
+**capitulos/capitulo1.cyd:**
+```cyd
+[[CLEAR]]
+Entras en un corredor oscuro...
+[[NEWLINE]]
+[[GOSUB MostrarEstado]]
+
+[[OPTION GOTO Puerta1]]Abrir la puerta izquierda
+[[OPTION GOTO Puerta2]]Abrir la puerta derecha
+[[CHOOSE]]
+
+#Puerta1
+¡Has encontrado un tesoro!
+[[SET @OroJugador TO @OroJugador + 50]]
+[[GOSUB MostrarEstado]]
+[[GOTO Capitulo2]]
+
+#Puerta2
+¡Una trampa! Pierdes salud.
+[[SET @SaludJugador TO @SaludJugador - 20]]
+[[IF @SaludJugador <= 0 THEN
+    GOSUB JuegoTerminado
+ELSE
+    GOSUB MostrarEstado
+    GOTO Capitulo2
+ENDIF]]
+```
+
+### Características Importantes
+
+- **No distingue mayúsculas:** `INCLUDE`, `include` e `Include` funcionan igual
+- **Comillas:** Se admiten tanto `"archivo.cyd"` como `'archivo.cyd'`
+- **Rutas relativas:** Las rutas se resuelven relativas al archivo que contiene el `INCLUDE`
+- **Inclusiones anidadas:** Los archivos pueden incluir otros archivos (hasta 20 niveles de profundidad)
+- **Comentarios:** `INCLUDE "archivo.cyd" // Cargar utilidades`
+- **Detección de errores:** Las inclusiones circulares (A incluye B, B incluye A) se detectan automáticamente
+
+### Beneficios
+
+1. **Organización:** Mantén el código relacionado junto (todas las variables en un lugar, cada capítulo en su propio archivo)
+2. **Reutilización:** Comparte subrutinas comunes entre múltiples aventuras
+3. **Mantenibilidad:** Encuentra y corrige errores más fácilmente en archivos más pequeños y enfocados
+4. **Colaboración:** Varias personas pueden trabajar en diferentes archivos
+5. **Pruebas:** Prueba capítulos o componentes individuales por separado
+
+### Consejos para Usar INCLUDE
+
+1. **Empieza simple:** Comienza con un solo archivo, luego divide en módulos a medida que la aventura crece
+2. **Agrupación lógica:** Agrupa funciones, variables o secciones de la historia relacionadas
+3. **Nombres consistentes:** Usa nombres de archivo claros y descriptivos como `capitulo1.cyd` o `funciones_combate.cyd`
+4. **Estructura de directorios:** Usa subdirectorios (`capitulos/`, `lib/`, `config/`) para mantener las cosas organizadas
+5. **Documenta dependencias:** Añade comentarios explicando qué proporciona cada archivo incluido
+
+---
+
 ## Flujo de trabajo
 
 A partir de este momento ya deberías tener suficientes conocimientos para poder abordar tu propia aventura. A partir de aquí no te puedo dar consejos para escribir tu aventura, eso ya es trabajo de tu imaginación. Sin embargo, voy a recomendarte un flujo de trabajo que basado en la experiencia de desarrollar la aventura *Los Anillos de Saturno*, que presenté al concurso de Aventuras 2023 de Radastán.
+
+### Alternativa Compilador GUI
+
+En lugar de editar manualmente y ejecutar los scripts `make_adv`, puedes usar la herramienta **make_adventure_gui**, que proporciona una interfaz gráfica para compilar tus aventuras.
+
+**Lanzando la GUI:**
+
+**Windows:**
+```batch
+make_adventure_gui.cmd
+```
+
+**Linux/macOS:**
+```bash
+./make_adventure_gui.sh
+```
+
+La GUI te permite configurar todas las opciones de compilación (objetivo, rutas, líneas de imagen, configuración de abreviaturas, y más) sin tocar ningún guión. Una vez configurada, puedes compilar tu aventura con un solo clic de botón. La GUI mostrará mensajes de compilación detallados y abrirá automáticamente el archivo compilado en tu emulador elegido si está configurado.
+
+Este enfoque elimina la necesidad de entender scripts de lotes o shell, haciendo que el proceso de compilación sea más accesible para usuarios que prefieren interfaces gráficas.
 
 Mi primera recomendación es escribir **antes** el grueso de tu aventura, como ya habrás leído en el capítulo anterior. Con eso tendrás una lista de abreviaturas válida para empezar a trabajar, ya que el proceso de búsqueda de abreviaturas es **muy costoso**. Para que te hagas una idea, comprimir *Los anillos de Saturno* completo (Un libro de unas 150 páginas) tarda hasta tres cuartos de hora. Además, nuestro flujo de trabajo va a consistir esencialmente en escribir, compilar y probar una y otra vez, así que nos interesa que este proceso sea lo más rápido posible.
 
@@ -1529,6 +1718,34 @@ Como últimos apuntes, destacar tres cosas:
 - Sólo se pueden usar variables en los dos últimos parámetros, como es el caso de este ejemplo. Los parámetros que definen el rectángulo a recortar siempre son fijos.
 - En todos los parámetros, la unidad es el carácter de 8x8 píxeles.
 - La implementación es lenta debido a su genericidad, con lo que si estás tentado de usarlos como "sprites", los resultados serán decepcionantes debido al parpadeo.
+
+### Modo Colon Estricto (Aplicación de Sintaxis)
+
+A partir de la versión 1.2.x, el compilador aplica el **Modo Colon Estricto de forma predeterminada**. Esto significa que cuando escribes múltiples sentencias en la misma línea, **deben** estar separadas por dos puntos (`:`).
+
+**Sintaxis Correcta:**
+```cyd
+SET x TO 10 : SET y TO 20 : PRINT "Valores asignados"
+```
+
+**Sintaxis Incorrecta (fallará):**
+```cyd
+SET x TO 10 SET y TO 20 PRINT "Valores asignados"
+```
+
+Sin embargo, cuando las sentencias están en líneas separadas, los dos puntos son **opcionales**:
+
+```cyd
+SET x TO 10
+SET y TO 20
+PRINT "Valores asignados"
+```
+
+**Puntos clave:**
+- Los saltos de línea separan automáticamente las sentencias, haciendo innecesarios los dos puntos cuando se usan nuevas líneas
+- Si prefieres el comportamiento antiguo (sin modo colon estricto), puedes usar la bandera `--no-strict-colons` con el compilador
+- El Modo Colon Estricto mejora la legibilidad del código y evita la concatenación accidental de sentencias
+- El proceso de compilación aplica esta regla de forma consistente en todos tus ficheros de aventura
 
 ---
 
