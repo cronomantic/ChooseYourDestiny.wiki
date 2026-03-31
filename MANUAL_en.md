@@ -15,12 +15,15 @@ In addition, it can also display compressed images stored on the same disk, as w
   - [CYDC (Compiler)](#cydc-compiler)
   - [CYD Character Set Converter](#cyd-character-set-converter)
   - [Basic Syntax](#basic-syntax)
+    - [Strict Colon Mode (Syntax Enforcement)](#strict-colon-mode-syntax-enforcement)
+    - [INCLUDE Directive (Multi-file Projects)](#include-directive-multi-file-projects)
   - [Variables and Numeric Expressions](#variables-and-numeric-expressions)
   - [Flow control and conditional expressions](#flow-control-and-conditional-expressions)
   - [Assignments and indirection](#assignments-and-indirection)
   - [Constants](#constants)
   - [Arrays or "sequences"](#arrays-or-sequences)
   - [List of commands](#list-of-commands)
+    - [INCLUDE "path/to/file.cyd"](#include-pathtofilecyd)
     - [LABEL ID](#label-id)
     - [#ID](#id)
     - [DECLARE expression AS ID](#declare-expression-as-id)
@@ -90,6 +93,7 @@ In addition, it can also display compressed images stored on the same disk, as w
     - [PUTATTR varexpression AT varexpression, varexpression](#putattr-varexpression-at-varexpression-varexpression)
     - [GETATTR (varexpression, varexpression)](#getattr-varexpression-varexpression)
     - [ATTRVAL (expression COMMA expression COMMA expression COMMA expression)](#attrval-expression-comma-expression-comma-expression-comma-expression)
+    - [ATTRMASK (expression COMMA expression COMMA expression COMMA expression)](#attrmask-expression-comma-expression-comma-expression-comma-expression)
     - [RANDOM(expression)](#randomexpression)
     - [RANDOM()](#random)
     - [RANDOM(expression, expression)](#randomexpression-expression)
@@ -124,9 +128,30 @@ In addition, it can also display compressed images stored on the same disk, as w
   - [Vortex Tracker Music](#vortex-tracker-music)
   - [WyzTracker Music](#wyztracker-music)
   - [How to generate an adventure](#how-to-generate-an-adventure)
+    - [make\_adventure.py (CLI helper)](#make_adventurepy-cli-helper)
     - [Windows version](#windows-version)
+    - [GUI Compiler (make\_adventure\_gui v1.0.0)](#gui-compiler-make_adventure_gui-v100)
     - [Linux, BSDs and Unices version](#linux-bsds-and-unices-version)
   - [Examples](#examples)
+    - [Basic Examples](#basic-examples)
+      - [`examples\test` - Engine Introduction](#examplestest---engine-introduction)
+      - [`examples\multicolumn_menu` - Multi-column Menus](#examplesmulticolumn_menu---multi-column-menus)
+      - [`examples\guess_the_number` - Guessing Game](#examplesguess_the_number---guessing-game)
+      - [`examples\input_test` - Keyboard Input and Arrays](#examplesinput_test---keyboard-input-and-arrays)
+      - [`examples\windows` - Multiple Windows](#exampleswindows---multiple-windows)
+    - [Intermediate Examples](#intermediate-examples)
+      - [`examples\ETPA_ejemplo` - "Choose Your Own Adventure" Book](#examplesetpa_ejemplo---choose-your-own-adventure-book)
+      - [`examples\include_demo` - Multi-file Organization](#examplesinclude_demo---multi-file-organization)
+    - [Advanced Graphics Examples](#advanced-graphics-examples)
+      - [`examples\blit` - Introduction to BLIT](#examplesblit---introduction-to-blit)
+      - [`examples\blit_island` - Advanced Graphics](#examplesblit_island---advanced-graphics)
+      - [`examples\Rocky_Horror_Show` - Character Animation](#examplesrocky_horror_show---character-animation)
+      - [`examples\CYD_presents` - Complex Visual Effects](#examplescyd_presents---complex-visual-effects)
+      - [`examples\Golden_Axe_select_character` - Dynamic Selection with Colors](#examplesgolden_axe_select_character---dynamic-selection-with-colors)
+    - [Complete Project Examples](#complete-project-examples)
+      - [`examples\SCUMM_16` - SCUMM/LucasArts-style Interface](#examplesscumm_16---scummlucasarts-style-interface)
+      - [`examples\Delerict` - Complete Adventure with Custom Engine](#examplesdelerict---complete-adventure-with-custom-engine)
+    - [How to Use the Examples](#how-to-use-the-examples)
   - [Character set](#character-set)
   - [Error codes](#error-codes)
   - [Acknowledgements](#acknowledgements)
@@ -200,9 +225,10 @@ This program is the compiler that translates the adventure text into a TAP or DS
 cydc_cli.py [-h] [-l MIN_LENGTH] [-L MAX_LENGTH] [-s SUPERSET_LIMIT]
               [-T EXPORT-TOKENS_FILE] [-t IMPORT-TOKENS-FILE] [-C EXPORT-CHARSET]
               [-c IMPORT-CHARSET] [-S] [-n NAME] [-img IMAGES_PATH] [-trk TRACKS_PATH]
-              [-sfx SFX_ASM_FILE] [-scr LOAD_SCR_FILE] [-v] [-V] [-trim]
-              [-wyz] [-nl NUM_LINES] [-720]
-              {48k,128k,plus3} input.txt SJASMPLUS_PATH OUTPUT_PATH
+              [-sfx SFX_ASM_FILE] [-scr LOAD_SCR_FILE] [-v] [-V] [-trim] [-code]
+              [--no-strict-colons] [--max-errors MAX_ERRORS] [-pause PAUSE_AFTER_LOAD]
+              [-wyz] [-il NUM_IMAGE_LINES] [-720]
+              {48k,128k,plus3,mld,mld128} input.cyd SJASMPLUS_PATH OUTPUT_PATH
 ```
 
 - **\-h**: Shows the help
@@ -222,15 +248,20 @@ cydc_cli.py [-h] [-l MIN_LENGTH] [-L MAX_LENGTH] [-s SUPERSET_LIMIT]
 - **\-v**: Verbose mode, gives more information about the process.
 - **\-V**: Indicates the version of the program.
 - **\-trim**: Removes code from commands that are not used in the adventure to make the interpreter smaller.
+- **\-code**: Shows the generated bytecode.
+- **\-\-no-strict-colons**: Allows old syntax without `:` separators between statements on the same line.
+- **\-\-max-errors MAX_ERRORS**: Maximum number of parser/preprocessor errors to report before stopping (default 20).
 - **\-pause**: Number of seconds of pause after finishing the loading process, can be aborted with any keypress.
 - **\-wyz**: Use WyzTracker music type instead of Vortex Tracker.
-- **\-nl NUM_LINES**: Number of lines to use in image files (default 192).
+- **\-il NUM_IMAGE_LINES**: Number of lines to use in image files (default 192).
 - **\-720**: If using the Plus3 format, a 720 KB disk image will be used instead of the standard 180 KB size.
 
--**{48k,128k,plus3}**: Spectrum model to be used:
+-**{48k,128k,plus3,mld,mld128}**: Spectrum model to be used:
   -- **48k**: Version for tape in TAP format, does not include the PT3 player and everything is loaded at once. It depends on the size of the available memory.
   -- **128k**: Version for tape in TAP format, everything is loaded at once in the memory banks and depends on the size of the available memory.
   -- **plus3**: This version will generate a DSK file to run on Spectrum+3. Resources are loaded dynamically as needed and depends on the size on disk.
+  -- **mld**: This version generates a strict 48K MLD file for Dandanator (non-banked runtime) and uses the cartridge save system **(Experimental, do not use yet!)**.
+  -- **mld128**: This version generates an MLD file for Dandanator targeting Spectrum 128K. The extra RAM banks are reserved for music playback, while adventure data is not distributed across RAM banks **(Experimental, do not use yet!)**.
 
 - **input.txt**: Input file with the adventure script.
 - **SJASMPLUS_PATH**: Path to the SjASMPlus executable.
@@ -366,6 +397,23 @@ cydc_cli.py --no-strict-colons 48k input.cyd sjasmplus output
 - Line breaks automatically separate statements, so colons are only needed when multiple commands are on the same line
 - Colons are optional with the `--no-strict-colons` flag for backwards compatibility
 - This change improves code readability and prevents parsing ambiguities
+
+### INCLUDE Directive (Multi-file Projects)
+
+The compiler supports splitting large adventures into multiple source files using `INCLUDE`.
+
+**Syntax:**
+```cyd
+[[ INCLUDE "chapters/chapter1.cyd" ]]
+```
+
+**Rules and behavior:**
+- `INCLUDE` is processed at compile-time by the preprocessor.
+- The directive must be inside `[[ ]]` code blocks.
+- Paths are relative to the file containing the directive.
+- Nested includes are supported up to 20 levels.
+- Circular includes are detected and reported as errors.
+- Included files can include other files.
 
 ---
 
@@ -675,6 +723,10 @@ Before describing the commands, let's briefly discuss the legend used:
 ---
 
 Here is the full list of commands:
+
+### INCLUDE "path/to/file.cyd"
+
+Compile-time directive that inserts another `.cyd` file in the current source. It must be used inside `[[ ]]` blocks. It is resolved before parsing, supports nested includes, and prevents circular references.
 
 ### LABEL ID
 
@@ -1206,7 +1258,7 @@ It is a list of records with the following fields:
 - `num_lines`: Indicates the number of lines to include in the compressed file. The minimum is 1 and the maximum (full screen) is 192.
 - `force_mirror`: With a value of `true`, we force the image to be considered symmetrical. This will cause the right half of the image to be discarded, and when it is decompressed in memory, the mirrored left half will be drawn in its place. Otherwise, this field must be set to `false`.
 
-We must specify in the JSON as many records as images we want to define the behavior. Images not defined in the `images.json` file will be treated with normal behavior, which is to use the number of lines defined with the `-nl` parameter, or 192 by default, and to use mirroring only for images detected as symmetrical.
+We must specify in the JSON as many records as images we want to define the behavior. Images not defined in the `images.json` file will be treated with normal behavior, which is to use the number of lines defined with the `-il` parameter, or 192 by default, and to use mirroring only for images detected as symmetrical.
 
 There are two commands required to display an image: the `PICTURE n` command will load image number n into a buffer. That is, if you type `PICTURE 1`, it will load the `001.CSC` file into the buffer. Any operation on an image requires first loading it into the buffer. This is useful for controlling when the image should be loaded, as it will require waiting for the image to load from disk, in addition to allowing some time to decompress the image on both tape and disk. Therefore, it is recommended to run this command at an appropriate time, for example, at the start of a chapter. If we try to load an image that doesn't exist, we'll receive an error 1, and if we try to load an image whose file doesn't exist on disk, we'll generate a disk error 23.
 
@@ -1272,7 +1324,28 @@ To make things easier, a program called `make_adventure.py` is included that wil
 
 The `make_adventure.py` program will automatically search for and compress SCR files that conform to the established filename format (a 3-digit number from 0 to 255) in the `.\IMAGES` directory. It will do the same with any modules in the `.\TRACKS` directory that conform to the filename format. It will then compile the `test.txt` file and generate the `tokens.json` file with the abbreviations, if it doesn't already exist. If you want to regenerate the abbreviations file (it's recommended to do so when you're running out of memory or are finishing the adventure), simply deleting it will tell the compiler to regenerate it. It will also automatically search for a sound effects file called `SFX.ASM` that should be generated with **BeepFX**, and if a JSON file with the character set called `charset.json` exists, it will use that as well.
 
+It also supports language selection for output messages. You can specify a language with the `--lang {en,es}` parameter or by setting the `CYD_LANG` environment variable.
+
 This program needs the `dist` and `tools` directories with their contents to perform the process. The peculiarities of each operating system are detailed below:
+
+### make_adventure.py (CLI helper)
+
+`make_adventure.py` is a helper wrapper around `cydc_cli.py` that standardizes project paths and automates token handling.
+
+```batch
+make_adventure.py [options] {48k,128k,plus3,mld,mld128} [SJASMPLUS_PATH]
+```
+
+Main options:
+- `--lang {en,es}`: Output language for helper messages.
+- `-n, --name NAME`: Adventure base name (expects `NAME.cyd`, default `test`).
+- `-o, --output-path OUTPUT_PATH`: Directory for output files.
+- `-img, --images-path`, `-trk, --tracks-path`, `-sfx, --sfx-asm-file`, `-scr, --load-scr-file`.
+- `-tok, --tokens-file`: Token file path. If it does not exist, `-T` is used automatically; if it exists, `-t` is used.
+- `-chr, --charset-file`: Character set JSON path (used if found).
+- `-il, --image-lines`, `-l`, `-L`, `-s`, `-S`, `-trim`, `-code`, `--no-strict-colons`, `-pause`, `-wyz`, `-720`.
+
+Note: after successful `plus3` builds, temporary files `SCRIPT.DAT`, `DISK`, and `CYD.BIN` are cleaned automatically.
 
 ### Windows version
 
@@ -1289,7 +1362,7 @@ REM This name will be used as:
 REM   - The file to compile will be test.cyd with this example
 REM   - The name of the TAP file or +3 disk image
 
-REM Target for the compiler (48k, 128k for TAP, plus3 for DSK)
+REM Target for the compiler (48k, 128k for TAP, plus3 for DSK, mld or mld128 for MLD)
 SET TARGET=48k
 
 REM Number of lines used on SCR files at compressing
@@ -1310,6 +1383,9 @@ SET RUN_EMULATOR=none
 REM Backup CYD file after compilation (yes/no) on ./BACKUP directory.
 SET BACKUP_CYD=no
 
+REM Maximum number of backup files to keep (0 = unlimited)
+SET BACKUP_MAX_FILES=0
+
 REM --------------------------------------
 ```
 
@@ -1317,16 +1393,19 @@ REM --------------------------------------
 -- 48k: Generates a TAP file for Spectrum 48K, without AY music support.
 -- 128k: Generates a TAP file for Spectrum 128K.
 -- plus3: Generates a DSK file for Spectrum +3, with higher capacity and dynamic loading of resources.
+-- mld: Generates a strict 48K (non-banked) MLD file for Dandanator.
+-- mld128: Generates an MLD file for Dandanator targeting Spectrum 128K. The extra RAM banks are used for music; adventure data is not split across RAM banks.
 - The variable `IMGLINES` is the number of horizontal lines of the image files to be compressed. By default it is 192 (the full Spectrum screen)
 - The variable `LOAD_SCR` is the path to a SCR file (Spectrum screen) with the screen to be used during loading.
 - The variable `CYDC_EXTRA_PARAMS` is used to add extra parameters in the call to the compiler [cydc](#cydc-compiler).
 - The variable `RUN_EMULATOR` indicates if we want the compiled program to be executed under an emulator with the following possible values:
 -- none: If we do not want it to do this.
--- internal: Executes the compiled file under Zesarux which must be inside the `.\tools\zesarux\` directory.
+-- internal: Executes the compiled file under ZEsarUX in `.\tools\ZEsarUX_win-11.0\`.
 -- default: If the file extension is associated under Windows with another emulator, it will be executed with this one.
 - The variable `BACKUP_CYD` with the value `yes` makes a backup copy of the current file inside the `.\BACKUP` directory. Each copy adds the date on which it was created to the file name.
+- The variable `BACKUP_MAX_FILES` limits how many backups are kept per game (`0` means unlimited).
 
-The script will produce a DSK or TAP file (depending on the format selected in `TARGET`) that you can run with your favorite emulator. But if you want to speed up the work even more, if you download [Zesarux](https://github.com/chernandezba/zesarux) and install it in the `.\tools\zesarux` folder, after compilation it will run automatically with the appropriate options.
+The script will produce a DSK or TAP file (depending on the format selected in `TARGET`) that you can run with your favorite emulator. But if you want to speed up the work even more, if you download [Zesarux](https://github.com/chernandezba/zesarux) and install it in the `.\tools\ZEsarUX_win-11.0` folder, after compilation it will run automatically with the appropriate options.
 
 ### GUI Compiler (make_adventure_gui v1.0.0)
 
@@ -1337,8 +1416,9 @@ For those who prefer a graphical interface instead of editing scripts or command
 - Embedded Python on Windows (no separate Python installation needed)
 - 26 configurable options including compilation targets, paths, and post-build actions
 - Settings persistence (remembered between sessions)
-- Full internationalization support (Spanish included)
+- Full internationalization support (English and Spanish) with runtime language switching via dropdown
 - Real-time compilation output display
+- Auto-hide console window on Windows for clean startup
 
 **Launching the GUI:**
 
@@ -1352,13 +1432,31 @@ make_adventure_gui.cmd
 ./make_adventure_gui.sh
 ```
 
+**Language Selection:**
+
+The GUI supports Spanish and English languages with automatic detection from your system locale. You can change the language at any time using the **Language** dropdown in the header - all UI text will update immediately. The language preference is saved and restored automatically.
+
+You can also pre-set the language with the `CYD_LANG` environment variable before launching:
+
+```batch
+REM Windows
+set CYD_LANG=es
+make_adventure_gui.cmd
+```
+
+```bash
+# Linux/macOS
+export CYD_LANG=es
+./make_adventure_gui.sh
+```
+
 **Configurable Options:**
 
 | Category | Options |
 |----------|---------|
-| **Project** | Game name, Target (48k/128k/plus3) |
-| **Paths** | Output directory, Images path, Tracks path, SFX file, Loading screen, Tokens file, Character set |
-| **Compiler** | Image display lines, Text abbreviation limits, Superset limit, Verbose mode, Trim interpreter code, Show bytecode, Strict colon mode, WyzTracker support, 720KB disk |
+| **Project** | Game name, Target (48k/128k/plus3/mld/mld128) |
+| **Paths** | Output directory, Images path, Tracks path, SFX file, Loading screen, Tokens file, Character set, SjASMPlus executable |
+| **Compiler** | Image display lines, Text abbreviation limits, Superset limit, Verbose mode, Slice texts between banks, Trim interpreter code, Show bytecode, Strict colon compatibility, Pause-after-load, WyzTracker support, 720KB disk |
 | **Post-Build** | Run emulator after compilation, Backup CYD file |
 | **Appearance** | Font size, Log font family/size, Log text/background colors |
 
@@ -1378,7 +1476,7 @@ GAME="test"
 #   - The file to compile will be test.cyd with this example
 #   - The name of the TAP file or +3 disk image
 #
-# Target for the compiler (48k, 128k for TAP, plus3 for DSK)
+# Target for the compiler (48k, 128k for TAP, plus3 for DSK, mld or mld128 for MLD)
 TARGET="48k"
 #
 # Number of lines used on SCR files at compressing
@@ -1389,6 +1487,21 @@ LOAD_SCR="./LOAD.scr"
 #
 # Parameters for compiler
 CYDC_EXTRA_PARAMS=
+
+# Run emulator after successful compilation (none/internal/custom)
+RUN_EMULATOR="none"
+
+# Custom emulator command (used when RUN_EMULATOR=custom)
+CUSTOM_EMULATOR_CMD="fuse \${OUTPUT_FILE}"
+
+# Path to ZEsarUX (used when RUN_EMULATOR=internal)
+ZESARUX_PATH="./tools/ZEsarUX_linux/zesarux"
+
+# Backup CYD file after compilation (yes/no)
+BACKUP_CYD="no"
+
+# Maximum number of backup files to keep (0 = unlimited)
+BACKUP_MAX_FILES=0
 # --------------------------------------
 ```
 
@@ -1396,8 +1509,14 @@ CYDC_EXTRA_PARAMS=
 -- 48k: Generates a TAP file for Spectrum 48K, without AY music support.
 -- 128k: Generates a TAP file for Spectrum 128K.
 -- plus3: Generates a DSK file for Spectrum +3, with higher capacity and dynamic loading of resources.
+-- mld: Generates a strict 48K (non-banked) MLD file for Dandanator.
+-- mld128: Generates an MLD file for Dandanator targeting Spectrum 128K. The extra RAM banks are used for music; adventure data is not split across RAM banks.
 - The variable `IMGLINES` is the number of horizontal lines of the image files to be compressed. By default it is 192 (the full Spectrum screen)
 - The variable `LOAD_SCR` is the path to a SCR file (Spectrum screen) with the screen to be used during loading.
+- `RUN_EMULATOR` supports `none`, `internal` (ZEsarUX), or `custom`.
+- `CUSTOM_EMULATOR_CMD` is used when `RUN_EMULATOR=custom`.
+- `ZESARUX_PATH` defines the emulator executable path for `internal` mode.
+- `BACKUP_CYD` and `BACKUP_MAX_FILES` control automatic backup generation and retention.
 
 ## Examples
 
@@ -1508,7 +1627,7 @@ More sophisticated example of `BLIT` usage:
 #### `examples\Rocky_Horror_Show` - Character Animation
 **Level:** Advanced
 
-Implements an arcade-style character selection screen:
+Implements an animated intro screen:
 - **Frame-by-frame animation:** Uses `BLIT` to create animations by changing frames.
 - **Precise timing:** Combines `WAIT` with `BLIT` to control animation speed.
 - **Large sprites:** Handling larger characters on screen.
@@ -1516,7 +1635,7 @@ Implements an arcade-style character selection screen:
 #### `examples\CYD_presents` - Complex Visual Effects
 **Level:** Advanced
 
-Technically impressive example with visual effects:
+Example for visual effects:
 - **Presentation effects:** Implements Spectrum "demo scene" style animations.
 - **Synchronization:** Coordinates multiple visual elements with music.
 - **Advanced techniques:** Combines `BLIT`, `WAIT`, `PICTURE`, and color effects.
@@ -1597,8 +1716,8 @@ It's recommended to study the examples in this order for a gradual learning curv
 7. `include_demo` → Code organization
 8. `blit` → `blit_island` → `Rocky_Horror_Show` → `CYD_presents` → Progressively complex graphics
 9. `Golden_Axe_select_character` → Dynamic visual effects
-10. `SCUMM_16` → Complete LucasArts-style interface
-11. `Delerict` → Complete adventure engine
+10. `SCUMM_16` → LucasArts-style interface
+11. `Delerict` → Template for an adventure engine
 
 ---
 
@@ -1661,44 +1780,44 @@ The application may generate errors at runtime. There are two types of errors, d
 
 Engine errors are, as their name indicates, errors that occur when the engine detects an anomalous situation. They are the following:
 
-- Error 1: The accessed chunk does not exist. (An attempt is made to access a chunk that does not exist in the index)
-- Error 2: Too many options have been created, the limit of possible options has been exceeded.
-- Error 3: There are no options available, a `CHOOSE` command has been launched without having any `OPTION` before.
-- Error 4: The file with the music module to load is too large, it must be less than 16Kib.
-- Error 5: There is no music module loaded to play.
-- Error 6: Invalid instruction code.
-- Error 7: Access to array position out of range.
-- Error 8: Missing option. When scrolling, the declared options shift upwards. If one of them goes over the top of the margins, this error is generated.
+- System Error 1: The accessed resource does not exist. This is because PICTURE or TRACK is being executed with an index that does not exist in the adventure, since the corresponding image or track was not loaded during compilation. It also happens when a RETURN is executed without a prior GOSUB.
+- System Error 2: Too many options have been created, the limit of possible options has been exceeded.
+- System Error 3: There are no options available, a `CHOOSE` command has been launched without having any `OPTION` before.
+- System Error 4: The file with the music module to load is too large, it must be less than 16Kib.
+- System Error 5: There is no music module loaded to play.
+- System Error 6: Invalid instruction code.
+- System Error 7: Access to array position out of range.
+- System Error 8: Missing option. When scrolling, the declared options shift upwards. If one of them goes over the top of the margins, this error is generated.
 
 Disk errors are errors that could be caused when the game engine accesses the disk, and correspond to +3DOS errors:
 
-- Error 0: Drive not ready
-- Error 1: Disk is write protected
-- Error 2: Seek fail
-- Error 3: CRC data error
-- Error 4: No data
-- Error 5: Missing address mark
-- Error 6: Unrecognised disk format
-- Error 7: Unknown disk error
-- Error 8: Disk changed whilst +3DOS was using it
-- Error 9: Unsuitable media for drive
-- Error 20: Bad filename
-- Error 21: Bad parameter
-- Error 22: Drive not found
-- Error 23: File not found
-- Error 24: File already exists
-- Error 25: End of file
-- Error 26: Disk full
-- Error 27: Directory full
-- Error 28: Read-only file
-- Error 29: File number not open (or open with wrong access)
-- Error 30: Access denied (file is in use already)
-- Error 31: Cannot rename between drives
-- Error 32: Extent missing (which should be there)
-- Error 33: Uncached (software error)
-- Error 34: File too big (trying to read or write past 8 megabytes)
-- Error 35: Disk not bootable (boot sector is not acceptable to DOS BOOT)
-- Error 36: Drive in use (trying to re-map or remove a drive with files open)
+- Disk Error 0: Drive not ready
+- Disk Error 1: Disk is write protected
+- Disk Error 2: Seek fail
+- Disk Error 3: CRC data error
+- Disk Error 4: No data
+- Disk Error 5: Missing address mark
+- Disk Error 6: Unrecognised disk format
+- Disk Error 7: Unknown disk error
+- Disk Error 8: Disk changed whilst +3DOS was using it
+- Disk Error 9: Unsuitable media for drive
+- Disk Error 20: Bad filename
+- Disk Error 21: Bad parameter
+- Disk Error 22: Drive not found
+- Disk Error 23: File not found
+- Disk Error 24: File already exists
+- Disk Error 25: End of file
+- Disk Error 26: Disk full
+- Disk Error 27: Directory full
+- Disk Error 28: Read-only file
+- Disk Error 29: File number not open (or open with wrong access)
+- Disk Error 30: Access denied (file is in use already)
+- Disk Error 31: Cannot rename between drives
+- Disk Error 32: Extent missing (which should be there)
+- Disk Error 33: Uncached (software error)
+- Disk Error 34: File too big (trying to read or write past 8 megabytes)
+- Disk Error 35: Disk not bootable (boot sector is not acceptable to DOS BOOT)
+- Disk Error 36: Drive in use (trying to re-map or remove a drive with files open)
 
 These errors appear when accessing the disk, when searching for more pieces of text, images, etc. If error 23 appears (File not found), it is usually because you have forgotten to include a necessary file on the disk. Other errors already indicate an error with the disk drive or the disk itself.
 
@@ -1707,7 +1826,7 @@ These errors appear when accessing the disk, when searching for more pieces of t
 ## Acknowledgements
 
 - David Beazley by [PLY](https://github.com/dabeaz/ply)
-- Einar Saukas for the compressor [ZX0](https://github.com/einar-saukas/ZX0).
+- Einar Saukas for the compressor [ZX0](https://github.com/einar-saukas/ZX0) and ZX7.
 - Mokona for their version of the [ZX0 compressor for Python](https://gitea.zaclys.com/Mokona/pyZX0.git).
 - Sylvain Glaize for the decompressor version [ZX0 for Python](https://gitea.zaclys.com/Mokona/pyZX0).
 - DjMorgul for the abbreviation finder, adapted from [Daad Reborn Tokenizer](https://https://github.com/daad-adventure-writer/DRT)
@@ -1716,7 +1835,7 @@ These errors appear when accessing the disk, when searching for more pieces of t
 - [Sergey.V.Bulba](http://bulba.untergrund.net) for the Vortex Tracker player.
 - Augusto Ruiz for the [WyzTracker player](https://github.com/AugustoRuiz/WYZPlayer).
 - To the team behind the [sjasmplus](https://github.com/z00m128/sjasmplus) assembler.
-- [Tranqui69](https://mastodon.social/@tranqui69) for the logo.
+- [Tranqui69](https://mastodon.social/@tranqui69) for the logo and support.
 - XimoKom, Javier Fopiani, and Fran Kapilla for their invaluable help testing the engine.
 - Pablo Martínez Merino for help with Linux testing and examples.
 - Sergio ThePoPe for getting me interested in Plus3.

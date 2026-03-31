@@ -1382,11 +1382,11 @@ my_adventure/
 **Example main.cyd:**
 ```cyd
 [[
-// Load configuration
+/* Load configuration */
 INCLUDE "config/variables.cyd"
 INCLUDE "config/settings.cyd"
 
-// Load common functions
+/* Load common functions */
 INCLUDE "lib/common.cyd"
 ]]
 
@@ -1470,7 +1470,7 @@ ENDIF]]
 - **Quotes:** Both `"file.cyd"` and `'file.cyd'` are supported
 - **Relative paths:** Paths are resolved relative to the file containing the `INCLUDE`
 - **Nested includes:** Files can include other files (up to 20 levels deep)
-- **Comments:** `INCLUDE "file.cyd" // Load utilities`
+- **Comments in CYD:** Use `/* */` for comments (`/* Load utilities */`). While the `INCLUDE` pattern will ignore text after the filename, relying on this is not recommended.
 - **Error detection:** Circular includes (A includes B, B includes A) are detected automatically
 
 ### Benefits

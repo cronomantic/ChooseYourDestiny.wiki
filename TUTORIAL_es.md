@@ -1402,11 +1402,11 @@ mi_aventura/
 **Ejemplo principal.cyd:**
 ```cyd
 [[
-// Cargar configuración
+/* Cargar configuración */
 INCLUDE "config/variables.cyd"
 INCLUDE "config/ajustes.cyd"
 
-// Cargar funciones comunes
+/* Cargar funciones comunes */
 INCLUDE "lib/comunes.cyd"
 ]]
 
@@ -1490,7 +1490,7 @@ ENDIF]]
 - **Comillas:** Se admiten tanto `"archivo.cyd"` como `'archivo.cyd'`
 - **Rutas relativas:** Las rutas se resuelven relativas al archivo que contiene el `INCLUDE`
 - **Inclusiones anidadas:** Los archivos pueden incluir otros archivos (hasta 20 niveles de profundidad)
-- **Comentarios:** `INCLUDE "archivo.cyd" // Cargar utilidades`
+- **Comentarios en CYD:** Utiliza `/* */` para comentarios (`/* Cargar utilidades */`). Aunque el patrón de `INCLUDE` ignorará texto después del nombre de archivo, no se recomienda depender de esto.
 - **Detección de errores:** Las inclusiones circulares (A incluye B, B incluye A) se detectan automáticamente
 
 ### Beneficios
