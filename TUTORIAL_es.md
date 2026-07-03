@@ -1511,6 +1511,78 @@ ENDIF]]
 
 ---
 
+## Usando las librerías incluidas
+
+El proyecto trae en el directorio `lib/` varias **librerías escritas en el propio
+lenguaje CYD**: colecciones de subrutinas listas para usar que no modifican el
+motor. Se incorporan con `INCLUDE` y se llaman con `GOSUB`. Cada librería se
+**auto-salta** sus rutinas (un `GOTO` interno), así que basta con incluirla al
+principio de tu programa; el flujo continúa con tu código y las rutinas solo se
+ejecutan cuando las llamas.
+
+Cada librería reserva un pequeño bloque de variables como espacio de trabajo, y
+los bloques no se solapan, así que puedes usar varias a la vez:
+
+- `lib/math16_32.cyd` (variables 224..254): aritmética de 16 y 32 bits.
+- `lib/strings.cyd` (variables 216..223): entrada y manejo de cadenas de texto.
+
+En el manual tienes la referencia completa de cada rutina; aquí vamos a ver un par
+de casos prácticos.
+
+### Una puntuación que no cabe en un byte
+
+Las variables de CYD son de 8 bits (0..255), así que una puntuación grande se
+desborda enseguida. Con `math16_32.cyd` podemos calcularla en 32 bits. Los
+operandos se cargan en unos «registros» (grupos de variables consecutivas); como
+los literales son de 8 bits, los valores anchos se cargan byte a byte con la
+asignación múltiple `SET reg TO {byte_bajo, ...}`.
+
+```cyd
+[[
+    INCLUDE "../../lib/math16_32.cyd"
+    PAPER 0 : INK 7 : CLEAR
+
+    /* enemigos (1250) * puntos (800) = 1.000.000, sin desbordar */
+    SET mlA0 TO {226, 4}       /* A = 1250 */
+    SET mlB0 TO {32, 3}        /* B = 800  */
+    GOSUB mul1632              /* C = A * B (resultado de 32 bits) */
+
+    /* + bonus (234567) */
+    SET mlA0 TO {@mlC0, @mlC1, @mlC2, @mlC3}   /* A = C */
+    SET mlB0 TO {71, 148, 3, 0}                /* B = 234567 */
+    GOSUB add32                                /* A = 1234567 */
+]]Puntuacion total: [[ GOSUB print32 ]][[
+    WAITKEY : END
+]]
+```
+
+Puedes ver este ejemplo completo en `examples/math_library`.
+
+### Pedir el nombre del jugador
+
+Con `strings.cyd` es muy sencillo leer una cadena del teclado. Solo hay que
+decirle dónde está el buffer (`stBase`) y su capacidad (`stLen`); `strInput` se
+encarga del cursor, del borrado con DELETE y de terminar con ENTER.
+
+```cyd
+[[
+    INCLUDE "../../lib/strings.cyd"
+    PAPER 0 : INK 7 : CLEAR
+
+    SET stBase TO 0 : SET stLen TO 16   /* buffer en las variables 0..15 */
+    GOSUB strInput
+]]Hola, [[ GOSUB strPrint ]]!
+[[
+    GOSUB strLen
+]]Tu nombre tiene [[ PRINT @stRes ]] letras.[[
+    NEWLINE : WAITKEY : END
+]]
+```
+
+Puedes ver este ejemplo completo en `examples/strings_library`.
+
+---
+
 ## Flujo de trabajo
 
 A partir de este momento ya deberías tener suficientes conocimientos para poder abordar tu propia aventura. A partir de aquí no te puedo dar consejos para escribir tu aventura, eso ya es trabajo de tu imaginación. Sin embargo, voy a recomendarte un flujo de trabajo que basado en la experiencia de desarrollar la aventura *Los Anillos de Saturno*, que presenté al concurso de Aventuras 2023 de Radastán.

@@ -234,7 +234,7 @@ cydc_cli.py [-h] [-l MIN_LENGTH] [-L MAX_LENGTH] [-s SUPERSET_LIMIT]
               [-sfx SFX_ASM_FILE] [-scr LOAD_SCR_FILE] [-v] [-V] [-trim] [-code]
               [--no-strict-colons] [--max-errors MAX_ERRORS] [-pause PAUSE_AFTER_LOAD]
               [-wyz] [-il NUM_IMAGE_LINES] [-720]
-              {48k,128k,plus3} input.cyd SJASMPLUS_PATH OUTPUT_PATH
+              {48k,128k,plus3,mld,mld128} input.cyd SJASMPLUS_PATH OUTPUT_PATH
 ```
 
 - **\-h**: Muestra la ayuda
@@ -262,10 +262,12 @@ cydc_cli.py [-h] [-l MIN_LENGTH] [-L MAX_LENGTH] [-s SUPERSET_LIMIT]
 - **\-il NUM_IMAGE_LINES**: Número de líneas que se emplearán en los ficheros de imagen (por defecto, 192).
 - **\-720**: En caso de usar el formato Plus3, se usará una imagen de disco de 720 Kb en lugar del tamaño estándar de 180 Kb.
 
--**{48k,128k,plus3}**: Modelo de Spectrum a emplear:
+-**{48k,128k,plus3,mld,mld128}**: Modelo de Spectrum a emplear:
   -- **48k**: Versión para cinta en formato TAP, no incluye el reproductor de PT3 ni WyzTracker y se carga todo de una vez. Depende del tamaño de la memoria disponible.
   -- **128k**: Versión para cinta en formato TAP, se carga todo de una vez en los bancos de memoria y depende del tamaño de la memoria disponible.
   -- **plus3**: Esta versión generará un fichero DSK para ejecutarlo en Spectrum+3. Los recursos se cargan dinámicamente según se necesiten y depende del tamaño en disco.
+  -- **mld**: Esta versión genera un fichero MLD estricto de 48K para Dandanator (runtime sin bancos) y utiliza el sistema de guardado del cartucho (Experimental, no usable por el momento).
+  -- **mld128**: Esta versión genera un fichero MLD para Dandanator orientado a Spectrum 128K. Los bancos RAM adicionales se reservan para la reproducción musical, mientras que los datos de la aventura no se distribuyen entre bancos RAM (Experimental, no usable por el momento).
 
 - **input.txt**: Fichero de entrada con el guion de la aventura.
 - **SJASMPLUS_PATH**: Ruta al ejecutable de SjASMPlus.
@@ -420,6 +422,107 @@ El compilador permite dividir aventuras grandes en varios archivos fuente usando
 - Se admiten inclusiones anidadas hasta 20 niveles.
 - Las inclusiones circulares se detectan y se reportan como error.
 - Un archivo incluido puede incluir otros archivos.
+
+---
+
+## Librerías incluidas
+
+El proyecto trae en el directorio `lib/` un conjunto de **librerías escritas en el
+propio lenguaje CYD** (no modifican la máquina virtual ni añaden dependencias).
+Son colecciones de subrutinas que se incorporan a tu programa con `INCLUDE` y se
+invocan con `GOSUB`. Cada librería se **auto-salta** sus rutinas (un `GOTO`
+interno al principio), así que puedes incluirla al comienzo de tu guion sin que el
+flujo de ejecución caiga dentro de las subrutinas: solo se ejecutan cuando las
+llamas con `GOSUB`.
+
+```cyd
+[[
+    INCLUDE "../../lib/math16_32.cyd"
+    INCLUDE "../../lib/strings.cyd"
+    ... tu programa ...
+]]
+```
+
+Cada librería reserva un bloque de variables como espacio de trabajo. Los bloques
+**no se solapan**, de modo que puedes usar varias a la vez:
+
+| Librería | Variables reservadas |
+|----------|----------------------|
+| `math16_32.cyd` | 224..254 |
+| `strings.cyd`   | 216..223 |
+
+### `math16_32.cyd` — aritmética de 16 y 32 bits
+
+Da enteros anchos **sin signo** (16 bits: 0..65.535; 32 bits: 0..4.294.967.295)
+con multiplicación y división, que con las variables de 8 bits de CYD no eran
+viables por desbordar. Los operandos se cargan en unos «registros» (grupos de 2 ó
+4 variables consecutivas, byte bajo primero): `A` = `mlA0..mlA3`,
+`B` = `mlB0..mlB3`, `C` = `mlC0..mlC3`. Las operaciones de 16 bits usan los 2
+bytes bajos de cada uno.
+
+Como los literales de CYD son de 8 bits, los valores anchos se cargan byte a byte
+con la asignación múltiple: `SET mlA0 TO {226, 4}` carga 1250 (= 0x04E2, byte bajo
+primero).
+
+| Rutina | Efecto |
+|--------|--------|
+| `add16` / `add32` | `A = A + B` (envuelve al desbordar) |
+| `sub16` / `sub32` | `A = A - B` (envuelve; usa `cmp` para comprobar antes) |
+| `cmp16` / `cmp32` | `mlCmp = 0/1/2` → `A<B` / `A=B` / `A>B` |
+| `shl16` / `shl32` | `A = A << 1` |
+| `shr16` / `shr32` | `A = A >> 1` |
+| `mul32` | `C = A * B` (trunca a 32 bits) |
+| `mul1632` | `C(32) = A(16) * B(16)` — **nunca desborda** (recomendada para puntuaciones) |
+| `div32` | `A = A / B` (cociente), `C = A mod B` (resto) |
+| `print16` / `print32` | imprime `A` en decimal (destruye `A`) |
+
+Para dividir entre un valor de 16 bits, cárgalo en `B` con `mlB2 = mlB3 = 0` y usa
+`div32` (el cociente puede ser de 32 bits). El tier de 16 bits es ~2–4× más
+rápido; evita `mul`/`div` dentro de bucles muy apretados. Hay un ejemplo completo
+en `examples/math_library`.
+
+**Ejemplo:** puntuación = enemigos × puntos + bonus = 1250 × 800 + 234567.
+
+```cyd
+[[
+    INCLUDE "../../lib/math16_32.cyd"
+    SET mlA0 TO {226, 4}       /* A = 1250 */
+    SET mlB0 TO {32, 3}        /* B = 800  */
+    GOSUB mul1632              /* C = 1000000 (sin desbordar) */
+    SET mlA0 TO {@mlC0, @mlC1, @mlC2, @mlC3}   /* A = C */
+    SET mlB0 TO {71, 148, 3, 0}   /* B = 234567 */
+    GOSUB add32                /* A = 1234567 */
+]]Puntuacion: [[ GOSUB print32 ]]
+```
+
+### `strings.cyd` — cadenas de texto
+
+Entrada por teclado, impresión y manejo de cadenas de caracteres guardadas en
+variables consecutivas (usando la indirección `[@ptr]`), terminadas en `0`. Antes
+de llamar, fija los registros: `stBase` (índice de la primera variable del
+buffer), `stLen` (capacidad en caracteres) y, para copiar o comparar, `stB2`
+(índice del segundo buffer).
+
+| Rutina | Efecto |
+|--------|--------|
+| `strClear` | pone a 0 el buffer |
+| `strLen`   | cuenta caracteres hasta el 0 o el final → `stRes` |
+| `strPrint` | imprime el buffer (`CHAR`) hasta el 0 o el final |
+| `strInput` | lee una cadena del teclado (cursor, `ENTER` termina, `DELETE` borra) |
+| `strCopy`  | copia el buffer `stBase` → `stB2` (`stLen` bytes) |
+| `strCmp`   | compara `stBase` con `stB2` → `stRes = 0/1/2` (menor/igual/mayor) |
+
+**Ejemplo:** pedir un nombre y saludar.
+
+```cyd
+[[
+    INCLUDE "../../lib/strings.cyd"
+    SET stBase TO 0 : SET stLen TO 16
+    GOSUB strInput
+]]Hola, [[ GOSUB strPrint ]]!
+```
+
+Hay un ejemplo completo en `examples/strings_library`.
 
 ---
 
@@ -1384,7 +1487,7 @@ Este programa necesita los directorios `dist` y `tools` con su contenido para re
 `make_adventure.py` es un wrapper de ayuda sobre `cydc_cli.py` que estandariza rutas del proyecto y automatiza el manejo de tokens.
 
 ```batch
-make_adventure.py [opciones] {48k,128k,plus3} [SJASMPLUS_PATH]
+make_adventure.py [opciones] {48k,128k,plus3,mld,mld128} [SJASMPLUS_PATH]
 ```
 
 Opciones principales:
@@ -1413,7 +1516,7 @@ REM This name will be used as:
 REM   - The file to compile will be test.cyd with this example
 REM   - The name of the TAP file or +3 disk image
 
-REM Target for the compiler (48k, 128k for TAP, plus3 for DSK)
+REM Target for the compiler (48k, 128k for TAP, plus3 for DSK, mld o mld128 para MLD)
 SET TARGET=48k
 
 REM Number of lines used on SCR files at compressing
@@ -1445,6 +1548,8 @@ REM --------------------------------------
   -- 48k: Genera un fichero TAP para Spectrum 48K, sin soporte de música AY.
   -- 128k: Genera un fichero TAP para Spectrum 128K.
   -- plus3: Genera un fichero DSK para Spectrum +3, con mayor capacidad y carga dinámica de recursos.
+  -- mld: Genera un fichero MLD estricto de 48K (sin bancos) para Dandanator.
+  -- mld128: Genera un fichero MLD para Dandanator orientado a Spectrum 128K. Los bancos RAM adicionales se usan para música; los datos de la aventura no se reparten entre bancos RAM.
 - La variable `IMGLINES` es el número de líneas horizontales de los ficheros de imagen que se comprimirán. Por defecto es 192 (la pantalla completa del Spectrum)
 - La variable `LOAD_SCR` es la ruta a un fichero de tipo SCR (pantalla de Spectrum) con la pantalla que se usará durante la carga.
 - La variable `CYDC_EXTRA_PARAMS` se usa para añadir parámetros extra en la llamada al compilador [cydc](#cydc-compilador).
@@ -1504,7 +1609,7 @@ export CYD_LANG=es
 
 | Categoría | Opciones |
 |-----------|----------|
-| **Proyecto** | Nombre del juego, Objetivo (48k/128k/plus3) |
+| **Proyecto** | Nombre del juego, Objetivo (48k/128k/plus3/mld/mld128) |
 | **Rutas** | Directorio de salida, Ruta de imágenes, Ruta de pistas, Archivo SFX, Pantalla de carga, Archivo de tokens, Conjunto de caracteres, Ejecutable de SjASMPlus |
 | **Compilador** | Líneas de visualización de imagen, Límites de abreviaturas de texto, Límite de superconjunto, Modo detallado, Dividir textos entre bancos, Trimizar código intérprete, Mostrar bytecode, Compatibilidad de modo colon, Pausa tras carga, Soporte WyzTracker, Disco 720KB |
 | **Post-Compilación** | Ejecutar emulador después de compilar, Respaldar archivo CYD |
@@ -1526,7 +1631,7 @@ GAME="test"
 #   - The file to compile will be test.cyd with this example
 #   - The name of the TAP file or +3 disk image
 #
-# Target for the compiler (48k, 128k for TAP, plus3 para DSK)
+# Target for the compiler (48k, 128k for TAP, plus3 para DSK, mld o mld128 para MLD)
 TARGET="48k"
 #
 # Number of lines used on SCR files at compressing
@@ -1560,6 +1665,8 @@ BACKUP_MAX_FILES=0
   -- 48k: Genera un fichero TAP para Spectrum 48K, sin soporte de música AY.
   -- 128k: Genera un fichero TAP para Spectrum 128K.
   -- plus3: Genera un fichero DSK para Spectrum +3, con mayor capacidad y carga dinámica de recursos.
+  -- mld: Genera un fichero MLD estricto de 48K (sin bancos) para Dandanator.
+  -- mld128: Genera un fichero MLD para Dandanator orientado a Spectrum 128K. Los bancos RAM adicionales se usan para música; los datos de la aventura no se reparten entre bancos RAM.
 - La variable `IMGLINES` es el número de líneas horizontales de los ficheros de imagen que se comprimirán. Por defecto es 192 (la pantalla completa del Spectrum)
 - La variable `LOAD_SCR` es la ruta a un fichero de tipo SCR (pantalla de Spectrum) con la pantalla que se usará durante la carga.
 - `RUN_EMULATOR` admite `none`, `internal` (ZEsarUX) o `custom`.
@@ -1615,6 +1722,24 @@ Ejemplo técnico que muestra características avanzadas de manejo de datos:
 - **Edición interactiva:** Permite borrar caracteres con DELETE y muestra un cursor parpadeante.
 
 Este ejemplo es fundamental para entender cómo trabajar con datos más complejos y crear interfaces de entrada personalizadas.
+
+#### `examples\math_library` - Aritmética de 16/32 bits
+**Nivel:** Intermedio
+
+Muestra el uso de la librería `lib/math16_32.cyd` para trabajar con números que se
+salen de 8 (y de 16) bits:
+- **Inclusión de librerías:** Incorpora la librería con `INCLUDE` al principio del programa.
+- **Multiplicación sin desbordar:** Usa `mul1632` (`C(32) = A(16) * B(16)`) para calcular una puntuación.
+- **Suma de 32 bits e impresión:** Combina `add32` y `print32` para mostrar el resultado en decimal.
+- **Carga de literales anchos:** Emplea la asignación múltiple `SET reg TO {b0, b1, ...}`.
+
+#### `examples\strings_library` - Cadenas de texto
+**Nivel:** Intermedio
+
+Muestra el uso de la librería `lib/strings.cyd` para entrada y manejo de cadenas:
+- **Entrada por teclado:** Lee un nombre con `strInput` (cursor, ENTER, DELETE).
+- **Impresión y longitud:** Muestra la cadena con `strPrint` y su longitud con `strLen`.
+- **Buffer configurable:** El autor elige dónde y de qué tamaño es la cadena (`stBase`, `stLen`).
 
 #### `examples\windows` - Ventanas múltiples
 **Nivel:** Principiante-Intermedio

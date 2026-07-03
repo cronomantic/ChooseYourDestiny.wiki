@@ -1491,6 +1491,77 @@ ENDIF]]
 
 ---
 
+## Using the bundled libraries
+
+The `lib/` directory ships several **libraries written in the CYD language
+itself**: collections of ready-to-use subroutines that do not modify the engine.
+You add them with `INCLUDE` and call them with `GOSUB`. Each library **skips over
+itself** (an internal `GOTO`), so you just include it at the start of your
+program; execution continues with your code and the routines only run when you
+call them.
+
+Each library reserves a small block of variables as its workspace, and the blocks
+do not overlap, so you can use several at once:
+
+- `lib/math16_32.cyd` (variables 224..254): 16- and 32-bit arithmetic.
+- `lib/strings.cyd` (variables 216..223): text-string input and handling.
+
+The manual has the full reference for every routine; here we will look at a couple
+of practical cases.
+
+### A score that does not fit in a byte
+
+CYD variables are 8-bit (0..255), so a large score overflows quickly. With
+`math16_32.cyd` we can compute it in 32 bits. Operands are loaded into "registers"
+(groups of consecutive variables); since literals are 8-bit, wide values are
+loaded byte by byte with the multiple assignment `SET reg TO {low_byte, ...}`.
+
+```cyd
+[[
+    INCLUDE "../../lib/math16_32.cyd"
+    PAPER 0 : INK 7 : CLEAR
+
+    /* enemies (1250) * points (800) = 1,000,000, without overflow */
+    SET mlA0 TO {226, 4}       /* A = 1250 */
+    SET mlB0 TO {32, 3}        /* B = 800  */
+    GOSUB mul1632              /* C = A * B (32-bit result) */
+
+    /* + bonus (234567) */
+    SET mlA0 TO {@mlC0, @mlC1, @mlC2, @mlC3}   /* A = C */
+    SET mlB0 TO {71, 148, 3, 0}                /* B = 234567 */
+    GOSUB add32                                /* A = 1234567 */
+]]Total score: [[ GOSUB print32 ]][[
+    WAITKEY : END
+]]
+```
+
+You can see this full example in `examples/math_library`.
+
+### Asking for the player's name
+
+With `strings.cyd` reading a string from the keyboard is very simple. You only
+need to tell it where the buffer is (`stBase`) and its capacity (`stLen`);
+`strInput` handles the cursor, deletion with DELETE and ending with ENTER.
+
+```cyd
+[[
+    INCLUDE "../../lib/strings.cyd"
+    PAPER 0 : INK 7 : CLEAR
+
+    SET stBase TO 0 : SET stLen TO 16   /* buffer in variables 0..15 */
+    GOSUB strInput
+]]Hello, [[ GOSUB strPrint ]]!
+[[
+    GOSUB strLen
+]]Your name has [[ PRINT @stRes ]] letters.[[
+    NEWLINE : WAITKEY : END
+]]
+```
+
+You can see this full example in `examples/strings_library`.
+
+---
+
 ## Workflow
 
 From this point on, you should have enough knowledge to be able to tackle your own adventure. From here on, I cannot give you advice on how to write your adventure, that is up to your imagination. However, I am going to recommend a workflow based on the experience of developing the adventure *The Rings of Saturn*, which I submitted to the Radastán 2023 Adventure Contest.
