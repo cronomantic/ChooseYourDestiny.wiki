@@ -112,6 +112,7 @@ In addition, it can also display compressed images stored on the same disk, as w
     - [XPOS()](#xpos)
     - [WINDOW expression](#window-expression)
     - [CHARSET expression](#charset-expression)
+    - [RANDOMIZE expression](#randomize-expression)
     - [RANDOMIZE](#randomize)
     - [TRACK varexpression](#track-varexpression)
     - [PLAY varexpression](#play-varexpression)
@@ -234,7 +235,7 @@ cydc_cli.py [-h] [-l MIN_LENGTH] [-L MAX_LENGTH] [-s SUPERSET_LIMIT]
               [-sfx SFX_ASM_FILE] [-scr LOAD_SCR_FILE] [-v] [-V] [-trim] [-code]
               [--no-strict-colons] [--max-errors MAX_ERRORS] [-pause PAUSE_AFTER_LOAD]
               [-wyz] [-il NUM_IMAGE_LINES] [-720]
-              {48k,128k,plus3,mld,mld128} input.cyd SJASMPLUS_PATH OUTPUT_PATH
+              {48k,128k,plus3} input.cyd SJASMPLUS_PATH OUTPUT_PATH
 ```
 
 - **\-h**: Shows the help
@@ -262,12 +263,10 @@ cydc_cli.py [-h] [-l MIN_LENGTH] [-L MAX_LENGTH] [-s SUPERSET_LIMIT]
 - **\-il NUM_IMAGE_LINES**: Number of lines to use in image files (default 192).
 - **\-720**: If using the Plus3 format, a 720 KB disk image will be used instead of the standard 180 KB size.
 
--**{48k,128k,plus3,mld,mld128}**: Spectrum model to be used:
+-**{48k,128k,plus3}**: Spectrum model to be used:
   -- **48k**: Version for tape in TAP format, does not include the PT3 player and everything is loaded at once. It depends on the size of the available memory.
   -- **128k**: Version for tape in TAP format, everything is loaded at once in the memory banks and depends on the size of the available memory.
   -- **plus3**: This version will generate a DSK file to run on Spectrum+3. Resources are loaded dynamically as needed and depends on the size on disk.
-  -- **mld**: This version generates a strict 48K MLD file for Dandanator (non-banked runtime) and uses the cartridge save system **(Experimental, do not use yet!)**.
-  -- **mld128**: This version generates an MLD file for Dandanator targeting Spectrum 128K. The extra RAM banks are reserved for music playback, while adventure data is not distributed across RAM banks **(Experimental, do not use yet!)**.
 
 - **input.txt**: Input file with the adventure script.
 - **SJASMPLUS_PATH**: Path to the SjASMPlus executable.
@@ -1177,9 +1176,13 @@ CYD "windows" are a screen area defined by their original position, width, heigh
 
 Switches the character set used when printing text. With the parameter set to zero, the lower set (characters 0 through 127) is used, and with a non-zero value, the upper set (characters 128 through 255) is used. Remember that characters 0 through 32 and 127 through 143 are non-printable. This instruction does not affect REPCHAR and CHAR.
 
+### RANDOMIZE expression
+
+Initializes the random number generator with the parameter value as the seed. Random number generation is not truly "random," and this can cause the generator to always return the same results if used in an emulator. Therefore, some source of randomness or entropy is needed. If we use this command with a value of zero as the parameter, the generator is initialized using the elapsed number of frames. This ensures randomness if it is executed in response to an arbitrary event, such as a key press. If we use a non-zero value, **RANDOM()** will always produce the same sequence of results, but it can be used as a procedural generator.
+
 ### RANDOMIZE
 
-Initializes the random number generator. Random number generation is not really "random" and this can cause the generator to always return the same results if used in an emulator, so some source of randomness or entropy is needed. What this command does is initialize the generator using the number of "frames" that have elapsed, so if it is executed in response to some arbitrary event, such as a key press, we guarantee randomness.
+This is equivalent to `RANDOMIZE 0`, which loads the random number generator with the elapsed number of frames.
 
 ### TRACK varexpression
 
@@ -1370,7 +1373,7 @@ This program needs the `dist` and `tools` directories with their contents to per
 `make_adventure.py` is a helper wrapper around `cydc_cli.py` that standardizes project paths and automates token handling.
 
 ```batch
-make_adventure.py [options] {48k,128k,plus3,mld,mld128} [SJASMPLUS_PATH]
+make_adventure.py [options] {48k,128k,plus3} [SJASMPLUS_PATH]
 ```
 
 Main options:
@@ -1399,7 +1402,7 @@ REM This name will be used as:
 REM   - The file to compile will be test.cyd with this example
 REM   - The name of the TAP file or +3 disk image
 
-REM Target for the compiler (48k, 128k for TAP, plus3 for DSK, mld or mld128 for MLD)
+REM Target for the compiler (48k, 128k for TAP, plus3 for DSK)
 SET TARGET=48k
 
 REM Number of lines used on SCR files at compressing
@@ -1430,8 +1433,6 @@ REM --------------------------------------
 -- 48k: Generates a TAP file for Spectrum 48K, without AY music support.
 -- 128k: Generates a TAP file for Spectrum 128K.
 -- plus3: Generates a DSK file for Spectrum +3, with higher capacity and dynamic loading of resources.
--- mld: Generates a strict 48K (non-banked) MLD file for Dandanator.
--- mld128: Generates an MLD file for Dandanator targeting Spectrum 128K. The extra RAM banks are used for music; adventure data is not split across RAM banks.
 - The variable `IMGLINES` is the number of horizontal lines of the image files to be compressed. By default it is 192 (the full Spectrum screen)
 - The variable `LOAD_SCR` is the path to a SCR file (Spectrum screen) with the screen to be used during loading.
 - The variable `CYDC_EXTRA_PARAMS` is used to add extra parameters in the call to the compiler [cydc](#cydc-compiler).
@@ -1491,7 +1492,7 @@ export CYD_LANG=es
 
 | Category | Options |
 |----------|---------|
-| **Project** | Game name, Target (48k/128k/plus3/mld/mld128) |
+| **Project** | Game name, Target (48k/128k/plus3) |
 | **Paths** | Output directory, Images path, Tracks path, SFX file, Loading screen, Tokens file, Character set, SjASMPlus executable |
 | **Compiler** | Image display lines, Text abbreviation limits, Superset limit, Verbose mode, Slice texts between banks, Trim interpreter code, Show bytecode, Strict colon compatibility, Pause-after-load, WyzTracker support, 720KB disk |
 | **Post-Build** | Run emulator after compilation, Backup CYD file |
@@ -1513,7 +1514,7 @@ GAME="test"
 #   - The file to compile will be test.cyd with this example
 #   - The name of the TAP file or +3 disk image
 #
-# Target for the compiler (48k, 128k for TAP, plus3 for DSK, mld or mld128 for MLD)
+# Target for the compiler (48k, 128k for TAP, plus3 for DSK)
 TARGET="48k"
 #
 # Number of lines used on SCR files at compressing
@@ -1546,8 +1547,6 @@ BACKUP_MAX_FILES=0
 -- 48k: Generates a TAP file for Spectrum 48K, without AY music support.
 -- 128k: Generates a TAP file for Spectrum 128K.
 -- plus3: Generates a DSK file for Spectrum +3, with higher capacity and dynamic loading of resources.
--- mld: Generates a strict 48K (non-banked) MLD file for Dandanator.
--- mld128: Generates an MLD file for Dandanator targeting Spectrum 128K. The extra RAM banks are used for music; adventure data is not split across RAM banks.
 - The variable `IMGLINES` is the number of horizontal lines of the image files to be compressed. By default it is 192 (the full Spectrum screen)
 - The variable `LOAD_SCR` is the path to a SCR file (Spectrum screen) with the screen to be used during loading.
 - `RUN_EMULATOR` supports `none`, `internal` (ZEsarUX), or `custom`.

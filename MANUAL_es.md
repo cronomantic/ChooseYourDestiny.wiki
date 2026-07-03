@@ -112,6 +112,7 @@ Además, también puede mostrar imágenes comprimidas y almacenadas en el mismo 
     - [XPOS()](#xpos)
     - [WINDOW expression](#window-expression)
     - [CHARSET expression](#charset-expression)
+    - [RANDOMIZE expression](#randomize-expression)
     - [RANDOMIZE](#randomize)
     - [TRACK varexpression](#track-varexpression)
     - [PLAY varexpression](#play-varexpression)
@@ -233,7 +234,7 @@ cydc_cli.py [-h] [-l MIN_LENGTH] [-L MAX_LENGTH] [-s SUPERSET_LIMIT]
               [-sfx SFX_ASM_FILE] [-scr LOAD_SCR_FILE] [-v] [-V] [-trim] [-code]
               [--no-strict-colons] [--max-errors MAX_ERRORS] [-pause PAUSE_AFTER_LOAD]
               [-wyz] [-il NUM_IMAGE_LINES] [-720]
-              {48k,128k,plus3,mld,mld128} input.cyd SJASMPLUS_PATH OUTPUT_PATH
+              {48k,128k,plus3} input.cyd SJASMPLUS_PATH OUTPUT_PATH
 ```
 
 - **\-h**: Muestra la ayuda
@@ -261,12 +262,10 @@ cydc_cli.py [-h] [-l MIN_LENGTH] [-L MAX_LENGTH] [-s SUPERSET_LIMIT]
 - **\-il NUM_IMAGE_LINES**: Número de líneas que se emplearán en los ficheros de imagen (por defecto, 192).
 - **\-720**: En caso de usar el formato Plus3, se usará una imagen de disco de 720 Kb en lugar del tamaño estándar de 180 Kb.
 
--**{48k,128k,plus3,mld,mld128}**: Modelo de Spectrum a emplear:
+-**{48k,128k,plus3}**: Modelo de Spectrum a emplear:
   -- **48k**: Versión para cinta en formato TAP, no incluye el reproductor de PT3 ni WyzTracker y se carga todo de una vez. Depende del tamaño de la memoria disponible.
   -- **128k**: Versión para cinta en formato TAP, se carga todo de una vez en los bancos de memoria y depende del tamaño de la memoria disponible.
   -- **plus3**: Esta versión generará un fichero DSK para ejecutarlo en Spectrum+3. Los recursos se cargan dinámicamente según se necesiten y depende del tamaño en disco.
-  -- **mld**: Esta versión genera un fichero MLD estricto de 48K para Dandanator (runtime sin bancos) y utiliza el sistema de guardado del cartucho (Experimental, no usable por el momento).
-  -- **mld128**: Esta versión genera un fichero MLD para Dandanator orientado a Spectrum 128K. Los bancos RAM adicionales se reservan para la reproducción musical, mientras que los datos de la aventura no se distribuyen entre bancos RAM (Experimental, no usable por el momento).
 
 - **input.txt**: Fichero de entrada con el guion de la aventura.
 - **SJASMPLUS_PATH**: Ruta al ejecutable de SjASMPlus.
@@ -1185,9 +1184,13 @@ Las "ventanas" de CYD son un área de pantalla definida por su posición de orig
 
 Cambia el juego de carácteres empleado al imprimir textos. Con el parámetro a cero, se usa el juego inferior (caracteres del 0 al 127), y con un valor distinto de cero, se usa el juego superior (caracteres del 128 al 255). Recuerda que los caracteres del 0 al 32 y del 127 al 143 no son imprimibles. Esta instrucción no afecta a REPCHAR y CHAR.
 
+### RANDOMIZE expression
+
+Inicializa el generador de números aleatorios con el valor del parámetro como semilla. La generación de números aleatorios no es realmente "aleatoria" y esto puede ocasionar que el generador devuelva siempre los mismos resultados si se usa en un emulador, por lo que se necesita alguna fuente de aleatoriedad o entropía. Si usamos este comando con el valor cero como parámetro, se inicializa el generador usando el número de "frames" o "fotogramas" transcurridos, con lo que si se ejecuta en respuesta a algún evento arbitrario, como la pulsación de una tecla, garantizamos la aleatoriedad. Si usamos un valor distinto de cero, **RANDOM()** siempre dará la misma secuencia de resultados, pero puede servir como generador procedural.
+
 ### RANDOMIZE
 
-Inicializa el generador de números aleatorios. La generación de números aleatorios no es realmente "aleatoria" y esto puede ocasionar que el generador devuelva siempre los mismos resultados si se usa en un emulador, por lo que se necesita alguna fuente de aleatoriedad o entropía. Lo que hace este comando es inicializar el generador usando el número de "frames" o "fotogramas" transcurridos, con lo que si se ejecuta en respuesta a algún evento arbitrario, como la pulsación de una tecla, garantizamos la aleatoriedad.
+Esto es equivalente a hacer `RANDOMIZE 0`, con lo que el generador de números aleatorios se cargará con el número de frames o fotogramas transcurridos.
 
 ### TRACK varexpression
 
@@ -1381,7 +1384,7 @@ Este programa necesita los directorios `dist` y `tools` con su contenido para re
 `make_adventure.py` es un wrapper de ayuda sobre `cydc_cli.py` que estandariza rutas del proyecto y automatiza el manejo de tokens.
 
 ```batch
-make_adventure.py [opciones] {48k,128k,plus3,mld,mld128} [SJASMPLUS_PATH]
+make_adventure.py [opciones] {48k,128k,plus3} [SJASMPLUS_PATH]
 ```
 
 Opciones principales:
@@ -1410,7 +1413,7 @@ REM This name will be used as:
 REM   - The file to compile will be test.cyd with this example
 REM   - The name of the TAP file or +3 disk image
 
-REM Target for the compiler (48k, 128k for TAP, plus3 for DSK, mld o mld128 para MLD)
+REM Target for the compiler (48k, 128k for TAP, plus3 for DSK)
 SET TARGET=48k
 
 REM Number of lines used on SCR files at compressing
@@ -1442,8 +1445,6 @@ REM --------------------------------------
   -- 48k: Genera un fichero TAP para Spectrum 48K, sin soporte de música AY.
   -- 128k: Genera un fichero TAP para Spectrum 128K.
   -- plus3: Genera un fichero DSK para Spectrum +3, con mayor capacidad y carga dinámica de recursos.
-  -- mld: Genera un fichero MLD estricto de 48K (sin bancos) para Dandanator.
-  -- mld128: Genera un fichero MLD para Dandanator orientado a Spectrum 128K. Los bancos RAM adicionales se usan para música; los datos de la aventura no se reparten entre bancos RAM.
 - La variable `IMGLINES` es el número de líneas horizontales de los ficheros de imagen que se comprimirán. Por defecto es 192 (la pantalla completa del Spectrum)
 - La variable `LOAD_SCR` es la ruta a un fichero de tipo SCR (pantalla de Spectrum) con la pantalla que se usará durante la carga.
 - La variable `CYDC_EXTRA_PARAMS` se usa para añadir parámetros extra en la llamada al compilador [cydc](#cydc-compilador).
@@ -1503,7 +1504,7 @@ export CYD_LANG=es
 
 | Categoría | Opciones |
 |-----------|----------|
-| **Proyecto** | Nombre del juego, Objetivo (48k/128k/plus3/mld/mld128) |
+| **Proyecto** | Nombre del juego, Objetivo (48k/128k/plus3) |
 | **Rutas** | Directorio de salida, Ruta de imágenes, Ruta de pistas, Archivo SFX, Pantalla de carga, Archivo de tokens, Conjunto de caracteres, Ejecutable de SjASMPlus |
 | **Compilador** | Líneas de visualización de imagen, Límites de abreviaturas de texto, Límite de superconjunto, Modo detallado, Dividir textos entre bancos, Trimizar código intérprete, Mostrar bytecode, Compatibilidad de modo colon, Pausa tras carga, Soporte WyzTracker, Disco 720KB |
 | **Post-Compilación** | Ejecutar emulador después de compilar, Respaldar archivo CYD |
@@ -1525,7 +1526,7 @@ GAME="test"
 #   - The file to compile will be test.cyd with this example
 #   - The name of the TAP file or +3 disk image
 #
-# Target for the compiler (48k, 128k for TAP, plus3 para DSK, mld o mld128 para MLD)
+# Target for the compiler (48k, 128k for TAP, plus3 para DSK)
 TARGET="48k"
 #
 # Number of lines used on SCR files at compressing
@@ -1559,8 +1560,6 @@ BACKUP_MAX_FILES=0
   -- 48k: Genera un fichero TAP para Spectrum 48K, sin soporte de música AY.
   -- 128k: Genera un fichero TAP para Spectrum 128K.
   -- plus3: Genera un fichero DSK para Spectrum +3, con mayor capacidad y carga dinámica de recursos.
-  -- mld: Genera un fichero MLD estricto de 48K (sin bancos) para Dandanator.
-  -- mld128: Genera un fichero MLD para Dandanator orientado a Spectrum 128K. Los bancos RAM adicionales se usan para música; los datos de la aventura no se reparten entre bancos RAM.
 - La variable `IMGLINES` es el número de líneas horizontales de los ficheros de imagen que se comprimirán. Por defecto es 192 (la pantalla completa del Spectrum)
 - La variable `LOAD_SCR` es la ruta a un fichero de tipo SCR (pantalla de Spectrum) con la pantalla que se usará durante la carga.
 - `RUN_EMULATOR` admite `none`, `internal` (ZEsarUX) o `custom`.
