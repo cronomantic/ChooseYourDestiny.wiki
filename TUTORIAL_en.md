@@ -9,7 +9,7 @@
     - [Linux, BSDs, etc. (Experimental)](#linux-bsds-etc-experimental)
     - [Highlighter for VSCode](#highlighter-for-vscode)
   - [Preparing our first adventure](#preparing-our-first-adventure)
-  - [Formato del fichero fuente](#formato-del-fichero-fuente)
+  - [Source File Format](#source-file-format)
   - [Jumps and labels](#jumps-and-labels)
   - [Options](#options)
   - [Pauses and Waits](#pauses-and-waits)
@@ -160,16 +160,16 @@ CYDC_EXTRA_PARAMS=
 We save the file and now create a new text file, called `tutorial.Cyd`.In this file, we write this:
 
 ```
-Hola Mundo[[WAITKEY]]
+Hello World[[WAITKEY]]
 ```
 
 And we keep it in the same place as `Make_adv.cmd` and` make_adv.sh`. We execute the batch file and if everything goes well, you will have created a tape file called tutorial.TAP, which you can run with your favorite emulator.
 
-## Formato del fichero fuente
+## Source File Format
 
 When launching the resulting Tap file with an emulator, this comes out:
 
-![Pantalla 1](assets/tut001.png)
+![Screen 1](assets/tut001.png)
 
 Let's analyze what happens...
 
@@ -186,53 +186,53 @@ There are two different parts, one is the *Hello World*, and then *[[WAITKEY]]*.
 To understand this better, let's do an experiment. Let's put a line break after the two open brackets, like this:
 
 ```
-Hola Mundo[[
+Hello World[[
 WAITKEY]]
 ```
 
 If we compile and load the game, we see that the same thing happens. Now, we delete the line break we put and put it **before** the double brackets:
 
 ```
-Hola Mundo
+Hello World
 [[WAITKEY]]
 ```
 
 If we compile and load again, we see that now the icon is in the following line:
 
-![Pantalla 2](assets/tut002.png)
+![Screen 2](assets/tut002.png)
 
 That is because the line jump, being out of the double brackets, is considered printable text and, therefore, the waiting icon passes to the next line. Keep these situations when you write the adventure.
 
 Let's leave this as I was and we will add more commands. Type this within `tutorial.CyD`:
 
 ```
-[[CLEAR]]Hola Mundo[[WAITKEY]]
+[[CLEAR]]Hello World[[WAITKEY]]
 ```
 
 Now we have put a command ahead of the text. If we compile and execute, we get this:
 
-![Pantalla 3](assets/tut003.png)
+![Screen 3](assets/tut003.png)
 
 With the CLEAR command we delete the printable area that, for the moment, is the full screen. As the screen is automatically deleted at the beginning of the interpreter, we will not see anything at the moment, but with this command we will have the clean screen to print from the beginning.You have a complete reference of the commands in the [Manual] (https://github.com/cronomantic/ChooseYourDestiny/blob/main/manual_es.md).
 
 Now we are going to change the color of the text.For this we are going to use the INK N command, where n is a number from 0 to 7 that corresponds to the colors of the spectrum.By default it is white, so we are going to put it with a cyan color, which is number 5, which would be ink 5. We will put it before Clear, such as: like this:
 
 ```
-[[INK 5]][[CLEAR]]Hola Mundo[[WAITKEY]]
+[[INK 5]][[CLEAR]]Hello World[[WAITKEY]]
 ```
 
 The result is ...
 
-![Pantalla 4](assets/tut004.png)
+![Screen 4](assets/tut004.png)
 
 But the color is a bit dark ... let's bright it!
 To do this we use the Bright 1 command, (again, look at the reference in the [manual](https://github.com/cronomantic/ChooseYourDestiny/blob/main/MANUAL_es.md)), this way:
 
 ```
-[[INK 5]][[BRIGHT 1]][[CLEAR]]Hola Mundo[[WAITKEY]]
+[[INK 5]][[BRIGHT 1]][[CLEAR]]Hello World[[WAITKEY]]
 ```
 
-![Pantalla 5](assets/tut005.png)
+![Screen 5](assets/tut005.png)
 
 This is already better.
 
@@ -244,13 +244,13 @@ But both bracket can be quite confusing and unpleasant to view. As I have alread
     INK 5
     BRIGHT 1
     CLEAR
-]]Hola Mundo[[WAITKEY]]
+]]Hello World[[WAITKEY]]
 ```
 
 - Through two points on the same line:
 
 ```
-[[ INK 5 : BRIGHT 1 : CLEAR ]]Hola Mundo[[ WAITKEY ]]
+[[ INK 5 : BRIGHT 1 : CLEAR ]]Hello World[[ WAITKEY ]]
 ```
 
 The two previous variants will produce the same result and are equivalent.
@@ -259,11 +259,11 @@ One last point is the comments. Within the code we can put comments by surroundi
 
 ```
 [[
-    INK 5     /* Imprime en color Cyan */
-    BRIGHT 1  /* Activamos brillo */
-    CLEAR     /* Borramos la pantalla */
-]]Hola Mundo[[
-  WAITKEY     /* Espera a pulsar tecla */
+    INK 5     /* Print in cyan color */
+    BRIGHT 1  /* Enable brightness */
+    CLEAR     /* Clear the screen */
+]]Hello World[[
+  WAITKEY     /* Wait for a key press */
 ]]
 ```
 
@@ -283,7 +283,7 @@ But we don't want it to do that. We want it to start over again. To do this, cop
   INK 5
   BRIGHT 1
   CLEAR
-]]Hola Mundo[[
+]]Hello World[[
   WAITKEY
   GOTO principio
 ]]
@@ -303,7 +303,7 @@ However, we can improve the example like this:
   BRIGHT 1
   LABEL principio
   CLEAR
-]]Hola Mundo[[
+]]Hello World[[
   WAITKEY
   GOTO principio
 ]]
@@ -325,7 +325,7 @@ Starting with version 0.5, a shorthand way of declaring labels has been added, p
   BRIGHT 1
   #principio
   CLEAR
-]]Hola Mundo[[
+]]Hello World[[
   WAITKEY
   GOTO principio
 ]]
@@ -338,18 +338,18 @@ Starting with version 0.5, a shorthand way of declaring labels has been added, p
 Options are the most important feature of the engine. Again, let's see it with the example from the manual:
 
 ```
-[[ /* Pone colores de pantalla y la borra */
-   PAPER 0    /* Color de fondo negro  */
-   INK   7    /* Color de texto blanco */
-   BORDER 0   /* Borde de color negro  */
-   CLEAR      /* Borramos la pantalla*/
-]][[ LABEL Localidad1]]Estás en la localidad 1. ¿Donde quieres ir?
-[[ OPTION GOTO Localidad2 ]]Ir a la localidad 2
-[[ OPTION GOTO Localidad3 ]]Ir a la localidad 3
+[[ /* Set screen colors and clear it */
+   PAPER 0    /* Black background color  */
+   INK   7    /* White text color */
+   BORDER 0   /* Black border color  */
+   CLEAR      /* Clear the screen*/
+]][[ LABEL Localidad1]]You are in location 1. Where do you want to go?
+[[ OPTION GOTO Localidad2 ]]Go to location 2
+[[ OPTION GOTO Localidad3 ]]Go to location 3
 [[ CHOOSE ]]
-[[ LABEL Localidad2 ]]¡¡¡Lo lograste!!!
+[[ LABEL Localidad2 ]]You did it!!!
 [[ GOTO Final ]]
-[[ LABEL Localidad3 ]]¡¡¡Estas muerto!!!
+[[ LABEL Localidad3 ]]You are dead!!!
 [[ GOTO Final]]
 [[ LABEL Final : WAITKEY: END ]]
 ```
@@ -370,21 +370,21 @@ And if we choose the second:
 With the command `OPTION GOTO label`, what we do is declare a selectable option. The place where the cursor is at that moment will be the point where the option icon appears. Let's rearrange the options a bit to illustrate this last point:
 
 ```
-[[ /* Pone colores de pantalla y la borra */
-   PAPER 0    /* Color de fondo negro  */
-   INK   7    /* Color de texto blanco */
-   BORDER 0   /* Borde de color negro  */
-   CLEAR      /* Borramos la pantalla*/
-]][[ LABEL Localidad1]]Estás en la localidad 1.
-¿Donde quieres ir?
+[[ /* Set screen colors and clear it */
+   PAPER 0    /* Black background color  */
+   INK   7    /* White text color */
+   BORDER 0   /* Black border color  */
+   CLEAR      /* Clear the screen*/
+]][[ LABEL Localidad1]]You are in location 1.
+Where do you want to go?
 
-  [[ OPTION GOTO Localidad2 ]]Ir a la localidad 2
+  [[ OPTION GOTO Localidad2 ]]Go to location 2
 
-  [[ OPTION GOTO Localidad3 ]]Ir a la localidad 3
+  [[ OPTION GOTO Localidad3 ]]Go to location 3
 [[ CHOOSE ]]
-[[ LABEL Localidad2 ]]¡¡¡Lo lograste!!!
+[[ LABEL Localidad2 ]]You did it!!!
 [[ GOTO Final ]]
-[[ LABEL Localidad3 ]]¡¡¡Estas muerto!!!
+[[ LABEL Localidad3 ]]You are dead!!!
 [[ GOTO Final]]
 [[ LABEL Final : WAITKEY: END ]]
 ```
@@ -400,21 +400,21 @@ As an additional note with `CHOOSE`, only a maximum of 32 options and a minimum 
 Also note that there is a timed variant of `CHOOSE`, compile and run this without selecting anything from the menu:
 
 ```
-[[ /* Pone colores de pantalla y la borra */
-   PAPER 0    /* Color de fondo negro  */
-   INK   7    /* Color de texto blanco */
-   BORDER 0   /* Borde de color negro  */
-   CLEAR      /* Borramos la pantalla*/
-]][[ LABEL Localidad1]]Estás en la localidad 1.
-¿Donde quieres ir?
+[[ /* Set screen colors and clear it */
+   PAPER 0    /* Black background color  */
+   INK   7    /* White text color */
+   BORDER 0   /* Black border color  */
+   CLEAR      /* Clear the screen*/
+]][[ LABEL Localidad1]]You are in location 1.
+Where do you want to go?
 
-  [[ OPTION GOTO Localidad2 ]]Ir a la localidad 2
+  [[ OPTION GOTO Localidad2 ]]Go to location 2
 
-  [[ OPTION GOTO Localidad3 ]]Ir a la localidad 3
+  [[ OPTION GOTO Localidad3 ]]Go to location 3
 [[ CHOOSE IF WAIT 500 THEN GOTO Localidad3]]
-[[ LABEL Localidad2 ]]¡¡¡Lo lograste!!!
+[[ LABEL Localidad2 ]]You did it!!!
 [[ GOTO Final ]]
-[[ LABEL Localidad3 ]]¡¡¡Estas muerto!!!
+[[ LABEL Localidad3 ]]You are dead!!!
 [[ GOTO Final]]
 [[ LABEL Final : WAITKEY: END ]]
 ```
@@ -427,21 +427,21 @@ The counter works based on the Spectrum frames, that is, 1/50 of a second, so 50
 Again, we could rewrite the previous code like this with the shortened form of the labels:
 
 ```
-[[ /* Pone colores de pantalla y la borra */
-   PAPER 0    /* Color de fondo negro  */
-   INK   7    /* Color de texto blanco */
-   BORDER 0   /* Borde de color negro  */
-   CLEAR      /* Borramos la pantalla*/
-]][[ #Localidad1 ]]Estás en la localidad 1.
-¿Donde quieres ir?
+[[ /* Set screen colors and clear it */
+   PAPER 0    /* Black background color  */
+   INK   7    /* White text color */
+   BORDER 0   /* Black border color  */
+   CLEAR      /* Clear the screen*/
+]][[ #Localidad1 ]]You are in location 1.
+Where do you want to go?
 
-  [[ OPTION GOTO Localidad2 ]]Ir a la localidad 2
+  [[ OPTION GOTO Localidad2 ]]Go to location 2
 
-  [[ OPTION GOTO Localidad3 ]]Ir a la localidad 3
+  [[ OPTION GOTO Localidad3 ]]Go to location 3
 [[ CHOOSE IF WAIT 500 THEN GOTO Localidad3]]
-[[ #Localidad2 ]]¡¡¡Lo lograste!!!
+[[ #Localidad2 ]]You did it!!!
 [[ GOTO Final ]]
-[[ #Localidad3 ]]¡¡¡Estas muerto!!!
+[[ #Localidad3 ]]You are dead!!!
 [[ GOTO Final]]
 [[ #Final : WAITKEY: END ]]
 ```
@@ -459,10 +459,10 @@ In the previous examples you will have already seen the `WAITKEY` command. This 
 An example would be when the "page" is ending and we want the user to press a key to move to the next one, which we can do like this:
 
 ```
-Texto al final de la página.[[
+Text at the end of the page.[[
   WAITKEY
   CLEAR
-]]Texto al principio de la siguiente página.
+]]Text at the beginning of the next page.
 ```
 
 With the `WAITKEY` we wait, and when we confirm, with the following `CLEAR` we erase the text on the screen and start writing from the beginning of what would be the next "page".
@@ -476,15 +476,15 @@ With this, we already have what is necessary to know the commands:
 - With the `WAIT` command, an unconditional wait is performed, it is a stop until the counter runs out.
 
 ```
-Espera tres segundos[[WAIT 150]]
-Ya está[[WAITKEY]]
+Wait three seconds[[WAIT 150]]
+Done[[WAITKEY]]
 ```
 
 - The `PAUSE` command is a combination of `WAITKEY` and `WAIT`, a wait is performed until the counter runs out or the user presses the confirmation key, we could consider it a `WAITKEY` with expiration.
 
 ```
-Espera tres segundos o pulsa una tecla[[PAUSE 150]]
-Ya está[[WAITKEY]]
+Wait three seconds or press a key[[PAUSE 150]]
+Done[[WAITKEY]]
 ```
 
 - `CHOOSE IF WAIT X THEN GOTO Y` has already been explained in the previous chapter. If the counter runs out before a menu option is selected, the indicated jump is made.
@@ -492,8 +492,8 @@ Ya está[[WAITKEY]]
 Finally, let's talk about the `TYPERATE` command, which is a bit special compared to the rest of the wait commands. With this command we indicate the wait that occurs each time a character is printed. This wait is not adjusted to frames, but is a counter that depends on the speed of the processor (faster). The idea of ​​this command is to write in a slower and more gradual way, for certain "dramatic" situations.
 
 ```
-[[TYPERATE 100]]Esto imprime lento
-[[TYPERATE 0]]Esto imprime normal[[WAITKEY]]
+[[TYPERATE 100]]This prints slowly
+[[TYPERATE 0]]This prints normally[[WAITKEY]]
 ```
 
 ---
@@ -506,18 +506,18 @@ We can visualize its behavior by imagining that there is an invisible cursor on 
 Let's put a text like *Loren ipsum*, all in one go, without line breaks:
 
 ```
-[[ /* Pone colores de pantalla y la borra */
-   PAPER 0    /* Color de fondo negro  */
-   INK   7    /* Color de texto blanco */
-   BORDER 0   /* Borde de color negro  */
-   CLEAR      /* Borramos la pantalla*/
+[[ /* Set screen colors and clear it */
+   PAPER 0    /* Black background color  */
+   INK   7    /* White text color */
+   BORDER 0   /* Black border color  */
+   CLEAR      /* Clear the screen*/
    PAGEPAUSE 1
 ]]Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nam eget pretium felis. Quisque tincidunt tortor eget libero fermentum, rutrum aliquet nisl semper. Pellentesque id eros non leo ullamcorper hendrerit. Fusce pretium bibendum lectus, vel dignissim velit interdum quis. Integer vel ipsum ac elit tincidunt vulputate. Mauris sagittis sapien in justo pretium cursus. Proin nec tincidunt purus, et tempus metus. Nunc dapibus vel ante eu dictum. Donec vestibulum scelerisque orci in tempus. Nunc quis velit id velit faucibus tempus vel id tellus.[[ WAITKEY: END ]]
 ```
 
 This is the result:
 
-![Ejemplo de texto 1](assets/tut010.png)
+![Text example 1](assets/tut010.png)
 
 You can see that words that do not fit on their line continue on the next line without being cut off.
 
@@ -526,14 +526,14 @@ When the print cursor reaches the last line and must move to the next line, the 
 We can layout the screen properly using spaces and line breaks as needed, but if we want to make an indent or tabs, you have the `TAB pos` command, which prints as many spaces as indicated in the parameter:
 
 ```
-[[ /* Pone colores de pantalla y la borra */
-   PAPER 0    /* Color de fondo negro  */
-   INK   7    /* Color de texto blanco */
-   BORDER 0   /* Borde de color negro  */
-   CLEAR      /* Borramos la pantalla*/
+[[ /* Set screen colors and clear it */
+   PAPER 0    /* Black background color  */
+   INK   7    /* White text color */
+   BORDER 0   /* Black border color  */
+   CLEAR      /* Clear the screen*/
    PAGEPAUSE 1
-]]Texto normal
-[[TAB 5]]Texto 5 posiciones a la derecha.[[ WAITKEY: END ]]
+]]Normal text
+[[TAB 5]]Text 5 positions to the right.[[ WAITKEY: END ]]
 ```
 
 ![TAB example](assets/tut011.png)
@@ -543,49 +543,49 @@ The `TAB` command allows us to save memory because, if we want to print 10 space
 Similarly, we have the `REPCHAR` command to print any character repeatedly:
 
 ```
-[[ /* Pone colores de pantalla y la borra */
-   PAPER 0    /* Color de fondo negro  */
-   INK   7    /* Color de texto blanco */
-   BORDER 0   /* Borde de color negro  */
-   CLEAR      /* Borramos la pantalla*/
+[[ /* Set screen colors and clear it */
+   PAPER 0    /* Black background color  */
+   INK   7    /* White text color */
+   BORDER 0   /* Black border color  */
+   CLEAR      /* Clear the screen*/
    PAGEPAUSE 1
-]]Texto normal
-[[ TAB 5 ]]Texto 5 posiciones a la derecha.
+]]Normal text
+[[ TAB 5 ]]Text 5 positions to the right.
 [[ REPCHAR 35, 10 ]]
 [[ WAITKEY: END ]]
 ```
 
-![Ejemplo de REPCHAR](assets/tut033.png)
+![REPCHAR example](assets/tut033.png)
 
 This repeats the number 35 (the pad character), 10 times. And if we want to print it only once, we have the `CHAR` command:
 
 ```
-[[ /* Pone colores de pantalla y la borra */
-   PAPER 0    /* Color de fondo negro  */
-   INK   7    /* Color de texto blanco */
-   BORDER 0   /* Borde de color negro  */
-   CLEAR      /* Borramos la pantalla*/
+[[ /* Set screen colors and clear it */
+   PAPER 0    /* Black background color  */
+   INK   7    /* White text color */
+   BORDER 0   /* Black border color  */
+   CLEAR      /* Clear the screen*/
    PAGEPAUSE 1
-]]Texto normal
-[[ TAB 5 ]]Texto 5 posiciones a la derecha.
+]]Normal text
+[[ TAB 5 ]]Text 5 positions to the right.
 [[ REPCHAR 35, 10 ]]
 [[ CHAR 35 ]]
 [[ WAITKEY: END ]]
 ```
 
-![Ejemplo de REPCHAR](assets/tut034.png)
+![REPCHAR example](assets/tut034.png)
 
 And to make a line break, the `NEWLINE` command:
 
 ```
-[[ /* Pone colores de pantalla y la borra */
-   PAPER 0    /* Color de fondo negro  */
-   INK   7    /* Color de texto blanco */
-   BORDER 0   /* Borde de color negro  */
-   CLEAR      /* Borramos la pantalla*/
+[[ /* Set screen colors and clear it */
+   PAPER 0    /* Black background color  */
+   INK   7    /* White text color */
+   BORDER 0   /* Black border color  */
+   CLEAR      /* Clear the screen*/
    PAGEPAUSE 1
-]]Texto normal
-[[ TAB 5 ]]Texto 5 posiciones a la derecha.
+]]Normal text
+[[ TAB 5 ]]Text 5 positions to the right.
 [[ NEWLINE : REPCHAR 35, 10 ]]
 [[ CHAR 35 ]]
 [[ WAITKEY: END ]]
@@ -594,18 +594,18 @@ And to make a line break, the `NEWLINE` command:
 Let's now look at a command to place the print cursor anywhere on the screen. With the command `AT column,row`, we can indicate the coordinates where we want to place the cursor to continue printing. Let's see it with this example:
 
 ```
-[[ /* Pone colores de pantalla y la borra */
-   PAPER 0    /* Color de fondo negro  */
-   INK   7    /* Color de texto blanco */
-   BORDER 0   /* Borde de color negro  */
-   CLEAR      /* Borramos la pantalla*/
+[[ /* Set screen colors and clear it */
+   PAPER 0    /* Black background color  */
+   INK   7    /* White text color */
+   BORDER 0   /* Black border color  */
+   CLEAR      /* Clear the screen*/
    PAGEPAUSE 1
 ]]
-Texto abajo
-[[AT 5,0]]¿Esto está arriba?.[[ WAITKEY: END ]]
+Text below
+[[AT 5,0]]Is this at the top?.[[ WAITKEY: END ]]
 ```
 
-![Ejemplo de TAB](assets/tut012.png)
+![TAB example](assets/tut012.png)
 
 What happened here? If we examine the code, we see that before "Text below", there is a line break. So the cursor jumps to the next line and prints the "Text below", but after that we have `AT 5,0`, which means *move the cursor to column 5 and row 0*, that is, it goes back to the previous row and 5 positions to the right from the origin.
 
@@ -616,11 +616,11 @@ The format of the command is `MARGINS origin_col, origin_row, width, height`, wh
 Now let's go back to the initial example of this chapter and put it in the lower area of ​​the screen:
 
 ```
-[[ /* Pone colores de pantalla y la borra */
-   PAPER 0    /* Color de fondo negro  */
-   INK   7    /* Color de texto blanco */
-   BORDER 0   /* Borde de color negro  */
-   CLEAR      /* Borramos la pantalla*/
+[[ /* Set screen colors and clear it */
+   PAPER 0    /* Black background color  */
+   INK   7    /* White text color */
+   BORDER 0   /* Black border color  */
+   CLEAR      /* Clear the screen*/
    PAGEPAUSE 1
    MARGINS 0, 10, 32, 14
 ]]Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nam eget pretium felis. Quisque tincidunt tortor eget libero fermentum, rutrum aliquet nisl semper. Pellentesque id eros non leo ullamcorper hendrerit. Fusce pretium bibendum lectus, vel dignissim velit interdum quis. Integer vel ipsum ac elit tincidunt vulputate. Mauris sagittis sapien in justo pretium cursus. Proin nec tincidunt purus, et tempus metus. Nunc dapibus vel ante eu dictum. Donec vestibulum scelerisque orci in tempus. Nunc quis velit id velit faucibus tempus vel id tellus.[[ WAITKEY: END ]]
@@ -628,28 +628,28 @@ Now let's go back to the initial example of this chapter and put it in the lower
 
 We have lowered the origin of the print area to row 10, and reduced its height to 14:
 
-![Ejemplo de MARGINS](assets/tut013.png)
+![MARGINS example](assets/tut013.png)
 
 With this we can adjust the area where we want to print. Note the effect of `PAGEPAUSE 1`, which, since not everything fits, generates a confirmation icon in the center.
 
 Now we are going to use the same thing in the second example of this chapter:
 
 ```
-[[ /* Pone colores de pantalla y la borra */
-   PAPER 0    /* Color de fondo negro  */
-   INK   7    /* Color de texto blanco */
-   BORDER 0   /* Borde de color negro  */
-   CLEAR      /* Borramos la pantalla*/
+[[ /* Set screen colors and clear it */
+   PAPER 0    /* Black background color  */
+   INK   7    /* White text color */
+   BORDER 0   /* Black border color  */
+   CLEAR      /* Clear the screen*/
    PAGEPAUSE 1
    MARGINS 0, 10, 32, 14
 ]]
-Texto abajo
-[[AT 5,0]]¿Esto está arriba?.[[ WAITKEY: END ]]
+Text below
+[[AT 5,0]]Is this at the top?.[[ WAITKEY: END ]]
 ```
 
 Do you notice anything strange?
 
-![Ejemplo de coordenadas MARGINS](assets/tut014.png)
+![MARGINS coordinates example](assets/tut014.png)
 
 If you haven't noticed, the coordinates of `AT` are not, in this case, the screen coordinates. The coordinates of `AT` are **always relative to the origin of the print area**. When we had the area defined as the full screen, it corresponded to the screen coordinates, (0,0). Now they are relative to the new origin, (0,10), which would send the cursor to position (5,10) on the screen.
 
@@ -660,13 +660,13 @@ For this reason, `AT` and `MARGINS` have a character-based coordinate system of 
 Finally, let's look at an attribute collision problem with this example:
 
 ```
-[[ /* Pone colores de pantalla y la borra */
-   PAPER 0    /* Color de fondo negro  */
-   BORDER 0   /* Borde de color negro  */
-   CLEAR      /* Borramos la pantalla*/
+[[ /* Set screen colors and clear it */
+   PAPER 0    /* Black background color  */
+   BORDER 0   /* Black border color  */
+   CLEAR      /* Clear the screen*/
    PAGEPAUSE 1
-   INK   7    /* Color de texto azul */
-]]LALALALALA[[INK 4 /* COlor verde */]] LOLOLOLOLOLO[[ WAITKEY: END ]]
+   INK   7    /* Blue text color */
+]]LALALALALA[[INK 4 /* Green color */]] LOLOLOLOLOLO[[ WAITKEY: END ]]
 ```
 
 You can see that when you change the color to green with the `INK` command, because the next character to be printed (a space) is between two attribute cells, the previous character is painted white:
@@ -676,13 +676,13 @@ You can see that when you change the color to green with the `INK` command, beca
 We can solve this by changing the color after the space:
 
 ```
-[[ /* Pone colores de pantalla y la borra */
-   PAPER 0    /* Color de fondo negro  */
-   BORDER 0   /* Borde de color negro  */
-   CLEAR      /* Borramos la pantalla*/
+[[ /* Set screen colors and clear it */
+   PAPER 0    /* Black background color  */
+   BORDER 0   /* Black border color  */
+   CLEAR      /* Clear the screen*/
    PAGEPAUSE 1
-   INK   7    /* Color de texto blanco */
-]]LALALALALA [[INK 4 /*COlor verde */]]LOLOLOLOLOLO[[ WAITKEY: END ]]
+   INK   7    /* White text color */
+]]LALALALALA [[INK 4 /*Green color */]]LOLOLOLOLOLO[[ WAITKEY: END ]]
 ```
 
 And now it's correct:
@@ -702,37 +702,37 @@ The manual explains how `CSC` works, in case you want to do it manually. But the
 We are going to use an image that we have as an example, called `ORIGIN1.SCR`, inside the `\examples\test\IMAGES` directory. Copy it and rename it as `001.SCR`. And put the following code in `tutorial.txt`:
 
 ```
-[[ /* Pone colores de pantalla y la borra */
-   PAPER 0    /* Color de fondo negro  */
-   BORDER 0   /* Borde de color negro  */
-   CLEAR      /* Borramos la pantalla*/
-   INK   7    /* Color de texto blanco */
+[[ /* Set screen colors and clear it */
+   PAPER 0    /* Black background color  */
+   BORDER 0   /* Black border color  */
+   CLEAR      /* Clear the screen*/
+   INK   7    /* White text color */
    PAGEPAUSE 1
-]]Voy a cargar la pantalla 1.[[
+]]I'm going to load screen 1.[[
    WAITKEY
-   /* Cargamos la imagen del fichero 001.CSC */
+   /* Load the image from file 001.CSC */
    PICTURE 1]]
-Voy a mostrar la imagen.[[
+I'm going to display the image.[[
    WAITKEY
-   /* Cargamos la imagen cargada  */
+   /* Display the loaded image  */
    DISPLAY 1
 ]]
-Hecho[[ WAITKEY: END ]]
+Done[[ WAITKEY: END ]]
 ```
 
 Before launching the emulator, look in the `\IMAGES` directory, where you will find `001.SCR` and `001.CSC`. The `MakeAdv` script looks for files named xxx.SCR, where the three x's are digits, and compresses them with `CSC`, generating the corresponding files with the extension `.CSC`. The engine will search the disk for files with this name when asked to load images.
 
 Now we can launch the emulator. The first thing you will see is this:
 
-![Con imagen](assets/tut017.png)
+![With image](assets/tut017.png)
 
 When you press the confirm key, the `PICTURE 1` command will be launched. What this command will do is load and decompress the image file `001.CSC` into memory, but be careful, it is not displayed yet! You will notice that the disk has been accessed (this depends on the emulator).
 
-![Cargando imagen](assets/tut018.png)
+![Loading image](assets/tut018.png)
 
 With this we have the image loaded, but to display it, we have to use the `DISPLAY 1` command, and then the image is displayed:
 
-![Mostrando imagen](assets/tut019.png)
+![Showing image](assets/tut019.png)
 
 We can now display images, but there are a few things to clear up first. The first thing you might be wondering is... what is the 1 in DISPLAY for? As stated in the reference, the `DISPLAY` command needs a parameter indicating whether to display the image or not; if the value is zero, it does not display it, and if it is non-zero, it does. This may seem pointless, but it makes sense if used with variables, to cause the image to be displayed conditionally based on the value of a variable.
 
@@ -752,11 +752,11 @@ Due to the color limitations of the Spectrum, I recommend that it always be a mu
 When using images, we can adjust the size of the print area so that it does not overwrite the entire drawing using `MARGINS`. Let's combine two previous examples to see this:
 
 ```
-[[ /* Pone colores de pantalla y la borra */
-   PAPER 0    /* Color de fondo negro  */
-   INK   7    /* Color de texto blanco */
-   BORDER 0   /* Borde de color negro  */
-   CLEAR      /* Borramos la pantalla*/
+[[ /* Set screen colors and clear it */
+   PAPER 0    /* Black background color  */
+   INK   7    /* White text color */
+   BORDER 0   /* Black border color  */
+   CLEAR      /* Clear the screen*/
    PAGEPAUSE 1
    PICTURE 1
    DISPLAY 1
@@ -766,20 +766,20 @@ When using images, we can adjust the size of the print area so that it does not 
 
 The first thing it will do is display the image, which will overwrite the entire screen, and then we will define a lower area where the text will be drawn:
 
-![Mostrando imagen y texto](assets/tut030.png)
+![Showing image and text](assets/tut030.png)
 
 Since the text does not fit, clicking continue will delete the printing area defined with `MARGINS` and continue printing the rest:
 
-![Mostrando imagen y texto](assets/tut031.png)
+![Showing image and text](assets/tut031.png)
 
 To make the behavior a little more consistent, let's put a `CLEAR` right after `MARGINS`:
 
 ```
-[[ /* Pone colores de pantalla y la borra */
-   PAPER 0    /* Color de fondo negro  */
-   INK   7    /* Color de texto blanco */
-   BORDER 0   /* Borde de color negro  */
-   CLEAR      /* Borramos la pantalla*/
+[[ /* Set screen colors and clear it */
+   PAPER 0    /* Black background color  */
+   INK   7    /* White text color */
+   BORDER 0   /* Black border color  */
+   CLEAR      /* Clear the screen*/
    PAGEPAUSE 1
    PICTURE 1
    DISPLAY 1
@@ -790,7 +790,7 @@ To make the behavior a little more consistent, let's put a `CLEAR` right after `
 
 And with this it's better:
 
-![Mostrando imagen y texto](assets/tut032.png)
+![Showing image and text](assets/tut032.png)
 
 Here we've used a random image, more specifically the loading screen from the *La Adventura Original*. But if we're going to do this kind of cropping with all images, we can change the value of the `IMGLINES` variable, so that it crops out the lines we don't want. This will save space, and prevent the bottom text area from being overwritten when we load a new image.
 
@@ -821,20 +821,20 @@ We click on the `Compile` button and a dialog box will appear to save the file. 
 Let's give an example, put this as the code for the adventure:
 
 ```
-[[ /* Pone colores de pantalla y la borra */
-   PAPER 0    /* Color de fondo negro  */
-   BORDER 0   /* Borde de color negro  */
-   INK   7    /* Color de texto blanco */
+[[ /* Set screen colors and clear it */
+   PAPER 0    /* Black background color  */
+   BORDER 0   /* Black border color  */
+   INK   7    /* White text color */
    PAGEPAUSE 1
    LABEL Menu
-   CLEAR]]Selecciona el efecto a reproducir:
+   CLEAR]]Select the effect to play:
 
-  [[ OPTION GOTO Efecto0 ]]Efecto 0
-  [[ OPTION GOTO Efecto1 ]]Efecto 1
-  [[ OPTION GOTO Efecto2 ]]Efecto 2
-  [[ OPTION GOTO Efecto3 ]]Efecto 3
-  [[ OPTION GOTO Efecto4 ]]Efecto 4
-  [[ OPTION GOTO Final ]]Salir
+  [[ OPTION GOTO Efecto0 ]]Effect 0
+  [[ OPTION GOTO Efecto1 ]]Effect 1
+  [[ OPTION GOTO Efecto2 ]]Effect 2
+  [[ OPTION GOTO Efecto3 ]]Effect 3
+  [[ OPTION GOTO Efecto4 ]]Effect 4
+  [[ OPTION GOTO Final ]]Exit
 
 [[ CHOOSE
    LABEL Efecto0 : SFX 0 : GOTO Menu
@@ -842,7 +842,7 @@ Let's give an example, put this as the code for the adventure:
    LABEL Efecto2 : SFX 2 : GOTO Menu
    LABEL Efecto3 : SFX 3 : GOTO Menu
    LABEL Efecto4 : SFX 4 : GOTO Menu
-   LABEL Final]]Adios...[[WAITKEY: END ]]
+   LABEL Final]]Goodbye...[[WAITKEY: END ]]
 ```
 
 As you can see, with the `SFX` command, we can play any of the effects in the file by specifying its number as a parameter.
@@ -907,12 +907,12 @@ With what we already know, we could already make a relatively simple adventure b
 The engine has 256 variables or flags of a byte, that is, 256 warehouses where we can store values ​​from 0 to 255. Each of these variables is identified in turn by a number from 0 to 255. Let's see it with an example:
 
 ```
-[[ /* Pone colores de pantalla y la borra */
-   PAPER 0    /* Color de fondo negro  */
-   BORDER 0   /* Borde de color negro  */
-   INK   7    /* Color de texto blanco */
+[[ /* Set screen colors and clear it */
+   PAPER 0    /* Black background color  */
+   BORDER 0   /* Black border color  */
+   INK   7    /* White text color */
    PAGEPAUSE 1
-   CLEAR]][[SET 1 TO 5]]Tienes [[PRINT @1]] gamusinos.
+   CLEAR]][[SET 1 TO 5]]You have [[PRINT @1]] gamusinos.
 [[WAITKEY : END]]
 ```
 
@@ -925,12 +925,12 @@ The first thing we see new is this `SET 1 TO 5`, with this we are telling the en
 One thing you might have noticed is that `PRINT` puts an at sign in front of the variable number. The at sign is the variable indicator. To explain it better, remove the at sign so that it looks like this:
 
 ```
-[[ /* Pone colores de pantalla y la borra */
-   PAPER 0    /* Color de fondo negro  */
-   BORDER 0   /* Borde de color negro  */
-   INK   7    /* Color de texto blanco */
+[[ /* Set screen colors and clear it */
+   PAPER 0    /* Black background color  */
+   BORDER 0   /* Black border color  */
+   INK   7    /* White text color */
    PAGEPAUSE 1
-   CLEAR]][[SET 1 TO 5]]Tienes [[PRINT 1]] gamusinos.
+   CLEAR]][[SET 1 TO 5]]You have [[PRINT 1]] gamusinos.
 [[WAITKEY : END]]
 ```
 
@@ -944,15 +944,15 @@ Therefore, with `PRINT 1`, what you are indicating is "Print the value 1", but w
 Let's reinforce this concept with this example:
 
 ```
-[[ /* Pone colores de pantalla y la borra */
-   PAPER 0    /* Color de fondo negro  */
-   BORDER 0   /* Borde de color negro  */
-   INK   7    /* Color de texto blanco */
+[[ /* Set screen colors and clear it */
+   PAPER 0    /* Black background color  */
+   BORDER 0   /* Black border color  */
+   INK   7    /* White text color */
    PAGEPAUSE 1
    CLEAR
    SET 1 TO 5
    SET 0 TO @1
-]]Tienes [[PRINT @0]] gamusinos.
+]]You have [[PRINT @0]] gamusinos.
 [[WAITKEY : END]]
 ```
 
@@ -965,23 +965,23 @@ With `SET 1 TO 5` we store 5 in the variable num. 1. Then with `SET 0 TO @1`, wh
 Now we are going to see a more practical example of variables, which will test our knowledge acquired in this tutorial:
 
 ```
-[[ /* Pone colores de pantalla y la borra */
-   PAPER 0    /* Color de fondo negro  */
-   BORDER 0   /* Borde de color negro  */
-   INK   7    /* Color de texto blanco */
+[[ /* Set screen colors and clear it */
+   PAPER 0    /* Black background color  */
+   BORDER 0   /* Black border color  */
+   INK   7    /* White text color */
    PAGEPAUSE 1
    SET 0 TO 0
    #Inicio
    CLEAR
-]]Tienes [[PRINT @0]] gamusinos.
-Necesitas 10 gamusinos para poder salir...
-¿Qué haces?
+]]You have [[PRINT @0]] gamusinos.
+You need 10 gamusinos to be able to leave...
+What do you do?
 
-[[OPTION GOTO Suma1]]Cojo 1 gamusino.
-[[OPTION GOTO Resta1]]Dejo 1 gamusino.
+[[OPTION GOTO Suma1]]I take 1 gamusino.
+[[OPTION GOTO Resta1]]I drop 1 gamusino.
 [[
    IF @0 <> 10 THEN GOTO Escoger
-   OPTION GOTO Final]]Salir.
+   OPTION GOTO Final]]Exit.
 [[
    #Escoger
    CHOOSE
@@ -991,7 +991,7 @@ Necesitas 10 gamusinos para poder salir...
    #Resta1
    SET 0 TO @0 - 1
    GOTO Inicio
-   #Final]]¡Gracias por jugar![[WAITKEY : END]]
+   #Final]]Thanks for playing![[WAITKEY : END]]
 ```
 
 It shows us this menu:
@@ -1017,23 +1017,23 @@ That is, with variables and conditions, we have the necessary tools to make menu
 Looking at this program, it can seem quite cryptic:
 
 ```
-[[ /* Pone colores de pantalla y la borra */
-   PAPER 0    /* Color de fondo negro  */
-   BORDER 0   /* Borde de color negro  */
-   INK   7    /* Color de texto blanco */
+[[ /* Set screen colors and clear it */
+   PAPER 0    /* Black background color  */
+   BORDER 0   /* Black border color  */
+   INK   7    /* White text color */
    PAGEPAUSE 1
    SET 0 TO 0
    #Inicio
    CLEAR
-]]Tienes [[PRINT @0]] gamusinos.
-Necesitas 10 gamusinos para poder salir...
-¿Qué haces?
+]]You have [[PRINT @0]] gamusinos.
+You need 10 gamusinos to be able to leave...
+What do you do?
 
-[[OPTION GOTO Suma1]]Cojo 1 gamusino.
-[[OPTION GOTO Resta1]]Dejo 1 gamusino.
+[[OPTION GOTO Suma1]]I take 1 gamusino.
+[[OPTION GOTO Resta1]]I drop 1 gamusino.
 [[
    IF 0 <> 10 THEN GOTO Escoger
-   OPTION GOTO Final]]Salir.
+   OPTION GOTO Final]]Exit.
 [[
    #Escoger
    CHOOSE
@@ -1043,30 +1043,30 @@ Necesitas 10 gamusinos para poder salir...
    #Resta1
    SET 0 TO @0 - 1
    GOTO Inicio
-   #Final]]¡Gracias por jugar![[WAITKEY : END]]
+   #Final]]Thanks for playing![[WAITKEY : END]]
 ```
 
 The first thing we are going to do is declare a variable, that is, give a name or alias to one of the flags so we can refer to it by its name. Let's take a look at it:
 
 ```
-[[ /* Pone colores de pantalla y la borra */
-   PAPER 0    /* Color de fondo negro  */
-   BORDER 0   /* Borde de color negro  */
-   INK   7    /* Color de texto blanco */
+[[ /* Set screen colors and clear it */
+   PAPER 0    /* Black background color  */
+   BORDER 0   /* Black border color  */
+   INK   7    /* White text color */
    PAGEPAUSE 1
    DECLARE 0 AS NumGamusinos
    SET NumGamusinos TO 0
    #Inicio
    CLEAR
-]]Tienes [[PRINT @NumGamusinos]] gamusinos.
-Necesitas 10 gamusinos para poder salir...
-¿Qué haces?
+]]You have [[PRINT @NumGamusinos]] gamusinos.
+You need 10 gamusinos to be able to leave...
+What do you do?
 
-[[OPTION GOTO Suma1]]Cojo 1 gamusino.
-[[OPTION GOTO Resta1]]Dejo 1 gamusino.
+[[OPTION GOTO Suma1]]I take 1 gamusino.
+[[OPTION GOTO Resta1]]I drop 1 gamusino.
 [[
    IF 0 <> 10 THEN GOTO Escoger
-   OPTION GOTO Final]]Salir.
+   OPTION GOTO Final]]Exit.
 [[
    #Escoger
    CHOOSE
@@ -1076,7 +1076,7 @@ Necesitas 10 gamusinos para poder salir...
    #Resta1
    SET NumGamusinos TO @NumGamusinos - 1
    GOTO Inicio
-   #Final]]¡Gracias por jugar![[WAITKEY : END]]
+   #Final]]Thanks for playing![[WAITKEY : END]]
 ```
 
 This is much better, with `DECLARE 0 AS NumGamusinos` we are telling the compiler that, from now on, the variable 0 will be called NumGamusinos, and we can use that name instead. With this we can give a meaningful name to the flags. Also keep in mind the following:
@@ -1095,20 +1095,20 @@ Subroutines are a special type of jump, which stores the position from which it 
 As always, let's see it with a simple example to understand it:
 
 ```
-[[ /* Pone colores de pantalla y la borra */
-   PAPER 0    /* Color de fondo negro  */
-   BORDER 0   /* Borde de color negro  */
-   INK   7    /* Color de texto blanco */
+[[ /* Set screen colors and clear it */
+   PAPER 0    /* Black background color  */
+   BORDER 0   /* Black border color  */
+   INK   7    /* White text color */
    PAGEPAUSE 1
    DECLARE 0 AS NumGamusinos
    SET NumGamusinos TO 0
    #Inicio
-   CLEAR]]Tienes [[GOSUB ImprimirGamusimos]].
-¿Qué haces?
+   CLEAR]]You have [[GOSUB ImprimirGamusimos]].
+What do you do?
 
-[[OPTION GOTO Suma1]]Cojo 1 gamusino.
-[[OPTION GOTO Resta1]]Dejo 1 gamusino.
-[[OPTION GOTO Final]]Salir.
+[[OPTION GOTO Suma1]]I take 1 gamusino.
+[[OPTION GOTO Resta1]]I drop 1 gamusino.
+[[OPTION GOTO Final]]Exit.
 [[
    #Escoger
    CHOOSE
@@ -1118,11 +1118,11 @@ As always, let's see it with a simple example to understand it:
    #Resta1
    SET NumGamusinos TO @NumGamusinos - 1
    GOTO Inicio
-   #Final]]¡Gracias por jugar!
-Al final te quedas con [[GOSUB ImprimirGamusimos]].[[
+   #Final]]Thanks for playing!
+In the end you keep [[GOSUB ImprimirGamusimos]].[[
    WAITKEY
    END
-   /* Subrutina de impresión de gamusinos*/
+   /* Gamusino printing subroutine*/
    #ImprimirGamusimos : PRINT @NumGamusinos]] gamusinos[[RETURN]]
 ```
 
@@ -1133,7 +1133,7 @@ The Gamusinos example again... But this time we print the number of Gamusinos tw
 To do this we make a subroutine that performs this function:
 
 ```
-[[LABEL ImprimirGamusimos]]Tienes [[PRINT @0]] gamusinos[[RETURN]]
+[[LABEL ImprimirGamusimos]]You have [[PRINT @0]] gamusinos[[RETURN]]
 ```
 
 We declare a label called `PrintGamusinos` that serves as a jump point. Then we have the printout of the number of gamusinos, and then the `RETURN` command. We make the call with `GOSUB PrintGamusinos` at the two points where we want it to be executed.
@@ -1147,32 +1147,32 @@ And now, as usual, the clarifications and exceptions. Subroutines can be nested,
 Generally, the ideal time to call a subroutine is when you make a choice from a menu. So we've included the `OPTION GOSUB Label` variant, which will call the corresponding subroutine if that option is chosen. When it reaches the `RETURN` (always remember to end subroutines with it!), it will resume execution right after the `CHOOSE` of that option. With our new knowledge, let's fine-tune our code:
 
 ```
-[[ /* Pone colores de pantalla y la borra */
-   PAPER 0    /* Color de fondo negro  */
-   BORDER 0   /* Borde de color negro  */
-   INK   7    /* Color de texto blanco */
+[[ /* Set screen colors and clear it */
+   PAPER 0    /* Black background color  */
+   BORDER 0   /* Black border color  */
+   INK   7    /* White text color */
    PAGEPAUSE 1
    DECLARE 0 AS NumGamusinos
    SET NumGamusinos TO 0
    #Inicio
-   CLEAR]]Tienes [[GOSUB ImprimirGamusimos]].
-¿Qué haces?
+   CLEAR]]You have [[GOSUB ImprimirGamusimos]].
+What do you do?
 
-[[OPTION GOSUB Suma1]]Cojo 1 gamusino.
-[[OPTION GOSUB Resta1]]Dejo 1 gamusino.
-[[OPTION GOTO Final]]Salir.
+[[OPTION GOSUB Suma1]]I take 1 gamusino.
+[[OPTION GOSUB Resta1]]I drop 1 gamusino.
+[[OPTION GOTO Final]]Exit.
 [[
    CHOOSE
    GOTO Inicio
-   #Final]]¡Gracias por jugar!
-Al final te quedas con [[GOSUB ImprimirGamusimos]].[[
+   #Final]]Thanks for playing!
+In the end you keep [[GOSUB ImprimirGamusimos]].[[
    WAITKEY
    END
-   /* Subrutina de impresión de gamusinos*/
+   /* Gamusino printing subroutine*/
    #ImprimirGamusimos : PRINT @NumGamusinos]] gamusinos[[RETURN
-   /* Subrutina de suma*/
+   /* Addition subroutine*/
    #Suma1 : SET NumGamusinos TO @NumGamusinos + 1 : RETURN
-   /* Subrutina de resta */
+   /* Subtraction subroutine */
    #Resta1 : SET NumGamusinos TO @NumGamusinos - 1 : RETURN
    ]]
 ```
@@ -1185,34 +1185,34 @@ In the following example we will use the `IF ... THEN ... ENDIF` structure to il
 Copy the following into `Tutorial.cyd`:
 
 ```cyd
-[[ /* Pone colores de pantalla y la borra */
-   PAPER 0    /* Color de fondo negro  */
-   BORDER 0   /* Borde de color negro  */
-   INK   7    /* Color de texto blanco */
+[[ /* Set screen colors and clear it */
+   PAPER 0    /* Black background color  */
+   BORDER 0   /* Black border color  */
+   INK   7    /* White text color */
    PAGEPAUSE 1
    DECLARE 0 AS NumGamusinos
    SET NumGamusinos TO 0
    #Inicio
-   CLEAR]]Tienes [[GOSUB ImprimirGamusimos]].
-¿Qué haces?
+   CLEAR]]You have [[GOSUB ImprimirGamusimos]].
+What do you do?
 
-[[OPTION GOSUB Suma1]]Cojo 1 gamusino.
-[[OPTION GOSUB Resta1]]Dejo 1 gamusino.
+[[OPTION GOSUB Suma1]]I take 1 gamusino.
+[[OPTION GOSUB Resta1]]I drop 1 gamusino.
 [[ IF @NumGamusinos = 10 THEN
-   OPTION GOTO Final]]Salir.
+   OPTION GOTO Final]]Exit.
 [[
    ENDIF
    CHOOSE
    GOTO Inicio
-   #Final]]¡Gracias por jugar!
-Al final te quedas con [[GOSUB ImprimirGamusimos]].[[
+   #Final]]Thanks for playing!
+In the end you keep [[GOSUB ImprimirGamusimos]].[[
    WAITKEY
    END
-   /* Subrutina de impresión de gamusinos*/
+   /* Gamusino printing subroutine*/
    #ImprimirGamusimos : PRINT @NumGamusinos]] gamusinos[[RETURN
-   /* Subrutina de suma*/
+   /* Addition subroutine*/
    #Suma1 : SET NumGamusinos TO @NumGamusinos + 1 : RETURN
-   /* Subrutina de resta */
+   /* Subtraction subroutine */
    #Resta1 : SET NumGamusinos TO @NumGamusinos - 1 : RETURN
    ]]
 ```
@@ -1232,38 +1232,38 @@ Note that not only the option command to exit is skipped; it also skips the text
 Now I am going to change to `IF @NumGamusinos = 10 THEN ... ELSE ... ENDIF`. What we do is add another block of code, which is executed if the condition is *NOT* met. In this case we are going to add another IF that tells us what we have to do:
 
 ```cyd
-[[ /* Pone colores de pantalla y la borra */
-   PAPER 0    /* Color de fondo negro  */
-   BORDER 0   /* Borde de color negro  */
-   INK   7    /* Color de texto blanco */
+[[ /* Set screen colors and clear it */
+   PAPER 0    /* Black background color  */
+   BORDER 0   /* Black border color  */
+   INK   7    /* White text color */
    PAGEPAUSE 1
    DECLARE 0 AS NumGamusinos
    SET NumGamusinos TO 0
    #Inicio
-   CLEAR]]Tienes [[GOSUB ImprimirGamusimos]].
-¿Qué haces?
+   CLEAR]]You have [[GOSUB ImprimirGamusimos]].
+What do you do?
 
-[[OPTION GOSUB Suma1]]Cojo 1 gamusino.
-[[OPTION GOSUB Resta1]]Dejo 1 gamusino.
+[[OPTION GOSUB Suma1]]I take 1 gamusino.
+[[OPTION GOSUB Resta1]]I drop 1 gamusino.
 [[ IF @NumGamusinos = 10 THEN
-   OPTION GOTO Final]]Salir.
+   OPTION GOTO Final]]Exit.
 [[ ELSE IF @NumGamusinos < 10 THEN ]]
-Necesitas más gamusinos
+You need more gamusinos
 [[ ELSE ]]
-Te sobran gamusinos
+You have too many gamusinos
 [[ ENDIF
    ENDIF
    CHOOSE
    GOTO Inicio
-   #Final]]¡Gracias por jugar!
-Al final te quedas con [[GOSUB ImprimirGamusimos]].[[
+   #Final]]Thanks for playing!
+In the end you keep [[GOSUB ImprimirGamusimos]].[[
    WAITKEY
    END
-   /* Subrutina de impresión de gamusinos*/
+   /* Gamusino printing subroutine*/
    #ImprimirGamusimos : PRINT @NumGamusinos]] gamusinos[[RETURN
-   /* Subrutina de suma*/
+   /* Addition subroutine*/
    #Suma1 : SET NumGamusinos TO @NumGamusinos + 1 : RETURN
-   /* Subrutina de resta */
+   /* Subtraction subroutine */
    #Resta1 : SET NumGamusinos TO @NumGamusinos - 1 : RETURN
    ]]
 ```
@@ -1283,12 +1283,12 @@ This allows us, along with `GOTO` and `GOSUB`, to control the **flow of the prog
 To make certain parts of the code repeat while a condition is met we have `WHILE (cond) ... WEND`:
 
 ```
-[[ /* Pone colores de pantalla y la borra */
-   PAPER 0    /* Color de fondo negro  */
-   BORDER 0   /* Borde de color negro  */
-   INK   7    /* Color de texto blanco */
+[[ /* Set screen colors and clear it */
+   PAPER 0    /* Black background color  */
+   BORDER 0   /* Black border color  */
+   INK   7    /* White text color */
    PAGEPAUSE 1
-]]Contamos hasta 10:
+]]We count up to 10:
 [[
    DECLARE 0 AS cnt
    SET cnt TO 1
@@ -1298,7 +1298,7 @@ To make certain parts of the code repeat while a condition is met we have `WHILE
       SET cnt TO @cnt + 1
    WEND
 ]]
-Hecho[[WAITKEY]]
+Done[[WAITKEY]]
 ```
 
 In this example, I set the variable *cnt* to 1, and when the loop starts, it checks the condition that the variable is less than 11, as long as it is true, everything up to `WEND` is executed. Each time the loop is executed, we print the value of the variable, put a space with `TAB 1` and increment its value by 1. When it reaches 11, it stops executing and continues with whatever is after `WEND`.
@@ -1687,25 +1687,25 @@ Let's see it, as always, with the following example:
     FLASH 0
     PAPER 0
     CLEAR
-]]Elige una opción:
+]]Choose an option:
 
-[[OPTION GOTO Opcion1]]Primera opción.  [[OPTION GOTO Opcion2]]Segunda opción.
-[[OPTION GOTO Opcion3]]Tercera opción.  [[OPTION GOTO Opcion4]]Cuarta opción.
-[[OPTION GOTO Opcion5]]Quinta opción.   [[OPTION GOTO Opcion6]]Sexta opción.
+[[OPTION GOTO Opcion1]]First option.  [[OPTION GOTO Opcion2]]Second option.
+[[OPTION GOTO Opcion3]]Third option.  [[OPTION GOTO Opcion4]]Fourth option.
+[[OPTION GOTO Opcion5]]Fifth option.   [[OPTION GOTO Opcion6]]Sixth option.
 
 [[
     MENUCONFIG 1,2 : CHOOSE
-    LABEL Opcion1]]Has elegido la opción 1.[[
+    LABEL Opcion1]]You chose option 1.[[
     GOTO Siguiente
-    LABEL Opcion2]]Has elegido la opción 2.[[
+    LABEL Opcion2]]You chose option 2.[[
     GOTO Siguiente
-    LABEL Opcion3]]Has elegido la opción 3.[[
+    LABEL Opcion3]]You chose option 3.[[
     GOTO Siguiente
-    LABEL Opcion4]]Has elegido la opción 4.[[
+    LABEL Opcion4]]You chose option 4.[[
     GOTO Siguiente
-    LABEL Opcion5]]Has elegido la opción 5.[[
+    LABEL Opcion5]]You chose option 5.[[
     GOTO Siguiente
-    LABEL Opcion6]]Has elegido la opción 6.[[
+    LABEL Opcion6]]You chose option 6.[[
     LABEL Siguiente
     WAITKEY : END]]
 ```
@@ -1740,14 +1740,14 @@ Now, let's use the following example:
     PAPER 0
     BORDER 1
     CLEAR
-    PICTURE 0            /* Cargando imagen 0 en el buffer */
-    DECLARE 0 AS row     /* Variable para filas */
-    DECLARE 1 AS col     /* Variable para columnas */
+    PICTURE 0            /* Loading image 0 into the buffer */
+    DECLARE 0 AS row     /* Variable for rows */
+    DECLARE 1 AS col     /* Variable for columns */
     SET row TO 0
     WHILE (@row < 24)
         SET col TO 0
         WHILE (@col < 32)
-            BLIT 0, 0, 2, 2 AT @col, @row /* Copiando a pantalla */
+            BLIT 0, 0, 2, 2 AT @col, @row /* Copying to screen */
             SET col TO @col+2
         WEND
         SET row TO @row+2
@@ -1810,89 +1810,89 @@ There are a series of commands that allow reading characters from the keyboard a
 Let's see it with the following example:
 
 ```cyd
-[[ /* Pone colores de pantalla y la borra */
-   PAPER 0    /* Color de fondo negro  */
-   INK   7    /* Color de texto blanco */
-   BORDER 0   /* Borde de color negro  */
-   CLEAR      /* Borramos la pantalla*/
+[[ /* Set screen colors and clear it */
+   PAPER 0    /* Black background color  */
+   INK   7    /* White text color */
+   BORDER 0   /* Black border color  */
+   CLEAR      /* Clear the screen*/
    PAGEPAUSE 1
 
-   DECLARE 0 AS str        /* Comienzo del array de 16 caracteres */
-   DECLARE 16 AS ptr       /* Puntero actual sobre la cadena */
-   DECLARE 17 AS chr       /* Carácter Leído del teclado */
+   DECLARE 0 AS str        /* Start of the 16-character array */
+   DECLARE 16 AS ptr       /* Current pointer over the string */
+   DECLARE 17 AS chr       /* Character read from keyboard */
 
-]]Introduce tu nombre:[[
+]]Enter your name:[[
    GOSUB inputStr]]
-Bienvenido [[
+Welcome [[
    GOSUB printStr
-   NEWLINE /* Salto de línea */
+   NEWLINE /* Line break */
    WAITKEY
    END
 
-   /* Subrutina para imprimir una cadena de 16 caracteres*/
+   /* Subroutine to print a 16-character string*/
    #printStr
-   /* Inicializamos el puntero con la dirección de la variable inicial de la cadena */
+   /* Initialize the pointer with the address of the string's first variable */
    SET ptr TO @@str
    /*
-   Mientras el puntero sea menor a la dirección del mismo...
-   (La dirección nos sirve como marcador para indicar el final de la cadena)
+   While the pointer is less than its own address...
+   (The address serves as a marker to indicate the end of the string)
    */
    WHILE (@ptr < @@ptr)
-      /* Si el contenido de la variable marcada con el puntero es cero acabamos */
+      /* If the content of the variable marked by the pointer is zero, we finish */
       IF [@ptr] = 0 THEN RETURN ENDIF
-      /* Imprimimos el carácter haciendo indirección sobre el puntero */
+      /* Print the character using indirection on the pointer */
       CHAR [@ptr]
-      /* Incrementamos el puntero una posición */
+      /* Increment the pointer one position */
       SET ptr TO @ptr + 1
    WEND
    RETURN
 
    #inputStr
-   /* Inicializamos el puntero con la dirección de la variable inicial de la cadena */
+   /* Initialize the pointer with the address of the string's first variable */
    SET ptr TO @@str
-   /* Rellenamos toda la cadena con ceros */
+   /* Fill the whole string with zeros */
    WHILE (@ptr < @@ptr)
       SET [ptr] TO 0
       SET ptr TO @ptr + 1
    WEND
-   /* Volvemos a poner el puntero al principio */
+   /* Put the pointer back at the beginning */
    SET ptr TO @@str
-   /* Bucle infinito */
+   /* Infinite loop */
    WHILE ()
-      /* Ponemos el carácter '_' como cursor */
+      /* Put the '_' character as cursor */
       CHAR 95
-      /* Leeemos una tecla pulsada y guardamos su código ASCII en chr */
+      /* Read a pressed key and store its ASCII code in chr */
       SET chr TO INKEY()
-      /* Borramos el cursor */
+      /* Erase the cursor */
       BACKSPACE
-      /* Si la tecla es ENTER, salimos */
+      /* If the key is ENTER, we exit */
       IF @chr = 13 THEN RETURN ENDIF
-      /* Si la tecla es DELETE... */
+      /* If the key is DELETE... */
       IF @chr = 12 THEN
-         /* Ponemos el puntero actual a cero, si no estamos al final del array */
+         /* Set the current pointer position to zero, if we are not at the end of the array */
          IF @ptr < @@ptr THEN
             SET [ptr] TO 0
          ENDIF
-         /* Si no estamos al principio del array... */
+         /* If we are not at the beginning of the array... */
          IF @ptr > @@str THEN
-            /* Borramos la posición actual en pantalla y volvemos atrás */
+            /* Erase the current position on screen and go back */
             BACKSPACE
-            /* Movemos el puntero a la posición anterior */
+            /* Move the pointer to the previous position */
             SET ptr TO @ptr - 1
-            /* Lo rellenamos también con cero */
+            /* Fill it with zero as well */
             SET [ptr] TO 0
          ENDIF
       ELSE
          /*
-         Si el carácter es mayor que 32 y menor que 128 (caractéres ASCII imprimibles)
-         y no estamos al final del array...
+         If the character is greater than 32 and less than 128 (printable ASCII characters)
+         and we are not at the end of the array...
          */
          IF @chr >= 32 AND @chr < 128 AND @ptr < @@ptr THEN
-            /* Imprimimos el carácter */
+            /* Print the character */
             CHAR @chr
-            /* Guardamos el carácter en el array */
+            /* Store the character in the array */
             SET [ptr] TO @chr
-            /* Avanzamos el puntero */
+            /* Advance the pointer */
             SET ptr TO @ptr + 1
          ENDIF
       ENDIF
@@ -2077,9 +2077,9 @@ Both `NEWLINE` and `BACKSPACE` allow an optional parameter to indicate the numbe
 CYD comes with two character sets for texts, the default one (which is 6 pixels wide) and an alternative one which is 4 pixels wide. To change from one to the other, use the `CHARSET` command as follows:
 
 ```cyd
-[[CHARSET 0]]Juego de caracteres 6x8
-[[CHARSET 1]]Juego de caracteres 4x8
-[[CHARSET 0]]Volvemos al juego por defecto[[
+[[CHARSET 0]]6x8 character set
+[[CHARSET 1]]4x8 character set
+[[CHARSET 0]]Back to the default set[[
    WAITKEY
    END]]
 ```
@@ -2099,7 +2099,7 @@ Windows are up to 8 different independent text areas that we can define on the s
 As always, an example is more eloquent:
 
 ```cyd
-[[/* La ventana por defecto es la cero */
+[[/* The default window is zero */
   MARGINS 0, 0, 16, 12
   INK 2
   CLEAR
@@ -2116,28 +2116,28 @@ As always, an example is more eloquent:
   INK 5
   CLEAR
   WINDOW 0
-]]Esto es la ventana 0
+]]This is window 0
 [[
   WINDOW 1
-]]Esto es la ventana 1
+]]This is window 1
 [[
   WINDOW 2
-]]Esto es la ventana 2
+]]This is window 2
 [[
   WINDOW 3
-]]Esto es la ventana 3
+]]This is window 3
 [[
   WINDOW 0
-]]Volvemos a la ventana 0
+]]Back to window 0
 [[
   WINDOW 1
-]]Volvemos a la ventana 1
+]]Back to window 1
 [[
   WINDOW 2
-]]Volvemos a la ventana 2
+]]Back to window 2
 [[
   WINDOW 3
-]]Volvemos a la ventana 3
+]]Back to window 3
 [[
   WAITKEY
   END]]
@@ -2163,15 +2163,15 @@ Let's see an example:
 
 ```cyd
 [[
-  DIM miArray(3)          /* Declaramos un array de 3 elementos del 0 al 2              */
-  LET miArray(0) = 10     /* Asignamos valores a cada elemento                          */
+  DIM miArray(3)          /* Declare an array of 3 elements from 0 to 2              */
+  LET miArray(0) = 10     /* Assign values to each element                          */
   LET miArray(1) = 11
   LET miArray(2) = 12
-  PRINT miArray(0)        /* Imprimimos el valor almacenado en la posición 0            */
+  PRINT miArray(0)        /* Print the value stored at position 0            */
   NEWLINE
-  PRINT miArray(1)        /* Imprimimos el valor almacenado en la posición 1            */
+  PRINT miArray(1)        /* Print the value stored at position 1            */
   NEWLINE
-  PRINT miArray(2)        /* Imprimimos el valor almacenado en la posición 2            */
+  PRINT miArray(2)        /* Print the value stored at position 2            */
   NEWLINE : WAITKEY]]
 ```
 
@@ -2183,17 +2183,17 @@ But **be careful!**, arrays start counting from zero to the size we have defined
 
 ```cyd
 [[
-  DIM miArray(3)          /* Declaramos un array de 3 elementos del 0 al 2              */
-  LET miArray(0) = 10     /* Asignamos valores a cada elemento                          */
+  DIM miArray(3)          /* Declare an array of 3 elements from 0 to 2              */
+  LET miArray(0) = 10     /* Assign values to each element                          */
   LET miArray(1) = 11
   LET miArray(2) = 12
-  PRINT miArray(0)        /* Imprimimos el valor almacenado en la posición 0            */
+  PRINT miArray(0)        /* Print the value stored at position 0            */
   NEWLINE
-  PRINT miArray(1)        /* Imprimimos el valor almacenado en la posición 1            */
+  PRINT miArray(1)        /* Print the value stored at position 1            */
   NEWLINE
-  PRINT miArray(2)        /* Imprimimos el valor almacenado en la posición 2            */
+  PRINT miArray(2)        /* Print the value stored at position 2            */
   NEWLINE
-  PRINT miArray(3)        /* ¡ESTO DA ERROR!                                            */
+  PRINT miArray(3)        /* THIS GIVES AN ERROR!                                            */
   NEWLINE : WAITKEY]]
 ```
 
@@ -2203,21 +2203,21 @@ To avoid these situations, you have the `LASTPOS(array_name)` function that retu
 
 ```cyd
 [[
-  DIM miArray(3)          /* Declaramos un array de 3 elementos del 0 al 2              */
-  LET miArray(0) = 10     /* Asignamos valores a cada elemento                          */
+  DIM miArray(3)          /* Declare an array of 3 elements from 0 to 2              */
+  LET miArray(0) = 10     /* Assign values to each element                          */
   LET miArray(1) = 11
   LET miArray(2) = 12
-  PRINT miArray(0)        /* Imprimimos el valor almacenado en la posición 0            */
+  PRINT miArray(0)        /* Print the value stored at position 0            */
   NEWLINE
-  PRINT miArray(1)        /* Imprimimos el valor almacenado en la posición 1            */
+  PRINT miArray(1)        /* Print the value stored at position 1            */
   NEWLINE
-  PRINT miArray(2)        /* Imprimimos el valor almacenado en la posición 2            */
+  PRINT miArray(2)        /* Print the value stored at position 2            */
   NEWLINE
-  ]]Última posición:[[
-  PRINT LASTPOS(miArray)  /* Vemos la última posición permitida     */
+  ]]Last position:[[
+  PRINT LASTPOS(miArray)  /* See the last allowed position     */
   ]]
-  Tamaño del Array:[[
-  PRINT LASTPOS(miArray)+1  /* Sumándo uno, tenemos su tamaño total */
+  Array size:[[
+  PRINT LASTPOS(miArray)+1  /* Adding one, we get its total size */
   NEWLINE : WAITKEY]]
 ```
 
@@ -2247,7 +2247,7 @@ Let's look at one last example to consolidate concepts:
 [[
   DECLARE 0 AS c
   DIM precios(5) = {10, 40, 100, 200, 250}
-]] Los [[ PRINT LASTPOS(precios)+1 ]] precios son:
+]] The [[ PRINT LASTPOS(precios)+1 ]] prices are:
 [[
   LET c = 0
   WHILE(@c <= LASTPOS(precios))
