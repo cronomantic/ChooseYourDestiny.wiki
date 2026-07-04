@@ -2384,3 +2384,24 @@ You write **only the body** of the routine (no `ORG`, no directives); the compil
 
 It works on 48K, 128K and +3. There is a full, runnable example in `examples/import_demo`, and the detailed contract (ABI) reference in the manual, section **Native routines (IMPORT / CALL)**.
 
+### Writing the assembler inline (`ASM … ENDASM`)
+
+You don't always want a separate file. You can write the body **directly in the `.cyd`** between `ASM name` and `ENDASM`, and call it with `CALL` just as before:
+
+```
+[[
+    ASM put42
+        ld a, 42
+        ld (de), a          ; DE = FLAGS -> variable 0 = 42
+        ret
+    ENDASM
+    CALL put42
+]]
+```
+
+It is the same ABI as with `IMPORT` (entered with `DE = FLAGS`, ends in `RET`): `ASM … ENDASM` is just an `IMPORT` with the body inline. You may indent the block to line it up with the `[[ ]]`; the compiler places the labels where the assembler needs them.
+
+From there, a block can expose **several routines** that share code (`ASM lib EXPORTS a, b`), your routines can **read the script's arrays** by name (`ARR_<name>`, with services that do the paging for you on 128K/+3), and one routine can **call another in a different block** with `CYD_CALL` by declaring it in `USES`. Also, a routine nobody calls takes no memory: it is dropped automatically.
+
+All of this is explained in detail in the manual (section **Native routines**), and there is a complete example that brings it together in `examples/inline_asm`. The idea is to be able to write comfortable native "libraries" when the virtual machine falls short on speed.
+

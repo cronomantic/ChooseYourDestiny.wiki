@@ -2403,3 +2403,24 @@ Tú escribes **solo el cuerpo** de la rutina (sin `ORG` ni directivas); el compi
 ```
 
 Funciona en 48K, 128K y +3. Tienes un ejemplo completo y ejecutable en `examples/import_demo`, y la referencia detallada del contrato (ABI) en el manual, sección **Rutinas nativas (IMPORT / CALL)**.
+
+### Escribir el ensamblador en el propio guion (`ASM … ENDASM`)
+
+No siempre quieres un fichero aparte. Puedes escribir el cuerpo **directamente en el `.cyd`** entre `ASM nombre` y `ENDASM`, y llamarlo con `CALL` igual que antes:
+
+```
+[[
+    ASM poner42
+        ld a, 42
+        ld (de), a          ; DE = FLAGS -> variable 0 = 42
+        ret
+    ENDASM
+    CALL poner42
+]]
+```
+
+Es la misma ABI que con `IMPORT` (entra con `DE = FLAGS`, termina en `RET`): `ASM … ENDASM` no es más que un `IMPORT` con el cuerpo en línea. Puedes sangrar el bloque para alinearlo con el `[[ ]]`; el compilador coloca las etiquetas donde el ensamblador las necesita.
+
+A partir de ahí, un bloque puede exponer **varias rutinas** que comparten código (`ASM lib EXPORTS a, b`), tus rutinas pueden **leer los arrays** del guion por nombre (`ARR_<nombre>`, con servicios que hacen la paginación por ti en 128K/+3), y una rutina puede **llamar a otra de otro bloque** con `CYD_CALL` declarándola en `USES`. Además, una rutina que nadie llama no ocupa memoria: se descarta sola.
+
+Todo esto está explicado con detalle en el manual (sección **Rutinas nativas**), y hay un ejemplo completo que lo reúne en `examples/inline_asm`. La idea es poder escribir "librerías" nativas cómodas cuando la máquina virtual se queda corta en velocidad.
