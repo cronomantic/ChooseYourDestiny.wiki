@@ -1,6 +1,6 @@
 # Manual de Choose Your Destiny
 
-![logo](assets/cyddeluxe_small.png)
+![logo](assets/cydlogo_2_small.png)
 
 El programa es un compilador e intérprete para ejecutar historias de tipo "Escoge tu propia aventura" o aventuras por opciones y libro juegos, para el Spectrum 48, 128, +2 y +3.
 
@@ -231,7 +231,7 @@ Este programa es el compilador que traduce el texto de la aventura a un fichero 
 cydc_cli.py [-h] [-l MIN_LENGTH] [-L MAX_LENGTH] [-s SUPERSET_LIMIT]
               [-T EXPORT-TOKENS_FILE] [-t IMPORT-TOKENS-FILE] [-C EXPORT-CHARSET]
               [-c IMPORT-CHARSET] [-S] [-n NAME] [-img IMAGES_PATH] [-trk TRACKS_PATH]
-              [-sfx SFX_ASM_FILE] [-scr LOAD_SCR_FILE] [-v] [-V] [-trim] [-code]
+              [-sfx SFX_ASM_FILE] [-scr LOAD_SCR_FILE] [-v] [-V] [-trim] [-dce] [-code]
               [--no-strict-colons] [--max-errors MAX_ERRORS] [-pause PAUSE_AFTER_LOAD]
               [-wyz] [-il NUM_IMAGE_LINES] [-720]
               {48k,128k,plus3,mld,mld128} input.cyd SJASMPLUS_PATH OUTPUT_PATH
@@ -254,6 +254,7 @@ cydc_cli.py [-h] [-l MIN_LENGTH] [-L MAX_LENGTH] [-s SUPERSET_LIMIT]
 - **\-v**: Modo verboso, da más información del proceso.
 - **\-V**: Indica la versión del programa.
 - **\-trim**: Elimina el código de aquellos comandos que no se usen en la aventura para reducir el tamaño del intérprete.
+- **\-dce**: Elimina el bytecode que nunca puede alcanzarse (por ejemplo, rutinas de una librería que incluyes pero no llamas). La alcanzabilidad sigue tanto los saltos como la ejecución secuencial (fall-through), así que no se quita nada que pudiera ejecutarse. Especialmente útil con las librerías incluidas.
 - **\-code**: Muestra el bytecode generado.
 - **\-\-no-strict-colons**: Permite sintaxis antigua sin separadores `:` entre sentencias en una misma línea.
 - **\-\-max-errors MAX_ERRORS**: Máximo de errores de parser/preprocesador que se informan antes de detenerse (por defecto 20).
@@ -266,12 +267,34 @@ cydc_cli.py [-h] [-l MIN_LENGTH] [-L MAX_LENGTH] [-s SUPERSET_LIMIT]
   -- **48k**: Versión para cinta en formato TAP, no incluye el reproductor de PT3 ni WyzTracker y se carga todo de una vez. Depende del tamaño de la memoria disponible.
   -- **128k**: Versión para cinta en formato TAP, se carga todo de una vez en los bancos de memoria y depende del tamaño de la memoria disponible.
   -- **plus3**: Esta versión generará un fichero DSK para ejecutarlo en Spectrum+3. Los recursos se cargan dinámicamente según se necesiten y depende del tamaño en disco.
-  -- **mld**: Esta versión genera un fichero MLD estricto de 48K para Dandanator (runtime sin bancos) y utiliza el sistema de guardado del cartucho (Experimental, no usable por el momento).
-  -- **mld128**: Esta versión genera un fichero MLD para Dandanator orientado a Spectrum 128K. Los bancos RAM adicionales se reservan para la reproducción musical, mientras que los datos de la aventura no se distribuyen entre bancos RAM (Experimental, no usable por el momento).
+  -- **mld**: Genera un fichero `.MLD` para cartucho **Dandanator Mini** en modo 48K. El texto, las imágenes y el bytecode se leen directamente desde los slots del cartucho (no usa bancos de RAM ni reproduce música), y aprovecha varios slots Dandanator (hasta ~256 KB de contenido). Usa el sistema de guardado del cartucho.
+  -- **mld128**: Genera un fichero `.MLD` para **Dandanator Mini** orientado a Spectrum 128K. Como el resto (texto/imágenes/bytecode) se lee desde los slots del cartucho, los bancos de RAM quedan libres para la **música** (PT3/WyzTracker), que se reproduce desde RAM. Aprovecha muchos slots Dandanator (hasta ~480 KB de contenido). Limitación conocida: música + más de ~96 KB de contenido no cabe (la música obliga a usar los 6 bancos de RAM); en ese caso la compilación aborta con un error claro.
 
 - **input.txt**: Fichero de entrada con el guion de la aventura.
 - **SJASMPLUS_PATH**: Ruta al ejecutable de SjASMPlus.
 - **OUTPUT_PATH**: Ruta donde se depositarán los ficheros de salida.
+
+> **Nota sobre Dandanator (mld/mld128).** El compilador genera un fichero `.MLD`,
+> que es el juego, pero **no es directamente cargable**: hay que empaquetarlo en una
+> **ROM de cartucho Dandanator Mini de 512 KB**. Para ello se usa la utilidad
+> `mld2rom.py` incluida (Python puro; el firmware y el menú van incorporados, no
+> hace falta ninguna ROM base externa):
+>
+> ```bash
+> python mld2rom.py -o mi_juego.rom -a mi_juego.MLD
+> ```
+>
+> El parámetro `-a` activa el autoarranque (lanza el juego sin pasar por el menú).
+> La ROM resultante se puede grabar en un Dandanator Mini real o cargar en un
+> emulador que lo soporte (p.ej. **EsPectrum**, o **ZEsarUX** con
+> `--enable-dandanator --dandanator-rom mi_juego.rom`). La ROM generada es byte a
+> byte idéntica a la de la herramienta oficial
+> [dandanator-mini](https://github.com/cronomantic/dandanator-mini).
+>
+> Como alternativa a la línea de comandos, la distribución incluye una utilidad
+> gráfica independiente, **`mld2rom_gui.py`** (lanzadores `mld2rom_gui.cmd` /
+> `mld2rom_gui.sh`), para crear la ROM con más opciones: nombre del juego, fuente
+> del menú, gráfico de fondo, los textos del menú, autoarranque y efecto de borde.
 
 El compilador es un programa escrito en Python, por lo que se requiere tener el entorno de Python instalado. Para mayor comodidad, se incluye en la distribución un Python embebido y un guion batch llamado `cydc.cmd` para lanzarlo desde la línea de comandos.
 
@@ -523,6 +546,94 @@ buffer), `stLen` (capacidad en caracteres) y, para copiar o comparar, `stB2`
 ```
 
 Hay un ejemplo completo en `examples/strings_library`.
+
+---
+
+## Rutinas nativas (IMPORT / CALL)
+
+Para tareas que la máquina virtual no puede hacer —leer o escribir un puerto
+hardware, tocar una dirección de memoria arbitraria, o un cálculo que necesita ir
+rápido— puedes escribir una pequeña rutina en **ensamblador Z80** y llamarla desde
+tu guion.
+
+> ⚠️ **Avanzado, bajo tu propia responsabilidad.** Esto ejecuta código nativo tuyo
+> sin ninguna red de seguridad: un fallo en la rutina puede colgar o bloquear la
+> máquina, igual que el código de BeepFX o WyzTracker en el que ya confías. Si no
+> te manejas con ensamblador Z80, no necesitas esta función.
+
+Intervienen dos palabras clave:
+
+```cyd
+[[
+    IMPORT beeper FROM "rutinas/beeper.asm"   ; declara (en compilación)
+    ...
+    CALL beeper                               ; la ejecuta (en tiempo de ejecución)
+]]
+```
+
+- **`IMPORT nombre FROM "fichero.asm"`** registra una rutina nativa bajo `nombre`.
+  Es una declaración de compilación (como `DECLARE` o `CONST`, **no** como
+  `INCLUDE`, que incluye fuente CYD). La ruta se resuelve respecto a donde ejecutas
+  el compilador.
+- **`CALL nombre`** ejecuta la rutina. Piénsalo como el equivalente nativo de
+  `GOSUB`: `GOSUB etiqueta` llama a una subrutina escrita en CYD, `CALL nombre`
+  llama a una escrita en Z80.
+
+### Cómo escribir la rutina
+
+Escribes **solo el cuerpo** de la rutina — sin `ORG`, sin directivas, sin
+`SAVEBIN`. El compilador la enmarca, la ensambla **de forma aislada** (así un error
+en tu fichero da un fallo limpio y atribuible a *tu* fichero, sin romper la
+compilación del motor) y la coloca en memoria por ti, re-ensamblándola en su
+dirección final para que las direcciones absolutas funcionen sin más.
+
+El contrato (ABI) es deliberadamente pequeño:
+
+- La rutina entra con **`DE = FLAGS`**, la dirección base del array de 256
+  variables. Cada variable CYD `n` es el byte en `FLAGS + n`.
+- **Las entradas y salidas viajan por variables.** El guion pone los argumentos en
+  variables con `SET`, llama a la rutina y lee los resultados con `@var`. La rutina
+  los lee y escribe en `FLAGS + n`. No hay otra convención de llamada que recordar.
+- Es una **rutina hoja**: debe terminar con **`RET`** y no debe llamar de vuelta al
+  motor. Puede usar libremente `AF`/`BC`/`DE`/`HL`/`IX`/`IY` (el motor guarda y
+  restaura `IX`/`IY`, que usa internamente).
+- **Debe caber en un banco de 16 KB** y no debe dejar el hardware en un estado que
+  rompa el motor al volver (si cambia la paginación por `$7FFD`, debe restaurarla).
+
+### Ejemplo
+
+```cyd
+[[
+    IMPORT peek FROM "peek.asm"
+    DECLARE 0 as addr_lo
+    DECLARE 1 as addr_hi
+    DECLARE 2 as result
+    SET addr_lo TO 0 : SET addr_hi TO 0   ; dirección 0000h
+    CALL peek                             ; result <- byte en esa dirección
+]]
+```
+
+con `peek.asm` (escribes solo esto):
+
+```asm
+    ld a, (de)          ; DE = FLAGS -> A = FLAGS+0 = byte bajo de la dirección
+    ld l, a
+    inc de
+    ld a, (de)          ; A = FLAGS+1 = byte alto de la dirección
+    ld h, a             ; HL = la dirección a leer
+    inc de              ; DE -> FLAGS+2
+    ld a, (hl)          ; A = el byte en esa dirección
+    ld (de), a          ; FLAGS+2 = result
+    ret
+```
+
+Hay un ejemplo completo y ejecutable en `examples/import_demo`.
+
+### Targets soportados
+
+Las rutinas nativas funcionan en **48K, 128K y +3**. En 128K y +3 la rutina se
+coloca en un banco de RAM paginado y el motor lo pagina automáticamente alrededor
+del `CALL`. (Los targets MLD aún no están cubiertos.)
 
 ---
 
@@ -1779,6 +1890,16 @@ Demuestra el uso del sistema `INCLUDE` para organizar proyectos grandes:
 - **Reutilización:** Las subrutinas comunes pueden compartirse entre múltiples capítulos.
 
 Consulta el archivo `examples\include_demo\README.md` para más detalles.
+
+#### `examples\import_demo` - Rutinas nativas (IMPORT / CALL)
+**Nivel:** Avanzado
+
+Muestra cómo llamar a una rutina Z80 desde un guion con `IMPORT` / `CALL`:
+- **Código nativo:** un pequeño `peek.asm` lee un byte de una dirección de memoria arbitraria, algo que la máquina virtual no puede hacer por sí sola.
+- **ABI:** la rutina entra con `DE = FLAGS` e intercambia datos a través de variables.
+- **Avanzado, bajo tu responsabilidad:** consulta la sección "Rutinas nativas (IMPORT / CALL)".
+
+Consulta el archivo `examples\import_demo\README.md` para más detalles.
 
 ### Ejemplos Avanzados de Gráficos
 
