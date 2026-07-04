@@ -2349,3 +2349,38 @@ In this way, we can change the rest of the animated icons, the fonts in general 
 
 ---
 
+## Native routines (IMPORT / CALL)
+
+For jobs the virtual machine cannot do on its own —reading or writing a hardware port, touching an arbitrary memory address, or a tight bit of number-crunching that has to be fast— you can write a small routine in **Z80 assembly** and call it from your script.
+
+> ⚠️ **Advanced, use at your own risk.** This runs your own native code with no safety net: a bug in the routine can hang or crash the machine, just like the BeepFX or WyzTracker code you already trust. If you are not comfortable with Z80 assembly, you do not need this feature.
+
+Two keywords are involved:
+
+```
+[[
+    IMPORT peek FROM "peek.asm"   /* declare the routine (compile-time) */
+    SET 0 TO 0 : SET 1 TO 0       /* address 0000h in variables 0 and 1 */
+    CALL peek                     /* run it; it leaves the result in variable 2 */
+]]
+```
+
+- `IMPORT name FROM "file.asm"` registers a native routine. It is a compile-time declaration (like `DECLARE`), **not** an `INCLUDE`. A relative path is resolved relative to the **folder of your `.cyd` script**.
+- `CALL name` runs it, the same way `GOSUB` calls a subroutine written in CYD.
+
+You write **only the body** of the routine (no `ORG`, no directives); the compiler frames it, assembles it in isolation and places it in memory for you. The routine is entered with **`DE = FLAGS`**, the base of the variable array, so inputs and outputs travel through variables (variable `n` is the byte at `FLAGS + n`) and it must end with `RET`. For example, this `peek.asm` reads the byte at the address formed by variables 0 and 1 and leaves it in variable 2:
+
+```asm
+    ld a, (de)      ; DE = FLAGS -> A = variable 0 (address low byte)
+    ld l, a
+    inc de
+    ld a, (de)      ; A = variable 1 (address high byte)
+    ld h, a         ; HL = the address to read
+    inc de          ; DE -> variable 2
+    ld a, (hl)      ; A = the byte at that address
+    ld (de), a      ; variable 2 = result
+    ret
+```
+
+It works on 48K, 128K and +3. There is a full, runnable example in `examples/import_demo`, and the detailed contract (ABI) reference in the manual, section **Native routines (IMPORT / CALL)**.
+

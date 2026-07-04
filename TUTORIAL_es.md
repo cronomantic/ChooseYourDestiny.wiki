@@ -2368,3 +2368,38 @@ Ejecutando el archivo `make_adv.cmd` y lanzando en fichero de cinta resultante c
 De esta forma, podemos cambiar el resto de iconos animados, las fuentes en general o incluso hacer caracteres gráficos especiales, tipo "UDG", y mostrándolos con el comando `CHAR`.
 
 ---
+
+## Rutinas nativas (IMPORT / CALL)
+
+Para tareas que la máquina virtual no sabe hacer por sí sola —leer o escribir un puerto del hardware, tocar una dirección de memoria cualquiera, o un cálculo que necesite ir muy rápido— puedes escribir una pequeña rutina en **ensamblador Z80** y llamarla desde tu guion.
+
+> ⚠️ **Avanzado, bajo tu responsabilidad.** Esto ejecuta tu propio código nativo sin red de seguridad: un error en la rutina puede colgar la máquina, igual que el código de BeepFX o WyzTracker en el que ya confías. Si no te manejas con el ensamblador Z80, no necesitas esta función.
+
+Intervienen dos palabras clave:
+
+```
+[[
+    IMPORT peek FROM "peek.asm"   /* Declara la rutina (en compilación) */
+    SET 0 TO 0 : SET 1 TO 0       /* dirección 0000h en las variables 0 y 1 */
+    CALL peek                     /* La ejecuta; deja el resultado en la variable 2 */
+]]
+```
+
+- `IMPORT nombre FROM "fichero.asm"` registra una rutina nativa. Es una declaración de compilación (como `DECLARE`), **no** un `INCLUDE`. Una ruta relativa se resuelve respecto a la **carpeta de tu `.cyd`**.
+- `CALL nombre` la ejecuta, igual que `GOSUB` llama a una subrutina escrita en CYD.
+
+Tú escribes **solo el cuerpo** de la rutina (sin `ORG` ni directivas); el compilador la enmarca, la ensambla aislada y la coloca en memoria por ti. La rutina entra con **`DE = FLAGS`**, la base del array de variables, así que las entradas y salidas viajan por variables (la variable `n` es el byte en `FLAGS + n`) y debe terminar en `RET`. Por ejemplo, este `peek.asm` lee el byte de la dirección formada por las variables 0 y 1 y lo deja en la variable 2:
+
+```asm
+    ld a, (de)      ; DE = FLAGS -> A = variable 0 (byte bajo de la dirección)
+    ld l, a
+    inc de
+    ld a, (de)      ; A = variable 1 (byte alto)
+    ld h, a         ; HL = la dirección a leer
+    inc de          ; DE -> variable 2
+    ld a, (hl)      ; A = el byte en esa dirección
+    ld (de), a      ; variable 2 = resultado
+    ret
+```
+
+Funciona en 48K, 128K y +3. Tienes un ejemplo completo y ejecutable en `examples/import_demo`, y la referencia detallada del contrato (ABI) en el manual, sección **Rutinas nativas (IMPORT / CALL)**.
