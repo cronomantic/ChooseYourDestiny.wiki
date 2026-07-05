@@ -35,6 +35,7 @@
   - [Using the alternative character set](#using-the-alternative-character-set)
   - [Windows](#windows-1)
   - [Arrays or sequences](#arrays-or-sequences)
+  - [Immutable data (DATA)](#immutable-data-data)
   - [Changing the character set](#changing-the-character-set)
 
 ---
@@ -2264,6 +2265,60 @@ In the example, we use the variable `c` to iterate through the prices array unti
 ![ARRAY4](assets/tut051.png)
 
 Finally, it should be noted that another limitation that arrays have is that they cannot be recorded directly onto tape or disk, unless their contents are dumped into variables beforehand.
+
+---
+
+## Immutable data (DATA)
+
+The `DIM` arrays we just saw are writable, but often what we need is a **read-only** block of data: tables, maps, sequences of values… For that, **CYD** provides the `DATA` mechanism, just like classic BASIC.
+
+With `DATA` we append values (bytes) to a **single global stream** of data, in the order they appear in the script. We then read them one by one with `READ`, which advances an internal cursor:
+
+```
+[[
+  DECLARE 0 AS v
+
+  DATA 10, 20, 30      /* these five values form a single stream */
+  DATA 40, 50          /* 10, 20, 30, 40, 50                     */
+
+  READ v               /* v is 10, and the cursor advances to 20 */
+  READ v               /* v is 20 ...                            */
+]]
+```
+
+Unlike arrays, a `DATA` stream can be much bigger (up to 16 KB, thousands of values) and, on Dandanator/MLD cartridges, it **uses no RAM** because it is read straight from flash.
+
+With `RESTORE` we rewind the cursor to the beginning, and with `RESTORE label` we place it at the first `DATA` appearing after that label (just like BASIC's `RESTORE line`):
+
+```
+[[
+  DECLARE 0 AS v
+
+  DATA 11, 22, 33
+  LABEL second
+  DATA 44, 55
+
+  RESTORE second       /* the cursor jumps to 44 */
+  READ v               /* v is 44                */
+]]
+```
+
+To walk the whole stream without running off the end we use the `DATAEND()` function, which returns `1` when the cursor has reached the end and `0` while data remains. Note that it takes parentheses (it is a function) and that, to use it as a condition, we compare it:
+
+```
+[[
+  DECLARE 0 AS v
+
+  DATA 65, 66, 67   /* codes for 'A', 'B', 'C' */
+
+  WHILE (DATAEND() = 0)
+    READ v
+    CHAR v          /* prints A, B, C */
+  WEND
+]]
+```
+
+A handy detail: if we keep reading with `READ` past the end, the stream **rewinds by itself** to the beginning (an "endless tape"), so we never read garbage. Use `DATAEND()` when you want to stop at the end.
 
 ---
 

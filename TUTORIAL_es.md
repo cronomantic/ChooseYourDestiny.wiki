@@ -35,6 +35,7 @@
   - [Usar el juego de caracteres alternativo](#usar-el-juego-de-caracteres-alternativo)
   - [Ventanas](#ventanas)
   - [Arrays o secuencias](#arrays-o-secuencias)
+  - [Datos inmutables (DATA)](#datos-inmutables-data)
   - [Alterar el juego de caracteres](#alterar-el-juego-de-caracteres)
 
 ---
@@ -2284,6 +2285,60 @@ En el ejemplo, usamos la variable `c` para recorrer el array de precios hasta su
 ![ARRAY4](assets/tut051.png)
 
 Por último, indicar que otra limitación que tienen los arrays no se pueden grabar en cinta o disco directamente, a menos que sus contenidos se vuelquen en variables previamente.
+
+---
+
+## Datos inmutables (DATA)
+
+Los arrays `DIM` que acabamos de ver son de escritura, pero a menudo lo que necesitamos es un bloque de datos de **solo lectura**: tablas, mapas, secuencias de valores… Para eso **CYD** tiene el mecanismo `DATA`, igual que el BASIC clásico.
+
+Con `DATA` vamos añadiendo valores (bytes) a un **único flujo global** de datos, en el orden en que aparecen en el guion. Después los leemos uno a uno con `READ`, que avanza un cursor interno:
+
+```
+[[
+  DECLARE 0 AS v
+
+  DATA 10, 20, 30      /* estos cinco valores forman un solo flujo */
+  DATA 40, 50          /* 10, 20, 30, 40, 50                        */
+
+  READ v               /* v vale 10, y el cursor avanza al 20 */
+  READ v               /* v vale 20 ...                       */
+]]
+```
+
+A diferencia de los arrays, un flujo `DATA` puede ser mucho más grande (hasta 16 KB, miles de valores) y, en cartuchos Dandanator/MLD, **no gasta memoria RAM** porque se lee directamente de la flash.
+
+Con `RESTORE` rebobinamos el cursor al principio, y con `RESTORE etiqueta` lo colocamos en el primer `DATA` que aparezca después de esa etiqueta (igual que el `RESTORE línea` del BASIC):
+
+```
+[[
+  DECLARE 0 AS v
+
+  DATA 11, 22, 33
+  LABEL segundo
+  DATA 44, 55
+
+  RESTORE segundo      /* el cursor salta al 44 */
+  READ v               /* v vale 44             */
+]]
+```
+
+Para recorrer todo el flujo sin pasarnos usamos la función `DATAEND()`, que devuelve `1` cuando el cursor ha llegado al final y `0` mientras queden datos. Fíjate en que lleva paréntesis (es una función) y que, al usarla como condición, la comparamos:
+
+```
+[[
+  DECLARE 0 AS v
+
+  DATA 65, 66, 67   /* codigos de 'A', 'B', 'C' */
+
+  WHILE (DATAEND() = 0)
+    READ v
+    CHAR v          /* imprime A, B, C */
+  WEND
+]]
+```
+
+Un detalle útil: si seguimos leyendo con `READ` más allá del final, el flujo **se rebobina solo** al principio (una "cinta sin fin"), así que nunca leemos basura. Usa `DATAEND()` cuando quieras detectarte en el final.
 
 ---
 
