@@ -37,6 +37,7 @@
   - [Arrays or sequences](#arrays-or-sequences)
   - [Immutable data (DATA)](#immutable-data-data)
   - [Wide constants (WORD, DWORD and strings)](#wide-constants-word-dword-and-strings)
+  - [More conveniences: SELECT, ENUM, SWAP and literals](#more-conveniences-select-enum-swap-and-literals)
   - [Changing the character set](#changing-the-character-set)
 
 ---
@@ -2374,6 +2375,61 @@ We can also assign a wide constant directly to a variable with `LET`/`SET`; the 
 ```
 
 Note: in `LET`/`SET` you **must** write `WORD`/`DWORD` (or the string) for it to be wide; without the marker, `LET score = 1000` would still try to store a single byte and would error for not fitting. This way you always know how many variables you will use.
+
+---
+
+## More conveniences: SELECT, ENUM, SWAP and literals
+
+`CYD` also has a few helpers that make the code more readable. They all compile down to things you already know (they add nothing to the engine).
+
+### SELECT ... CASE (multi-branch)
+
+When you have to choose between several values of a variable, instead of chaining many `IF`s, use `SELECT`:
+
+```cyd
+[[
+   SELECT @state
+     CASE 0        GOSUB intro
+     CASE 1, 2, 3  GOSUB game      /* several values, same branch */
+     CASE ELSE     GOSUB theEnd    /* default (optional)          */
+   ENDSELECT
+]]
+```
+
+`@state` is evaluated and the matching `CASE` branch runs. There is no "fall-through" from one branch to the next: when a branch ends, it jumps to the end. `CASE ELSE` is optional.
+
+### ENUM (named constants)
+
+To avoid magic numbers, `ENUM` declares a list of constants numbered automatically from 0:
+
+```cyd
+[[
+   ENUM { NORTH, SOUTH, EAST, WEST }   /* NORTH=0, SOUTH=1, EAST=2, WEST=3 */
+   ENUM Item { SWORD=1, SHIELD, POTION=10, KEY }  /* 1, 2, 10, 11 */
+]]
+```
+
+You can set a value with `=` and the following ones continue from there. The names become ordinary global constants (the name after `ENUM` is only decorative).
+
+### SWAP (exchange two variables)
+
+Exchanges the contents of two variables without needing a third one:
+
+```cyd
+[[ SWAP a, b ]]
+```
+
+It also works with indirection on either side: `SWAP [p], [q]`.
+
+### Handy literals
+
+In `DATA` and `DIM` lists (and anywhere a number goes) you have:
+
+- **Character `'A'`**: the character's code, without memorizing it. `LET key = 'A'` is the same as `LET key = 65`.
+- **Ranges `{a..b}`**: `DIM count() = { 1..8 }` makes 1,2,3,4,5,6,7,8 (and reversed if `a > b`).
+- **Repetition `{ v REPEAT n }`**: `DIM buffer() = { 0 REPEAT 16 }` makes sixteen zeros.
+
+And they combine: `DATA 255 REPEAT 4, 1..3, 'A'`.
 
 ---
 

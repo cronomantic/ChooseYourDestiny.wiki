@@ -37,6 +37,7 @@
   - [Arrays o secuencias](#arrays-o-secuencias)
   - [Datos inmutables (DATA)](#datos-inmutables-data)
   - [Constantes anchas (WORD, DWORD y cadenas)](#constantes-anchas-word-dword-y-cadenas)
+  - [Más comodidades: SELECT, ENUM, SWAP y literales](#más-comodidades-select-enum-swap-y-literales)
   - [Alterar el juego de caracteres](#alterar-el-juego-de-caracteres)
 
 ---
@@ -2394,6 +2395,61 @@ También podemos asignar una constante ancha directamente a una variable con `LE
 ```
 
 Ojo: en `LET`/`SET` **hay que** poner `WORD`/`DWORD` (o la cadena) para que sea ancho; sin el marcador, `LET puntos = 1000` seguiría intentando meter un solo byte y daría error por no caber. Así siempre sabes cuántas variables vas a ocupar.
+
+---
+
+## Más comodidades: SELECT, ENUM, SWAP y literales
+
+**CYD** tiene además unas cuantas ayudas que hacen el código más legible. Todas se traducen en tiempo de compilación a cosas que ya conoces (no añaden nada al motor).
+
+### SELECT ... CASE (selección múltiple)
+
+Cuando tienes que decidir entre varios valores de una variable, en vez de encadenar muchos `IF`, usa `SELECT`:
+
+```cyd
+[[
+   SELECT @estado
+     CASE 0        GOSUB intro
+     CASE 1, 2, 3  GOSUB juego     /* varios valores a la misma rama */
+     CASE ELSE     GOSUB fin       /* por defecto (opcional)         */
+   ENDSELECT
+]]
+```
+
+Se evalúa `@estado` y se ejecuta la rama del `CASE` que coincida. No hay "caída" de una rama a la siguiente: al terminar una, se salta al final. `CASE ELSE` es opcional.
+
+### ENUM (constantes con nombre)
+
+Para no andar con números mágicos, `ENUM` declara una lista de constantes que se numeran solas desde 0:
+
+```cyd
+[[
+   ENUM { NORTE, SUR, ESTE, OESTE }   /* NORTE=0, SUR=1, ESTE=2, OESTE=3 */
+   ENUM Objeto { ESPADA=1, ESCUDO, POCION=10, LLAVE }  /* 1, 2, 10, 11 */
+]]
+```
+
+Puedes fijar un valor con `=` y los siguientes continúan desde ahí. Los nombres quedan como constantes globales normales (el nombre tras `ENUM` es solo decorativo).
+
+### SWAP (intercambiar dos variables)
+
+Intercambia el contenido de dos variables sin necesidad de una tercera:
+
+```cyd
+[[ SWAP a, b ]]
+```
+
+También funciona con indirección en cualquiera de los dos lados: `SWAP [p], [q]`.
+
+### Literales cómodos
+
+En las listas de `DATA` y `DIM` (y donde vaya un número) tienes:
+
+- **Carácter `'A'`**: el código del carácter, sin memorizarlo. `LET tecla = 'A'` es lo mismo que `LET tecla = 65`.
+- **Rangos `{a..b}`**: `DIM cuenta() = { 1..8 }` crea 1,2,3,4,5,6,7,8 (y al revés si `a > b`).
+- **Repetición `{ v REPEAT n }`**: `DIM buffer() = { 0 REPEAT 16 }` crea dieciséis ceros.
+
+Y se combinan: `DATA 255 REPEAT 4, 1..3, 'A'`.
 
 ---
 
