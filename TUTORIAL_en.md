@@ -2548,7 +2548,7 @@ You write **only the body** of the routine (no `ORG`, no directives); the compil
     ret
 ```
 
-It works on 48K, 128K and +3. There is a full, runnable example in `examples/import_demo`, and the detailed contract (ABI) reference in the manual, section **Native routines (IMPORT / CALL)**.
+It works on all five targets (48K, 128K, +3, mld and mld128). There is a full, runnable example in `examples/import_demo`, and the detailed contract (ABI) reference in the manual, section **Native routines (IMPORT / CALL)**.
 
 ### Writing the assembler inline (`ASM … ENDASM`)
 

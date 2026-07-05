@@ -2568,7 +2568,7 @@ Tú escribes **solo el cuerpo** de la rutina (sin `ORG` ni directivas); el compi
     ret
 ```
 
-Funciona en 48K, 128K y +3. Tienes un ejemplo completo y ejecutable en `examples/import_demo`, y la referencia detallada del contrato (ABI) en el manual, sección **Rutinas nativas (IMPORT / CALL)**.
+Funciona en los cinco targets (48K, 128K, +3, mld y mld128). Tienes un ejemplo completo y ejecutable en `examples/import_demo`, y la referencia detallada del contrato (ABI) en el manual, sección **Rutinas nativas (IMPORT / CALL)**.
 
 ### Escribir el ensamblador en el propio guion (`ASM … ENDASM`)
 
