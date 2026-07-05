@@ -36,6 +36,7 @@
   - [Ventanas](#ventanas)
   - [Arrays o secuencias](#arrays-o-secuencias)
   - [Datos inmutables (DATA)](#datos-inmutables-data)
+  - [Constantes anchas (WORD, DWORD y cadenas)](#constantes-anchas-word-dword-y-cadenas)
   - [Alterar el juego de caracteres](#alterar-el-juego-de-caracteres)
 
 ---
@@ -1330,6 +1331,30 @@ Y ya cuenta del uno al 10:
 
 Es importante definir bien las condiciones de entrada y salida, y tener en cuenta que la verificación de la condición del bucle se realiza siempre **al principio** de cada iteración.
 
+Cuando lo que queremos es simplemente **contar** (repetir algo un número fijo de veces con un contador que va cambiando), hay una forma más cómoda que montar el `WHILE` a mano: el bucle `FOR ... NEXT`. El ejemplo anterior de contar del 1 al 10 queda así:
+
+```cyd
+[[
+   DECLARE 0 AS cnt
+   FOR cnt = 1 TO 10
+     PRINT @cnt : TAB 1
+   NEXT
+]]
+```
+
+El contador (`cnt`) va **pelado** después de `FOR` (como en `SET`/`LET`), y dentro del cuerpo lo leemos con `@cnt`. El bucle recorre el contador desde el valor inicial hasta el final, y `NEXT` marca el final del cuerpo. Si queremos contar de otra manera, añadimos `STEP` con el salto (puede ser negativo para contar hacia atrás):
+
+```cyd
+[[
+   DECLARE 0 AS n
+   FOR n = 10 TO 0 STEP -2   /* 10, 8, 6, 4, 2, 0 */
+     PRINT @n : TAB 1
+   NEXT
+]]
+```
+
+El `STEP` tiene que ser un número fijo (una constante), y el contador es un byte (0..255). No te preocupes por los extremos: contar hasta 0 o hasta 255 funciona bien, no se queda en bucle infinito.
+
 Con la adición del bucle, podemos implementar casi cualquier cosa con el lenguaje de **CYD**.
 
 ---
@@ -2339,6 +2364,36 @@ Para recorrer todo el flujo sin pasarnos usamos la función `DATAEND()`, que dev
 ```
 
 Un detalle útil: si seguimos leyendo con `READ` más allá del final, el flujo **se rebobina solo** al principio (una "cinta sin fin"), así que nunca leemos basura. Usa `DATAEND()` cuando quieras detectarte en el final.
+
+---
+
+## Constantes anchas (WORD, DWORD y cadenas)
+
+Hasta ahora todos los valores que hemos metido en variables, arrays o `DATA` eran de un byte (0 a 255). Pero a veces necesitamos números más grandes: una puntuación que llegue a miles, una dirección de memoria, o simplemente el texto de una cadena. Para eso están las **constantes anchas**, que el compilador convierte en varios bytes seguidos (en formato *little-endian*: primero el byte bajo). Todo se resuelve al compilar, así que **no cuestan nada** de velocidad ni de memoria extra.
+
+En `DATA` y en la inicialización de un `DIM`, el ancho se detecta solo por el tamaño del número (hasta 255 = 1 byte, hasta 65535 = 2 bytes, más grande = 4 bytes). Y si queremos forzar un ancho concreto, ponemos delante `WORD` (2 bytes) o `DWORD` (4 bytes). Una cadena entre comillas se guarda como los códigos de sus caracteres:
+
+```cyd
+[[
+  DATA WORD 1000, 5, "HI"          /* 1000 (2 bytes) + 5 (1 byte) + 'H','I' */
+  DIM tabla() = { DWORD 100000, 42 }   /* array de 5 bytes */
+]]
+```
+
+Los arrays siguen siendo "byte a byte": si guardas un `WORD`, ocupa dos posiciones del array y eres tú quien recompone el número leyendo esos dos bytes (con la librería `math16_32` si vas a operar con él).
+
+También podemos asignar una constante ancha directamente a una variable con `LET`/`SET`; los bytes se guardan en la variable indicada y en las siguientes:
+
+```cyd
+[[
+  DECLARE 0 AS puntos    /* usará las variables 0 y 1 */
+  DECLARE 2 AS nombre    /* usará las variables 2 y 3 */
+  LET puntos = WORD 1000 /* var 0 = byte bajo, var 1 = byte alto */
+  LET nombre = "AB"      /* var 2 = 'A', var 3 = 'B'             */
+]]
+```
+
+Ojo: en `LET`/`SET` **hay que** poner `WORD`/`DWORD` (o la cadena) para que sea ancho; sin el marcador, `LET puntos = 1000` seguiría intentando meter un solo byte y daría error por no caber. Así siempre sabes cuántas variables vas a ocupar.
 
 ---
 

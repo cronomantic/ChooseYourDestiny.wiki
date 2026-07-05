@@ -36,6 +36,7 @@
   - [Windows](#windows-1)
   - [Arrays or sequences](#arrays-or-sequences)
   - [Immutable data (DATA)](#immutable-data-data)
+  - [Wide constants (WORD, DWORD and strings)](#wide-constants-word-dword-and-strings)
   - [Changing the character set](#changing-the-character-set)
 
 ---
@@ -1310,6 +1311,30 @@ And now it counts from one to 10:
 
 It is important to define the entry and exit conditions well, and to keep in mind that the verification of the loop condition is always done **at the beginning** of each iteration.
 
+When all we want is to **count** (repeat something a fixed number of times with a changing counter), there is a handier way than building the `WHILE` by hand: the `FOR ... NEXT` loop. The previous example that counts from 1 to 10 becomes:
+
+```cyd
+[[
+   DECLARE 0 AS cnt
+   FOR cnt = 1 TO 10
+     PRINT @cnt : TAB 1
+   NEXT
+]]
+```
+
+The counter (`cnt`) is written **bare** after `FOR` (as in `SET`/`LET`), and inside the body we read it with `@cnt`. The loop runs the counter from the start value to the end value, and `NEXT` marks the end of the body. If we want to count differently, we add `STEP` with the increment (it may be negative to count down):
+
+```cyd
+[[
+   DECLARE 0 AS n
+   FOR n = 10 TO 0 STEP -2   /* 10, 8, 6, 4, 2, 0 */
+     PRINT @n : TAB 1
+   NEXT
+]]
+```
+
+`STEP` must be a fixed number (a constant), and the counter is a byte (0..255). Don't worry about the extremes: counting down to 0 or up to 255 works fine, it does not become an infinite loop.
+
 With the addition of the loop, we can implement almost anything with the CYD language.
 
 ---
@@ -2319,6 +2344,36 @@ To walk the whole stream without running off the end we use the `DATAEND()` func
 ```
 
 A handy detail: if we keep reading with `READ` past the end, the stream **rewinds by itself** to the beginning (an "endless tape"), so we never read garbage. Use `DATAEND()` when you want to stop at the end.
+
+---
+
+## Wide constants (WORD, DWORD and strings)
+
+So far every value we put into variables, arrays or `DATA` was one byte (0 to 255). But sometimes we need bigger numbers: a score reaching the thousands, a memory address, or simply the text of a string. That is what **wide constants** are for; the compiler turns them into several consecutive bytes (in *little-endian* order: low byte first). Everything is resolved at compile time, so they **cost nothing** in speed or extra memory.
+
+In `DATA` and in a `DIM` initializer the width is detected automatically from the size of the number (up to 255 = 1 byte, up to 65535 = 2 bytes, larger = 4 bytes). And if we want to force a specific width, we put `WORD` (2 bytes) or `DWORD` (4 bytes) in front. A quoted string is stored as its character codes:
+
+```cyd
+[[
+  DATA WORD 1000, 5, "HI"          /* 1000 (2 bytes) + 5 (1 byte) + 'H','I' */
+  DIM table() = { DWORD 100000, 42 }   /* a 5-byte array */
+]]
+```
+
+Arrays are still "byte by byte": if you store a `WORD` it takes two positions of the array and it is you who recomposes the number by reading those two bytes (with the `math16_32` library if you are going to operate on it).
+
+We can also assign a wide constant directly to a variable with `LET`/`SET`; the bytes are stored in the given variable and the following ones:
+
+```cyd
+[[
+  DECLARE 0 AS score     /* uses variables 0 and 1 */
+  DECLARE 2 AS name      /* uses variables 2 and 3 */
+  LET score = WORD 1000  /* var 0 = low byte, var 1 = high byte */
+  LET name = "AB"        /* var 2 = 'A', var 3 = 'B'            */
+]]
+```
+
+Note: in `LET`/`SET` you **must** write `WORD`/`DWORD` (or the string) for it to be wide; without the marker, `LET score = 1000` would still try to store a single byte and would error for not fitting. This way you always know how many variables you will use.
 
 ---
 
