@@ -2519,7 +2519,7 @@ In this way, we can change the rest of the animated icons, the fonts in general 
 
 For jobs the virtual machine cannot do on its own —reading or writing a hardware port, touching an arbitrary memory address, or a tight bit of number-crunching that has to be fast— you can write a small routine in **Z80 assembly** and call it from your script.
 
-> ⚠️ **Advanced, use at your own risk.** This runs your own native code with no safety net: a bug in the routine can hang or crash the machine, just like the BeepFX or WyzTracker code you already trust. If you are not comfortable with Z80 assembly, you do not need this feature.
+> **Advanced, use at your own risk.** This runs your own native code with no safety net: a bug in the routine can hang or crash the machine, just like the BeepFX or WyzTracker code you already trust. If you are not comfortable with Z80 assembly, you do not need this feature.
 
 Two keywords are involved:
 

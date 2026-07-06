@@ -2539,7 +2539,7 @@ De esta forma, podemos cambiar el resto de iconos animados, las fuentes en gener
 
 Para tareas que la máquina virtual no sabe hacer por sí sola —leer o escribir un puerto del hardware, tocar una dirección de memoria cualquiera, o un cálculo que necesite ir muy rápido— puedes escribir una pequeña rutina en **ensamblador Z80** y llamarla desde tu guion.
 
-> ⚠️ **Avanzado, bajo tu responsabilidad.** Esto ejecuta tu propio código nativo sin red de seguridad: un error en la rutina puede colgar la máquina, igual que el código de BeepFX o WyzTracker en el que ya confías. Si no te manejas con el ensamblador Z80, no necesitas esta función.
+> **Avanzado, bajo tu responsabilidad.** Esto ejecuta tu propio código nativo sin red de seguridad: un error en la rutina puede colgar la máquina, igual que el código de BeepFX o WyzTracker en el que ya confías. Si no te manejas con el ensamblador Z80, no necesitas esta función.
 
 Intervienen dos palabras clave:
 

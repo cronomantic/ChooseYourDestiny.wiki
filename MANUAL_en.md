@@ -580,7 +580,7 @@ touching an arbitrary memory address, or a tight piece of number-crunching that
 needs to be fast — you can write a small routine in **Z80 assembly** and call it
 from your script.
 
-> ⚠️ **Advanced, use at your own risk.** This runs your own native code with no
+> **Advanced, use at your own risk.** This runs your own native code with no
 > sandbox: a bug in the routine can hang or crash the machine, exactly like the
 > BeepFX or WyzTracker code you already trust. If you are not comfortable with
 > Z80 assembly, you do not need this feature.

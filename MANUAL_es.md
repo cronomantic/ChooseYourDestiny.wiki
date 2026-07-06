@@ -584,7 +584,7 @@ hardware, tocar una dirección de memoria arbitraria, o un cálculo que necesita
 rápido— puedes escribir una pequeña rutina en **ensamblador Z80** y llamarla desde
 tu guion.
 
-> ⚠️ **Avanzado, bajo tu propia responsabilidad.** Esto ejecuta código nativo tuyo
+> **Avanzado, bajo tu propia responsabilidad.** Esto ejecuta código nativo tuyo
 > sin ninguna red de seguridad: un fallo en la rutina puede colgar o bloquear la
 > máquina, igual que el código de BeepFX o WyzTracker en el que ya confías. Si no
 > te manejas con ensamblador Z80, no necesitas esta función.
