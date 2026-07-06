@@ -266,12 +266,13 @@ cydc_cli.py [-h] [-l MIN_LENGTH] [-L MAX_LENGTH] [-s SUPERSET_LIMIT]
 - **\-il NUM_IMAGE_LINES**: Número de líneas que se emplearán en los ficheros de imagen (por defecto, 192).
 - **\-720**: En caso de usar el formato Plus3, se usará una imagen de disco de 720 Kb en lugar del tamaño estándar de 180 Kb.
 
--**{48k,128k,plus3,mld,mld128}**: Modelo de Spectrum a emplear:
+-**{48k,128k,plus3,mld,mld128,esxdos}**: Modelo de Spectrum a emplear:
   -- **48k**: Versión para cinta en formato TAP, no incluye el reproductor de PT3 ni WyzTracker y se carga todo de una vez. Depende del tamaño de la memoria disponible.
   -- **128k**: Versión para cinta en formato TAP, se carga todo de una vez en los bancos de memoria y depende del tamaño de la memoria disponible.
   -- **plus3**: Esta versión generará un fichero DSK para ejecutarlo en Spectrum+3. Los recursos se cargan dinámicamente según se necesiten y depende del tamaño en disco.
   -- **mld**: Genera un fichero `.MLD` para cartucho **Dandanator Mini** en modo 48K. El texto, las imágenes y el bytecode se leen directamente desde los slots del cartucho (no usa bancos de RAM ni reproduce música), y aprovecha varios slots Dandanator (hasta ~256 KB de contenido). Usa el sistema de guardado del cartucho.
   -- **mld128**: Genera un fichero `.MLD` para **Dandanator Mini** orientado a Spectrum 128K. Como el resto (texto/imágenes/bytecode) se lee desde los slots del cartucho, los bancos de RAM se reservan para lo que debe estar en RAM: la **música** (PT3/WyzTracker, que se reproduce desde RAM) y los **arrays `DIM`** (que deben ser escribibles; se reparten en bancos RAM dedicados que nunca colisionan con la música). Aprovecha muchos slots Dandanator (hasta ~480 KB de contenido). Limitación conocida: si la música, los arrays y el contenido fuerzan a usar todos los bancos de RAM, la compilación aborta con un error claro.
+  -- **esxdos**: Versión para interfaces **divMMC/divIDE con tarjeta SD** (esxDOS), orientada a Spectrum 128K. Funciona como el `plus3` (recursos cargados dinámicamente por demanda desde ficheros), pero accediendo a la SD mediante la API de esxDOS (`RST $08`) en lugar del disco +3. A diferencia del resto de targets, **no produce un único fichero**, sino varios ficheros que hay que copiar a la SD (ver la nota más abajo). Incluye la opción experimental `-autoboot`.
 
 - **input.txt**: Fichero de entrada con el guion de la aventura.
 - **SJASMPLUS_PATH**: Ruta al ejecutable de SjASMPlus.
@@ -298,6 +299,30 @@ cydc_cli.py [-h] [-l MIN_LENGTH] [-L MAX_LENGTH] [-s SUPERSET_LIMIT]
 > gráfica independiente, **`mld2rom_gui.py`** (lanzadores `mld2rom_gui.cmd` /
 > `mld2rom_gui.sh`), para crear la ROM con más opciones: nombre del juego, fuente
 > del menú, gráfico de fondo, los textos del menú, autoarranque y efecto de borde.
+
+> **Nota sobre ESXDOS (ficheros de salida y su ubicación en la SD).** A diferencia
+> del resto de targets, el target `esxdos` **no genera un único fichero**, sino un
+> conjunto de ficheros en `OUTPUT_PATH` que hay que copiar a la tarjeta SD:
+>
+> - **`NOMBRE.tap`** — cargador de arranque (un programa BASIC). Es lo que se lanza.
+> - **`NOMBRE.DAT`** — datos residentes del juego (intérprete + texto/bytecode + música
+>   WyzTracker si la hay). El cargador lo abre por su nombre.
+> - **`NNN.CSC`** — una por cada imagen (streaming); **`NNN.BIN`** — una por cada pista
+>   de música Vortex (PT3, streaming). Solo se generan si la aventura usa imágenes/música.
+>
+> Como el cargador y el motor abren estos ficheros **por nombre relativo al directorio
+> actual**, todos (`NOMBRE.tap`, `NOMBRE.DAT`, `NNN.CSC`, `NNN.BIN`) deben estar **en la
+> misma carpeta de la SD**. Para jugar: pulsar NMI y seleccionar `NOMBRE.tap` en el
+> navegador de esxDOS (que sitúa el directorio actual en esa carpeta). Los ficheros de
+> partida guardada (`NN.SAV`) se crean también en esa carpeta.
+>
+> **Con `-autoboot` (EXPERIMENTAL, requiere esxDOS 0.8.7+).** Se generan además
+> **`AUTOBOOT.BAS`** y **`ESXDOS.CFG`**. Para que el juego arranque solo al encender:
+> copia `AUTOBOOT.BAS` a **`/SYS/`** de la SD, pon **`AutoBoot=1`** en
+> **`/SYS/CONFIG/ESXDOS.CFG`** (puedes usar el `ESXDOS.CFG` generado, o editar el tuyo),
+> y coloca `NOMBRE.DAT` y los medios en la raíz de la SD. **Esta función solo se puede
+> verificar en hardware real** (el arranque en frío de esxDOS no es emulable), por eso
+> es experimental.
 
 El compilador es un programa escrito en Python, por lo que se requiere tener el entorno de Python instalado. Para mayor comodidad, se incluye en la distribución un Python embebido y un guion batch llamado `cydc.cmd` para lanzarlo desde la línea de comandos.
 
@@ -1838,7 +1863,7 @@ Con cualquier otro valor, el resultado está indefinido.
 
 ### ISDISK()
 
-_Función_ que devuelve 1 si el intérprete es la versión de Plus3 y 0 en caso contrario.
+_Función_ que devuelve 1 si el target carga sus recursos (imágenes, música, partidas) desde un sistema de ficheros —es decir, disco Plus3 o tarjeta SD de ESXDOS— y 0 en caso contrario (cinta o cartucho Dandanator, donde los recursos residen en memoria). Es útil para que la aventura sepa si los medios se cargan bajo demanda.
 
 ### LASTPOS(ID)
 
@@ -2452,7 +2477,9 @@ Los errores de motor son, como su nombre indica, los errores propios del motor c
 - System Error 7: Acceso a posición del array fuera del rango.
 - System Error 8: Opción perdida. Al hacer scroll, las opciones declaradas se desplazan hacia arriba, si una de ellas sale por el límite superior de los márgenes, se genera este error.
 
-Los errores de disco son los errores que pudiesen ocasionarse cuando el motor del juego accede al disco, y corresponden con los errores de +3DOS:
+Los errores de disco son los errores que pudiesen ocasionarse cuando el motor del juego accede al disco o a la tarjeta de almacenamiento. Se muestran en pantalla como `DISK ERROR No:` seguido del código, y detienen la ejecución del juego (a diferencia de los errores recuperables de `SAVE`/`LOAD`, que se consultan con `SAVERESULT()`).
+
+En el target **Plus3** corresponden con los errores de +3DOS:
 
 - Disk Error 0: Drive not ready
 - Disk Error 1: Disk is write protected
@@ -2483,6 +2510,42 @@ Los errores de disco son los errores que pudiesen ocasionarse cuando el motor de
 - Disk Error 36: Drive in use (trying to re-map or remove a drive with files open)
 
 La aparición de estos errores ocurre cuando se accede al disco, al buscar más trozos de texto, imágenes, etc. Si aparece el error 23 (File not found), suele ser que se haya olvidado de incluir algún fichero necesario en el disco. Otros errores ya suponen algún error de la unidad de disco o del propio disco.
+
+En el target **ESXDOS** (interfaces divMMC/divIDE con tarjeta SD) corresponden con los códigos de error de esxDOS:
+
+- Disk Error 1: O.K. (sin error)
+- Disk Error 2: Nonsense in esxDOS (operación sin sentido)
+- Disk Error 3: Statement end error
+- Disk Error 4: Wrong file type (tipo de fichero incorrecto)
+- Disk Error 5: No such file or directory (fichero o directorio no encontrado)
+- Disk Error 6: I/O error (error de entrada/salida)
+- Disk Error 7: Invalid filename (nombre de fichero inválido)
+- Disk Error 8: Access denied (acceso denegado)
+- Disk Error 9: Drive full (tarjeta/disco lleno)
+- Disk Error 10: Invalid I/O request (petición de E/S inválida)
+- Disk Error 11: No such drive (unidad no encontrada)
+- Disk Error 12: Too many open files (demasiados ficheros abiertos)
+- Disk Error 13: Bad file descriptor (descriptor de fichero inválido)
+- Disk Error 14: No such device (dispositivo no encontrado)
+- Disk Error 15: File pointer overflow (desbordamiento del puntero de fichero)
+- Disk Error 16: Is a directory (es un directorio)
+- Disk Error 17: Not a directory (no es un directorio)
+- Disk Error 18: File already exists (el fichero ya existe)
+- Disk Error 19: Invalid path (ruta inválida)
+- Disk Error 20: No SYS (falta el sistema)
+- Disk Error 21: Path too long (ruta demasiado larga)
+- Disk Error 22: No such command (comando no encontrado)
+- Disk Error 23: File in use (fichero en uso)
+- Disk Error 24: File is read only (fichero de solo lectura)
+- Disk Error 25: Verify failed (fallo de verificación)
+- Disk Error 26: Loading .KO failed (fallo de carga)
+- Disk Error 27: Directory not empty (directorio no vacío)
+- Disk Error 28: MAPRAM is active
+- Disk Error 29: Drive is busy (unidad ocupada)
+- Disk Error 30: Unknown filesystem (sistema de ficheros desconocido)
+- Disk Error 31: Device is busy (dispositivo ocupado)
+
+En el caso de ESXDOS, el error más habitual es el 5 (No such file or directory), que suele indicar que se ha olvidado de copiar en la tarjeta SD algún fichero necesario (la imagen `.CSC`, la música `.BIN`, la partida `.SAV` o el propio fichero de datos `.DAT` del juego).
 
 ---
 
