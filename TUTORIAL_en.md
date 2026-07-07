@@ -1,6 +1,6 @@
 # Choose Your Destiny Tutorial
 
-![logo](assets/cyddeluxe_small.png)
+![logo](assets/cydlogo_2_small.png)
 
 - [Choose Your Destiny Tutorial](#choose-your-destiny-tutorial)
   - [Introduction](#introduction)
