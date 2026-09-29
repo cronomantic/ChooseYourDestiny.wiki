@@ -65,6 +65,7 @@ Además, también puede mostrar imágenes comprimidas y almacenadas en el mismo 
     - [OPTION VALUE(varexpression) GOSUB ID](#option-valuevarexpression-gosub-id)
     - [CHOOSE](#choose)
     - [CHOOSE IF WAIT expression THEN GOTO ID](#choose-if-wait-expression-then-goto-id)
+    - [CHOOSE IF WAIT expression THEN GOSUB ID](#choose-if-wait-expression-then-gosub-id)
     - [CHOOSE IF CHANGED THEN GOSUB ID](#choose-if-changed-then-gosub-id)
     - [OPTIONSEL()](#optionsel)
     - [NUMOPTIONS()](#numoptions)
@@ -235,9 +236,11 @@ cydc_cli.py [-h] [-l MIN_LENGTH] [-L MAX_LENGTH] [-s SUPERSET_LIMIT]
               [-T EXPORT-TOKENS_FILE] [-t IMPORT-TOKENS-FILE] [-C EXPORT-CHARSET]
               [-c IMPORT-CHARSET] [-S] [-n NAME] [-img IMAGES_PATH] [-trk TRACKS_PATH]
               [-sfx SFX_ASM_FILE] [-scr LOAD_SCR_FILE] [-v] [-V] [-trim] [-dce] [-code]
-              [--no-strict-colons] [--max-errors MAX_ERRORS] [-pause PAUSE_AFTER_LOAD]
-              [-wyz] [-il NUM_IMAGE_LINES] [-720]
-              {48k,128k,plus3,mld,mld128,esxdos} input.cyd SJASMPLUS_PATH OUTPUT_PATH
+              [--no-strict-colons] [--max-errors MAX_ERRORS] [--check] [--no-warn-unused]
+              [--no-warn-gosub] [--no-warn-shared-vars] [--debug-stack] [--debug-errors]
+              [--token-format {auto,flat,nested}]
+              [-pause PAUSE_AFTER_LOAD] [-wyz] [-il NUM_IMAGE_LINES] [-720]
+              {48k,128k,plus3,mld,mld128,esxdos} input.cyd [SJASMPLUS_PATH] [OUTPUT_PATH]
 ```
 
 - **\-h**: Muestra la ayuda
@@ -246,6 +249,7 @@ cydc_cli.py [-h] [-l MIN_LENGTH] [-L MAX_LENGTH] [-s SUPERSET_LIMIT]
 - **\-s SUPERSET_LIMIT**: Límite para el superconjunto de la heurística de la búsqueda (por defecto, 100).
 - **\-T EXPORT-TOKENS_FILE**: Exportar al fichero JSON indicado por el parámetro las abreviaturas encontradas.
 - **\-t IMPORT-TOKENS-FILE**: Importar abreviaturas desde el fichero indicado y obviar la búsqueda de las mismas.
+- **\-\-token-format {auto,flat,nested}**: Formato de las abreviaturas. Con `nested` (anidadas) una abreviatura puede contener otras, lo que suele comprimir los textos entre un 5 y un 10 % más en aventuras con bastante texto; el intérprete se genera entonces con otro descompresor, que ocupa lo mismo que el habitual. Con `auto` (por defecto) el compilador prueba los dos formatos y se queda con el que ocupe menos, así que con poco texto sigue usando el formato simple (`flat`) y el resultado es idéntico al de antes. Un fichero exportado con `-T` conserva el formato con el que se generó, y al importarlo con `-t` se usa ese mismo formato.
 - **\-C EXPORT-CHARSET**: Exporta el juego de caracteres 6x8 usado por defecto en formato JSON.
 - **\-c IMPORT-CHARSET**: Importa en formato JSON el juego de caracteres a emplear.
 - **\-S**: Si un fragmento de texto comprimido no cabe en un banco, se divide en dos entre el banco actual y el siguiente con esta opción activada. Si no, el fragmento pasa al banco siguiente.
@@ -261,6 +265,12 @@ cydc_cli.py [-h] [-l MIN_LENGTH] [-L MAX_LENGTH] [-s SUPERSET_LIMIT]
 - **\-code**: Muestra el bytecode generado.
 - **\-\-no-strict-colons**: Permite sintaxis antigua sin separadores `:` entre sentencias en una misma línea.
 - **\-\-max-errors MAX_ERRORS**: Máximo de errores de parser/preprocesador que se informan antes de detenerse (por defecto 20).
+- **\-\-check**: Solo comprueba si el script tiene errores (de sintaxis, de símbolos y los del generador de código, como un `RESTORE` sin `DATA` detrás), sin ensamblarlo ni generar ficheros, así que no hacen falta `SJASMPLUS_PATH` ni `OUTPUT_PATH`. Es mucho más rápido que compilar, porque no busca abreviaturas. Termina con código 0 si no hay errores y 1 si los hay. No comprueba si la aventura cabe en memoria ni si existen las imágenes o la música.
+- **\-\-no-warn-unused**: No avisa de las etiquetas, variables y arrays de datos declarados que no se usan nunca. Estos avisos (`WARNING [PARSER]`) no detienen la compilación. Solo se dan para los ficheros que están dentro de la carpeta del script, así que las librerías incluidas desde fuera no avisan de las rutinas que no llamas. Las constantes no se avisan, porque es normal no usarlas todas (por ejemplo, las de un `ENUM`).
+- **\-\-no-warn-gosub**: No avisa de los problemas con `GOSUB` y `RETURN` que el compilador encuentra al analizar el flujo del programa (ver [GOSUB ID](#gosub-id)): un `RETURN` al que se puede llegar sin ningún `GOSUB` pendiente y una subrutina que puede terminar sin `RETURN`, siguiendo por el código principal. Estos avisos (`WARNING [CODEGEN]`) no detienen la compilación.
+- **\-\-no-warn-shared-vars**: No avisa de las variables que un fichero declara y otro fichero usa con otro nombre, por su número (`SET 205 TO ...`) o desde otra variable (`SET v TO {...}` pasándose de `v`). Es la forma de pisar sin darse cuenta las variables de una librería, como las 200..211 de `sprites.cyd`. Reutilizar una variable con varios nombres dentro de un mismo fichero no avisa, ni usarla por su nombre desde cualquier fichero. Estos avisos (`WARNING [CODEGEN]`) no detienen la compilación.
+- **\-\-debug-stack**: Para depurar. El intérprete comprueba la pila de `GOSUB` al ejecutarse: un `RETURN` sin `GOSUB` pendiente da el error de sistema 9, y un `GOSUB` que llenaría la pila, el 10, en lugar de colgar o reiniciar el Spectrum. Añade unos 30 bytes al intérprete y un poco de trabajo a cada `GOSUB` y `RETURN`, así que conviene quitarlo en la versión final.
+- **\-\-debug-errors**: Para depurar. Cuando se produce un error de sistema, el mensaje dice también en qué instrucción, y el compilador escribe junto al juego un fichero `.map` que lo traduce a fichero y línea (ver [Códigos de error](#códigos-de-error)). Sin esta opción el intérprete no cambia; con ella, las instrucciones que no pueden fallar van igual de rápido, así que conviene quitarla solo por los bytes.
 - **\-pause**: Número de segundos de pausa después de finalizar el proceso de carga, se puede cancelar con cualquier pulsación de tecla.
 - **\-wyz**: Usar música de tipo WyzTracker, en lugar de Vortex Tracker.
 - **\-il NUM_IMAGE_LINES**: Número de líneas que se emplearán en los ficheros de imagen (por defecto, 192).
@@ -495,12 +505,16 @@ llamas con `GOSUB`.
 ```
 
 Cada librería reserva un bloque de variables como espacio de trabajo. Los bloques
-**no se solapan**, de modo que puedes usar varias a la vez:
+**no se solapan**, de modo que puedes usar varias a la vez. Si tu programa usa
+alguno de esos números con otro nombre o directamente por su número, el compilador
+avisa (ver `--no-warn-shared-vars`):
 
 | Librería | Variables reservadas |
 |----------|----------------------|
 | `math16_32.cyd` | 224..254 |
 | `strings.cyd`   | 216..223 |
+| `sprites.cyd`   | 200..211 |
+| `sprites_px.cyd` | 200..212 (en lugar de `sprites.cyd`) |
 
 ### `math16_32.cyd` — aritmética de 16 y 32 bits
 
@@ -575,6 +589,99 @@ buffer), `stLen` (capacidad en caracteres) y, para copiar o comparar, `stB2`
 
 Hay un ejemplo completo en `examples/strings_library`.
 
+### `sprites.cyd` — sprites con máscara
+
+Pinta trozos de la imagen cargada en el buffer (`PICTURE`) sobre la pantalla **sin
+borrar el fondo**. Cada sprite lleva su máscara: la silueta de lo que tapa, dibujada
+en tinta en la misma imagen. El núcleo es ensamblador Z80 nativo; si no llamas a
+ninguna rutina, no se incluye nada.
+
+El sprite y su posición horizontal se miden en caracteres (8x8), como en `BLIT`. La
+posición vertical es `sprDY` caracteres más `sprPY` píxeles: con `sprPY` a 0 todo va
+por caracteres; para mover un sprite píxel a píxel, deja `sprDY` a 0 y usa `sprPY`
+como la Y en píxeles (0..191). Lo que sale de la pantalla por la derecha o por abajo
+se recorta. Parámetros (variables 200..211):
+
+| Variables | Significado |
+|-----------|-------------|
+| `sprX`, `sprY` | esquina del sprite en el buffer |
+| `sprW`, `sprH` | ancho y alto |
+| `sprMX`, `sprMY` | esquina de su máscara en el buffer |
+| `sprDX`, `sprDY` | posición en pantalla, en caracteres |
+| `sprPY` | píxeles que se suman a `sprDY` |
+| `sprAttr` | 0: los colores de la pantalla no cambian; 1: el sprite pone sus colores en las celdas donde su máscara no está vacía (con `sprPY`, en la celda donde cae la mayor parte) |
+| `sprSlot` | hueco de `sprSave` / `sprRestore` (0..3) |
+| `sprErr` | 1: lo que `sprSave` tenía que guardar no cabe en el hueco; 2: no existe ese hueco |
+
+| Rutina | Efecto |
+|--------|--------|
+| `sprDraw` | pantalla = (pantalla AND NOT máscara) OR sprite |
+| `sprXor` | pantalla = pantalla XOR sprite (sin máscara; repetirlo lo borra) |
+| `sprSave` | guarda en el hueco `sprSlot` lo que hay en pantalla donde iría el sprite |
+| `sprRestore` | vuelve a poner lo guardado en el hueco `sprSlot`, donde estaba |
+
+**Ejemplo:** un personaje de 2x3 caracteres sobre un escenario.
+
+```cyd
+[[
+    INCLUDE "../../lib/sprites.cyd"
+    PICTURE 1 : DISPLAY 1        /* el escenario, en pantalla */
+    PICTURE 2                    /* la hoja de sprites, al buffer (no se ve) */
+    SET sprX TO 0 : SET sprY TO 0 : SET sprW TO 2 : SET sprH TO 3
+    SET sprMX TO 2 : SET sprMY TO 0      /* la máscara, a su derecha */
+    SET sprDX TO 14 : SET sprDY TO 10
+    GOSUB sprDraw
+]]
+```
+
+**Sprites que se mueven.** En cada paso: `sprSave` guarda el fondo donde va a ir el
+sprite, `sprDraw` lo pinta y, antes de moverlo, `sprRestore` repone el fondo (en su
+sitio, aunque ya hayas cambiado `sprDX`/`sprDY`). Si se mueven varios, cada uno usa
+su hueco (`sprSlot`) y se restauran **en el orden contrario al que se guardaron**
+(el último guardado, el primero): así el fondo queda bien aunque se crucen. Para
+animarlos, cambia en cada paso `sprX`/`sprY` al siguiente fotograma de la hoja.
+
+Hay un ejemplo completo en `examples/sprites`: un personaje que camina por
+caracteres y una pelota que bota píxel a píxel, cada uno en su hueco.
+
+Hay 4 huecos de 8 caracteres (un sprite de 2x3 que no está alineado toca 2x4
+celdas); las constantes `SPR_SLOTS` y `SPR_SLOT_CHARS` del fichero los cambian, a 9
+bytes por carácter. En total ocupa unos 1030 bytes (730 de código y 300 de huecos),
+solo si se usa; en 128K y +3 van en un banco paginado, fuera de la memoria
+principal.
+
+### `sprites_px.cyd` — sprites con X al píxel
+
+El sprite y su posición horizontal se miden en caracteres; `sprites_px.cyd` es la
+misma librería con una variable más, `sprPX` (212): los píxeles que se suman a
+`sprDX`. Todo lo demás (rutinas, parámetros y huecos) funciona igual. Para mover un
+sprite píxel a píxel en horizontal, deja `sprDX` a 0 y usa `sprPX` como la X en
+píxeles (0..255). Con `sprAttr` a 1, los colores van a la columna donde cae la mayor
+parte de cada celda.
+
+Es una librería aparte porque la X al píxel cuesta. Cuando no cae en un borde de
+carácter, cada fila del sprite y de su máscara se desplaza al pintarla, y un sprite
+de 2x3 tarda casi medio frame en vez de 0,2. Además ocupa unos 490 bytes más: el
+código, dos buffers de fila y huecos de 12 caracteres en vez de 8 (un 2x3 que no
+está alineado ni en X ni en Y toca 3x4 celdas). Incluye solo una de las dos:
+comparten variables y etiquetas.
+
+```cyd
+[[
+    INCLUDE "../../lib/sprites_px.cyd"
+    PICTURE 1 : DISPLAY 1
+    PICTURE 2
+    SET sprX TO 0 : SET sprY TO 0 : SET sprW TO 2 : SET sprH TO 3
+    SET sprMX TO 2 : SET sprMY TO 0
+    SET sprDX TO 0 : SET sprPX TO 117    /* X = 117 píxeles */
+    SET sprDY TO 0 : SET sprPY TO 80     /* Y = 80 píxeles */
+    GOSUB sprDraw
+]]
+```
+
+Hay un ejemplo en `examples/sprites_px`: el de `examples/sprites` con el personaje
+caminando píxel a píxel.
+
 ---
 
 ## Rutinas nativas (IMPORT / CALL)
@@ -606,6 +713,9 @@ Intervienen dos palabras clave:
 - **`CALL nombre`** ejecuta la rutina. Piénsalo como el equivalente nativo de
   `GOSUB`: `GOSUB etiqueta` llama a una subrutina escrita en CYD, `CALL nombre`
   llama a una escrita en Z80.
+- **`CALL nombre` como valor**: dentro de una expresión (`SET x TO CALL nombre`,
+  `IF CALL nombre = 1 THEN ...`, `PRINT CALL nombre + 1`), la rutina se ejecuta y
+  su resultado es el byte que deja en el registro **`A`** al hacer `RET`.
 
 ### Cómo escribir la rutina
 
@@ -621,7 +731,8 @@ El contrato (ABI) es deliberadamente pequeño:
   variables. Cada variable CYD `n` es el byte en `FLAGS + n`.
 - **Las entradas y salidas viajan por variables.** El guion pone los argumentos en
   variables con `SET`, llama a la rutina y lee los resultados con `@var`. La rutina
-  los lee y escribe en `FLAGS + n`. No hay otra convención de llamada que recordar.
+  los lee y escribe en `FLAGS + n`. Si devuelve un solo byte, puede dejarlo en `A` y
+  usarse como valor (`SET x TO CALL nombre`); con un `CALL` normal, `A` se ignora.
 - Debe terminar con **`RET`** y no debe saltar por su cuenta a rutinas internas del
   motor. Puede usar libremente `AF`/`BC`/`DE`/`HL`/`IX`/`IY` (el motor guarda y
   restaura `IX`/`IY`, que usa internamente). Para lo que sí necesitas —acceder a los
@@ -1347,9 +1458,16 @@ Salta a la etiqueta _ID_.
 
 Salto de subrutina, hace un salto a la etiqueta _ID_, pero vuelve al siguiente comando cuanto encuentra un comando `RETURN`.
 
+El intérprete guarda la dirección de vuelta en una pila con sitio para unos 250 `GOSUB` anidados, y no la comprueba. Por eso:
+
+- Una subrutina debe terminar siempre con `RETURN`. Si sale con `GOTO` (por ejemplo, volviendo a la localidad), su dirección de vuelta se queda en la pila; al repetirlo unos cientos de veces, la pila invade la memoria de las variables y el juego se cuelga o se reinicia.
+- A una subrutina solo se debe llegar con `GOSUB`, `OPTION GOSUB` o los `THEN GOSUB` de `CHOOSE`. Si se entra con `GOTO`, o cayendo desde el código que tiene encima (por ejemplo, al incluir un fichero de subrutinas al principio sin un `GOTO` que las salte), su `RETURN` no tiene adónde volver.
+
+El compilador analiza el flujo del programa y avisa de los dos casos (`WARNING [CODEGEN]`) con la línea donde ocurren; se desactiva con `--no-warn-gosub`. Para comprobarlo también al ejecutar, compila con `--debug-stack` (ver [Códigos de error](#códigos-de-error)).
+
 ### RETURN
 
-Retorna al punto posterior de la llamada de la subrutina, ver `GOSUB`
+Retorna al punto posterior de la llamada de la subrutina, ver `GOSUB`. Si no hay ningún `GOSUB` pendiente, el resultado es imprevisible.
 
 ### IF condexpression THEN ... ENDIF
 
@@ -1492,6 +1610,10 @@ Recuerda que si se borra la pantalla antes de este comando, perderás las opcion
 
 Funciona exactamente igual que `CHOOSE`, pero con la salvedad de que se declara un timeout, que si se agota sin seleccionar ninguna opción, salta a la etiqueta _ID_.
 El timeout tiene como máximo 65535 (16 bits).
+
+### CHOOSE IF WAIT expression THEN GOSUB ID
+
+Igual que el anterior, pero al agotarse el tiempo hace un salto de subrutina a la etiqueta _ID_. Su `RETURN`, como el de una opción `OPTION GOSUB`, vuelve al comando siguiente al `CHOOSE`. Es útil, por ejemplo, para que los enemigos ataquen si el jugador se queda quieto.
 
 ### CHOOSE IF CHANGED THEN GOSUB ID
 
@@ -1988,6 +2110,8 @@ Opciones principales:
 - `-tok, --tokens-file`: Ruta de tokens. Si no existe, usa `-T` automáticamente; si existe, usa `-t`.
 - `-chr, --charset-file`: Ruta del JSON de caracteres (se usa si existe).
 - `-il, --image-lines`, `-l`, `-L`, `-s`, `-S`, `-trim`, `-code`, `--no-strict-colons`, `-pause`, `-wyz`, `-720`.
+- `--token-format {auto,flat,nested}`, `--no-warn-unused`, `--no-warn-gosub`, `--no-warn-shared-vars`, `--debug-stack`, `--debug-errors`: se pasan tal cual al compilador.
+- `--check`: solo comprueba si el script tiene errores, sin generarlo; en este modo no hace falta `SJASMPLUS_PATH`.
 
 Nota: tras una compilación `plus3` correcta, limpia automáticamente los ficheros temporales `SCRIPT.DAT`, `DISK` y `CYD.BIN`.
 
@@ -2020,9 +2144,12 @@ SET CYDC_EXTRA_PARAMS=
 
 REM Run emulator after compilation (none/internal/default)
 REM     -None: Do nothing
-REM     -internal: run the compiled file with Zesarux (must be on the directory .\tools\zesarux\)
+REM     -internal: run the compiled file with ZEsarUX (see ZESARUX_PATH)
 REM     -default: run the compiled file with the program set on Windows to run its extension
 SET RUN_EMULATOR=none
+
+REM Path to zesarux.exe (internal). Empty: .\tools\zesarux\, the newest .\tools\ZEsarUX*\ or the PATH
+SET ZESARUX_PATH=
 
 REM Backup CYD file after compilation (yes/no) on ./BACKUP directory.
 SET BACKUP_CYD=no
@@ -2040,17 +2167,19 @@ REM --------------------------------------
   -- plus3: Genera un fichero DSK para Spectrum +3, con mayor capacidad y carga dinámica de recursos.
   -- mld: Genera un fichero MLD estricto de 48K (sin bancos) para Dandanator.
   -- mld128: Genera un fichero MLD para Dandanator orientado a Spectrum 128K. Los bancos RAM se usan para la música y para los arrays `DIM` (que deben ser escribibles); el resto de datos de la aventura (texto/imágenes/bytecode) se lee directamente de los slots del cartucho.
+  -- esxdos: Genera un TAP de arranque y los ficheros para la tarjeta SD de un divMMC/divIDE con esxDOS (ver [cydc](#cydc-compilador)).
 - La variable `IMGLINES` es el número de líneas horizontales de los ficheros de imagen que se comprimirán. Por defecto es 192 (la pantalla completa del Spectrum)
 - La variable `LOAD_SCR` es la ruta a un fichero de tipo SCR (pantalla de Spectrum) con la pantalla que se usará durante la carga.
 - La variable `CYDC_EXTRA_PARAMS` se usa para añadir parámetros extra en la llamada al compilador [cydc](#cydc-compilador).
 - La variable `RUN_EMULATOR` indica si queremos que se ejecute el programa compilado bajo un emulador con los siguientes valores posibles:
   -- none: Si no queremos que haga esto.
-  -- internal: Ejecuta el fichero compilado bajo ZEsarUX en `.\tools\ZEsarUX_win-11.0\`.
+  -- internal: Ejecuta el fichero compilado bajo ZEsarUX (ver `ZESARUX_PATH`). El +3 arranca como un +3 con ROM 4.1, y esxdos como un 128K con divMMC y la carpeta del juego como tarjeta SD.
   -- default: Si la extensión del fichero está asociada bajo Windows con otro emulador, lo ejecutará con éste.
+- La variable `ZESARUX_PATH` es la ruta de `zesarux.exe` para `internal`. Si se deja vacía, se busca en `.\tools\zesarux\`, después en la carpeta `.\tools\ZEsarUX*\` de versión más alta (por ejemplo `.\tools\ZEsarUX_win-13.0\`) y por último en el `PATH`.
 - La variable `BACKUP_CYD` con el valor `yes` hace una copia de seguridad del fichero actual dentro del directorio `.\BACKUP`. Cada copia añade al nombre del fichero la fecha en la cual se creó.
 - La variable `BACKUP_MAX_FILES` limita cuántas copias se conservan por juego (`0` significa ilimitadas).
 
-El guión producirá un fichero DSK o TAP (dependiendo del formato seleccionado en `TARGET`) que podrás ejecutar con tu emulador favorito. Pero si deseas acelerar más el trabajo, si te descargas [Zesarux](https://github.com/chernandezba/zesarux) y lo instalas en la carpeta `.\tools\ZEsarUX_win-11.0`, tras la compilación se ejecutará automáticamente con las opciones adecuadas.
+El guión producirá un fichero DSK o TAP (dependiendo del formato seleccionado en `TARGET`) que podrás ejecutar con tu emulador favorito. Pero si deseas acelerar más el trabajo, si te descargas [ZEsarUX](https://github.com/chernandezba/zesarux) y lo descomprimes dentro de `.\tools\` (queda como `.\tools\ZEsarUX_win-<versión>\`), con `RUN_EMULATOR=internal` se ejecutará automáticamente tras la compilación con las opciones adecuadas.
 
 ### Compilador GUI (make_adventure_gui v1.0.0)
 
@@ -2059,10 +2188,14 @@ Para aquellos que prefieren una interfaz gráfica en lugar de editar scripts o l
 **Características:**
 - Soporte multiplataforma (Windows, Linux, macOS con Python 3.11+)
 - Python integrado en Windows (sin necesidad de instalar Python por separado)
-- 26 opciones configurables incluyendo objetivos de compilación, rutas y acciones posteriores a la compilación
+- 30 opciones configurables incluyendo objetivos de compilación, rutas, formato de las abreviaturas, avisos de símbolos sin usar y de problemas con `GOSUB`/`RETURN`, comprobación de la pila de `GOSUB` al ejecutar (`--debug-stack`) y acciones posteriores a la compilación
+- Botón **Comprobar**, que busca errores en el guion sin ensamblarlo (`--check`), en un segundo y sin necesidad de SjASMPlus
 - Persistencia de configuración (recordada entre sesiones)
 - Soporte completo de internacionalización (Inglés y Español) con cambio de idioma en tiempo real mediante lista desplegable
-- Visualización en tiempo real del resultado de la compilación
+- Visualización en tiempo real del resultado de la compilación, con los errores en rojo, los avisos en naranja y un resumen al final. Un doble clic sobre un `fichero.cyd:12` del registro abre el fichero en esa línea
+- Botón **Ejecutar**, que abre en el emulador el último juego compilado sin volver a compilarlo, y botón **Abrir carpeta**, que abre la carpeta de salida. El emulador interno es ZEsarUX: la GUI lo busca en `tools/zesarux/`, en la carpeta `tools/ZEsarUX-<versión>/` más reciente (donde lo deja `tools/build_emu_tools.sh` en Linux) o en el `PATH`
+- Campo **Error del juego**: con un juego compilado con «Mostrar dónde ocurren los errores de sistema» (`--debug-errors`), pega el mensaje de `SYSTEM ERROR` y te dice en qué línea del guion ocurrió (ver [Códigos de error](#códigos-de-error))
+- Las opciones del compilador van agrupadas (Optimización, Avisos, Depuración y Compatibilidad) y cada una explica qué hace al dejar el ratón encima
 - Ocultar ventana de consola en Windows para un inicio limpio
 
 **Lanzando la GUI:**
@@ -2139,8 +2272,9 @@ RUN_EMULATOR="none"
 # Custom emulator command (used when RUN_EMULATOR=custom)
 CUSTOM_EMULATOR_CMD="fuse \${OUTPUT_FILE}"
 
-# Path to ZEsarUX (used when RUN_EMULATOR=internal)
-ZESARUX_PATH="./tools/ZEsarUX_linux/zesarux"
+# Path to ZEsarUX (used when RUN_EMULATOR=internal). Empty: ./tools/zesarux/,
+# the newest ./tools/ZEsarUX-<version>/ or the PATH
+ZESARUX_PATH=""
 
 # Backup CYD file after compilation (yes/no)
 BACKUP_CYD="no"
@@ -2157,11 +2291,12 @@ BACKUP_MAX_FILES=0
   -- plus3: Genera un fichero DSK para Spectrum +3, con mayor capacidad y carga dinámica de recursos.
   -- mld: Genera un fichero MLD estricto de 48K (sin bancos) para Dandanator.
   -- mld128: Genera un fichero MLD para Dandanator orientado a Spectrum 128K. Los bancos RAM se usan para la música y para los arrays `DIM` (que deben ser escribibles); el resto de datos de la aventura (texto/imágenes/bytecode) se lee directamente de los slots del cartucho.
+  -- esxdos: Genera un TAP de arranque y los ficheros para la tarjeta SD de un divMMC/divIDE con esxDOS (ver [cydc](#cydc-compilador)).
 - La variable `IMGLINES` es el número de líneas horizontales de los ficheros de imagen que se comprimirán. Por defecto es 192 (la pantalla completa del Spectrum)
 - La variable `LOAD_SCR` es la ruta a un fichero de tipo SCR (pantalla de Spectrum) con la pantalla que se usará durante la carga.
 - `RUN_EMULATOR` admite `none`, `internal` (ZEsarUX) o `custom`.
 - `CUSTOM_EMULATOR_CMD` se usa cuando `RUN_EMULATOR=custom`.
-- `ZESARUX_PATH` define la ruta del ejecutable para el modo `internal`.
+- `ZESARUX_PATH` define la ruta del ejecutable para el modo `internal`. Si se deja vacía, se busca en `./tools/zesarux/`, después en la carpeta `./tools/ZEsarUX-<versión>/` más alta (donde lo deja `tools/build_emu_tools.sh`) y por último en el `PATH`. Como en Windows, el +3 arranca como un +3 con ROM 4.1, y esxdos como un 128K con divMMC y la carpeta del juego como tarjeta SD.
 - `BACKUP_CYD` y `BACKUP_MAX_FILES` controlan la generación y rotación de copias de seguridad.
 
 ## Ejemplos
@@ -2311,6 +2446,23 @@ Ejemplo más sofisticado del uso de `BLIT`:
 - **Composición de escenas:** Construye escenas complejas combinando múltiples sprites.
 - **Optimización:** Demuestra técnicas para dibujar eficientemente.
 - **Sprites múltiples:** Gestión de varios elementos gráficos en pantalla.
+
+#### `examples\sprites` - Sprites con máscara
+**Nivel:** Intermedio | **Requiere:** Imágenes en `IMAGES`
+
+Muestra el uso de la librería `lib/sprites.cyd`: un personaje que camina y una
+pelota que bota sobre un escenario nocturno, sin borrarlo:
+- **Máscaras:** Cada sprite tapa solo su silueta (`sprDraw`); el cielo y las estrellas se ven alrededor.
+- **Animación:** El personaje tiene 4 fotogramas en la hoja de sprites; en cada paso `sprX` apunta al siguiente.
+- **Movimiento por caracteres y por píxeles:** El personaje avanza de carácter en carácter y la pelota sube y baja píxel a píxel (`sprPY`).
+- **Varios huecos de guardado:** Cada uno guarda su fondo en su hueco (`sprSlot`) y se restauran en orden inverso, así el fondo queda bien cuando se cruzan.
+
+#### `examples\sprites_px` - Sprites con X al píxel
+**Nivel:** Intermedio | **Requiere:** Imágenes en `IMAGES`
+
+El mismo escenario con la librería `lib/sprites_px.cyd`:
+- **X al píxel:** El personaje camina 2 píxeles por paso con `sprPX`, en vez de carácter a carácter.
+- **Coste:** Muestra la alternativa que ocupa más y pinta más despacio los sprites que no caen en un borde de carácter; si no hace falta la X al píxel, basta `lib/sprites.cyd`.
 
 #### `examples\Rocky_Horror_Show` - Animación de personajes
 **Nivel:** Avanzado
@@ -2468,14 +2620,29 @@ La aplicación puede generar errores en tiempo de ejecución. Los errores son de
 
 Los errores de motor son, como su nombre indica, los errores propios del motor cuando detecta una situación anómala. Son los siguientes:
 
-- System Error 1: El recurso accedido no existe. Es debido a que se ejecuta PICTURE o TRACK con un índice que no existe en la aventura, debido a que no se ha cargado la imagen o pista correspondiente al compilar. También sucede cuando se hace un RETURN sin hacer un GOSUB previo.
+- System Error 1: El recurso accedido no existe. Es debido a que se ejecuta PICTURE o TRACK con un índice que no existe en la aventura, debido a que no se ha cargado la imagen o pista correspondiente al compilar. Sin `--debug-stack`, un `RETURN` sin `GOSUB` previo también suele acabar en este error.
 - System Error 2: Se han creado demasiadas opciones, se ha superado el límite de opciones posibles.
 - System Error 3: No hay opciones disponibles, se ha lanzado un comando `CHOOSE` sin tener antes ninguna `OPTION` declarada.
-- System Error 4: El fichero con el módulo de música a cargar es demasiado grande, tiene que ser menor que 16Kib.
+- System Error 4: Un carácter del juego de caracteres mide más de 8 píxeles de ancho.
 - System Error 5: No hay un módulo de música cargado para reproducir.
 - System Error 6: Código de instrucción inválido.
 - System Error 7: Acceso a posición del array fuera del rango.
 - System Error 8: Opción perdida. Al hacer scroll, las opciones declaradas se desplazan hacia arriba, si una de ellas sale por el límite superior de los márgenes, se genera este error.
+- System Error 9: `RETURN` sin ningún `GOSUB` pendiente. Solo se comprueba al compilar con `--debug-stack`.
+- System Error 10: Demasiados `GOSUB` anidados: se ha llenado la pila de llamadas, normalmente porque una subrutina sale con `GOTO` en lugar de `RETURN` y se repite. Solo se comprueba al compilar con `--debug-stack`.
+
+Para saber dónde se produjo un error de sistema, compila con `--debug-errors`. El mensaje añade la posición de la instrucción que lo produjo, por ejemplo `SYSTEM ERROR No:7 at 0:42582` (bloque 0, dirección 42582), y el compilador escribe junto al juego un fichero `.map` con la posición de cada sentencia del guion:
+
+```
+0:42577	aventura.cyd:12	SET_D
+0:42580	aventura.cyd:13	PUSH_I
+0:42582	aventura.cyd:13	PUSH_VAL_ARRAY
+0:42586	aventura.cyd:13	POP_SET
+```
+
+La sentencia que buscas es la última de ese bloque cuya dirección no es mayor que la del mensaje. En la GUI no hace falta buscarla: pega el mensaje, o solo `0:42582`, en el campo **Error del juego** y te dice la línea y abre el fichero en ella. Los errores 9 y 10 solo existen con `--debug-stack`, así que para ellos hay que usar las dos opciones.
+
+Sin `--debug-errors` el intérprete no cambia. Con ella, cada instrucción que puede dar un error de sistema y que usa el juego (las que imprimen texto, `GOSUB`/`RETURN`, `OPTION`/`CHOOSE`, `PICTURE`, `TRACK`/`PLAY`/`LOOP` y los arrays) apunta dónde está, lo que le añade 3 bytes, y el mensaje de error ocupa unos 43 más; el resto de instrucciones no se hace más lento. Como la tabla de instrucciones del intérprete va alineada, esos bytes a veces caben en el hueco de alineación y otras hacen crecer el intérprete 256 bytes.
 
 Los errores de disco son los errores que pudiesen ocasionarse cuando el motor del juego accede al disco o a la tarjeta de almacenamiento. Se muestran en pantalla como `DISK ERROR No:` seguido del código, y detienen la ejecución del juego (a diferencia de los errores recuperables de `SAVE`/`LOAD`, que se consultan con `SAVERESULT()`).
 

@@ -1147,6 +1147,8 @@ One thing to note is that the subroutine is at the end, after `END`. This is so 
 
 And now, as usual, the clarifications and exceptions. Subroutines can be nested, that is, you can call a subroutine inside another. The return addresses will be stored in the stack in reverse order, but **BE CAREFUL, the stack has a limit**. This means you have a nesting limit. And as I explained in the previous paragraph, if you do a `RETURN` without a previous `GOSUB`, you will have at least one error, and at most, erroneous behavior.
 
+To help you with this, the compiler follows the program's flow and warns you (`WARNING [CODEGEN]`, with the line) if a `RETURN` can be reached with no `GOSUB` pending, for example because the subroutine is entered with a `GOTO` or by running into it from the code above, and also if a subroutine can end without `RETURN`, leaving with a `GOTO` to the rest of the program. The latter is particularly treacherous: each time one level of the stack stays taken and, after a few hundred, the game hangs. If you want the game itself to check it while it runs, build with the `--debug-stack` option (in the GUI compiler, "Check the GOSUB stack at runtime").
+
 Generally, the ideal time to call a subroutine is when you make a choice from a menu. So we've included the `OPTION GOSUB Label` variant, which will call the corresponding subroutine if that option is chosen. When it reaches the `RETURN` (always remember to end subroutines with it!), it will resume execution right after the `CHOOSE` of that option. With our new knowledge, let's fine-tune our code:
 
 ```
@@ -1528,10 +1530,14 @@ program; execution continues with your code and the routines only run when you
 call them.
 
 Each library reserves a small block of variables as its workspace, and the blocks
-do not overlap, so you can use several at once:
+do not overlap, so you can use several at once. Don't use those numbers for
+anything else in your program; if you do, the compiler warns you with a
+`WARNING`:
 
 - `lib/math16_32.cyd` (variables 224..254): 16- and 32-bit arithmetic.
 - `lib/strings.cyd` (variables 216..223): text-string input and handling.
+- `lib/sprites.cyd` (variables 200..211): masked sprites, covered in their own section below.
+- `lib/sprites_px.cyd` (variables 200..212): the same sprites with the X to the pixel too; it is used instead of `lib/sprites.cyd`.
 
 The manual has the full reference for every routine; here we will look at a couple
 of practical cases.
@@ -1796,7 +1802,7 @@ As final notes, three things to highlight:
 
 - Variables can only be used in the last two parameters, as is the case in this example. The parameters that define the rectangle to be cut are always fixed.
 - In all parameters, the unit is the 8x8 pixel character.
-- The implementation is slow due to its genericity, so if you are tempted to use them as "sprites", the results will be disappointing due to flickering.
+- The implementation is slow due to its genericity, so if you are tempted to use them as "sprites", the results will be disappointing due to flickering. That is what the sprites library is for, covered in the [Masked sprites](#masked-sprites) section.
 
 ### Strict Colon Mode (Syntax Enforcement)
 
@@ -1825,6 +1831,64 @@ PRINT "Values set"
 - If you prefer the old behavior (without strict colon mode), you can use the `--no-strict-colons` flag with the compiler
 - Strict Colon Mode improves code readability and prevents accidental statement concatenation
 - The compilation process enforces this rule consistently across all your adventure files
+
+---
+
+## Masked sprites
+
+As we have seen, `BLIT` copies a rectangle from the buffer to the screen as it is: whatever was underneath disappears. For a character or an object moving over a scene we need something else: it should cover only its silhouette, with the background still showing around it. That is a *masked sprite*, and we have it in the `lib/sprites.cyd` library.
+
+We need two pictures: the scene and a "sheet" with the sprites. On the sheet, next to each sprite (beside it or below) we draw its **mask**: the silhouette of what it covers, in ink. If the mask is one pixel bigger than the sprite all round, the sprite gets a thin outline in the paper colour, which helps to tell it from the background.
+
+To draw a sprite, we tell the library where the sprite and its mask are in the buffer, its size and where we want it on screen, all in characters as with `BLIT`, and call `sprDraw`:
+
+```
+[[
+    INCLUDE "../../lib/sprites.cyd"
+    PICTURE 0 : DISPLAY 1    /* the scene, on screen */
+    PICTURE 1                /* the sprite sheet, into the buffer (not shown) */
+    SET sprX TO 0 : SET sprY TO 0       /* the sprite on the sheet */
+    SET sprW TO 2 : SET sprH TO 3       /* its size */
+    SET sprMX TO 0 : SET sprMY TO 3     /* its mask, 3 rows below */
+    SET sprDX TO 14 : SET sprDY TO 15   /* where we want it */
+    GOSUB sprDraw
+    WAITKEY
+    END
+]]
+```
+
+Note the trick with the two pictures: `DISPLAY` puts the scene on screen and then `PICTURE 1` loads the sprite sheet into the buffer **without touching the screen**. From then on, the library's routines copy from the buffer to the screen whatever we ask them to.
+
+By default the sprite doesn't change the screen's colours: it takes the ink of each cell of the scene, which avoids colour clash. If you want it to use its own colours, do `SET sprAttr TO 1`.
+
+### Moving sprites
+
+To move a sprite you have to erase it before drawing it in its new position, and "erasing" here means putting back the scene that was underneath. That is what `sprSave` is for, saving what is on screen where the sprite is going, and `sprRestore`, putting it back where it was. Every step of the animation does the same:
+
+```
+    #Step
+    GOSUB sprRestore             /* erase the sprite: the background returns */
+    SET sprDX TO @sprDX + 1      /* move it */
+    GOSUB sprSave                /* save the background at the new position */
+    GOSUB sprDraw                /* and draw it on top */
+    WAIT 3
+    GOTO Step
+```
+
+(The first time `sprRestore` does nothing, since nothing has been saved yet.)
+
+To animate it while it walks, just point `sprX` at the next frame of the sheet each step.
+
+Two more details:
+
+- The horizontal position goes by characters, but the vertical one can be set to the pixel with `sprPY`, which is added to `sprDY`. To make something go up and down smoothly, leave `sprDY` at 0 and use `sprPY` as the height in pixels (0 to 191). If you need the horizontal one to the pixel too, include `lib/sprites_px.cyd` instead of `lib/sprites.cyd`: it has the same routines plus `sprPX`, which is added to `sprDX`. In exchange it takes about 490 bytes more and draws sprites that don't fall on a character boundary more slowly. The `examples/sprites_px` example is the one below with the character walking pixel by pixel.
+- If several sprites move at once, each one needs its own slot to save its background: it is chosen with `sprSlot` (0 to 3). And they must be restored **in the reverse order they were saved**; otherwise, when two sprites cross, one would put back a background that already includes the other.
+
+In `examples/sprites` there is a complete example with both: a character walking by characters and a ball bouncing pixel by pixel, each in its own slot:
+
+![Sprites](assets/tut058.png)
+
+The library takes a little over 1 KB, but only if you use it: if you call none of its routines, the compiler includes nothing. The manual has the complete reference of the routines and their parameters.
 
 ---
 

@@ -1167,6 +1167,8 @@ Una cosa que hay que fijarse es que la subrutina está al final, después de `EN
 
 Y ahora, como ya es costumbre, las aclaraciones y excepciones. Las subrutinas pueden anidarse, es decir, se puede llamar a una subrutina dentro de otra. Se almacenarán en la pila las direcciones de retorno en orden inverso, pero **CUIDADO, la pila tiene un límite**. Esto quiere decir tienes un límite de anidamiento. Y como ya expliqué en el párrafo anterior, si se hace un `RETURN` sin un `GOSUB` previo, tendrás como mínimo un error, y como máximo, comportamiento erróneo.
 
+Para ayudarte con esto, el compilador sigue el flujo del programa y te avisa (`WARNING [CODEGEN]`, con la línea) si se puede llegar a un `RETURN` sin ningún `GOSUB` pendiente, por ejemplo porque se entra en la subrutina con un `GOTO` o cayendo desde el código de encima, y también si una subrutina puede terminar sin `RETURN`, saliendo con un `GOTO` al resto del programa. Esto último es especialmente traicionero: cada vez queda un nivel ocupado en la pila y, al cabo de unos cientos, el juego se cuelga. Si quieres que el propio juego lo compruebe mientras se ejecuta, compila con la opción `--debug-stack` (en el compilador gráfico, "Comprobar la pila de GOSUB al ejecutar").
+
 Por lo general, el momento idóneo para llamar a una subrutina es cuando se realiza una elección de un menú. Con lo que se ha incluido la variante `OPTION GOSUB Etiqueta`, que lo que hará si se elige esa opción es hacer una llamada a la correspondiente subrutina. Cuando llegue al `RETURN` (¡recuerda siempre acabar las subrutinas con él!), retomará la ejecución justo después del `CHOOSE` de dicha opción. Con nuestro nuevo conocimiento, vamos a ajustar nuestro código:
 
 ```
@@ -1548,10 +1550,14 @@ principio de tu programa; el flujo continúa con tu código y las rutinas solo s
 ejecutan cuando las llamas.
 
 Cada librería reserva un pequeño bloque de variables como espacio de trabajo, y
-los bloques no se solapan, así que puedes usar varias a la vez:
+los bloques no se solapan, así que puedes usar varias a la vez. No uses esos
+números para otra cosa en tu programa; si lo haces, el compilador te avisa con un
+`WARNING`:
 
 - `lib/math16_32.cyd` (variables 224..254): aritmética de 16 y 32 bits.
 - `lib/strings.cyd` (variables 216..223): entrada y manejo de cadenas de texto.
+- `lib/sprites.cyd` (variables 200..211): sprites con máscara, que se ven en su propia sección más abajo.
+- `lib/sprites_px.cyd` (variables 200..212): los mismos sprites con la X también al píxel; se usa en lugar de `lib/sprites.cyd`.
 
 En el manual tienes la referencia completa de cada rutina; aquí vamos a ver un par
 de casos prácticos.
@@ -1816,7 +1822,7 @@ Como últimos apuntes, destacar tres cosas:
 
 - Sólo se pueden usar variables en los dos últimos parámetros, como es el caso de este ejemplo. Los parámetros que definen el rectángulo a recortar siempre son fijos.
 - En todos los parámetros, la unidad es el carácter de 8x8 píxeles.
-- La implementación es lenta debido a su genericidad, con lo que si estás tentado de usarlos como "sprites", los resultados serán decepcionantes debido al parpadeo.
+- La implementación es lenta debido a su genericidad, con lo que si estás tentado de usarlos como "sprites", los resultados serán decepcionantes debido al parpadeo. Para eso está la librería de sprites, que veremos en la sección [Sprites con máscara](#sprites-con-máscara).
 
 ### Modo Colon Estricto (Aplicación de Sintaxis)
 
@@ -1845,6 +1851,64 @@ PRINT "Valores asignados"
 - Si prefieres el comportamiento antiguo (sin modo colon estricto), puedes usar la bandera `--no-strict-colons` con el compilador
 - El Modo Colon Estricto mejora la legibilidad del código y evita la concatenación accidental de sentencias
 - El proceso de compilación aplica esta regla de forma consistente en todos tus ficheros de aventura
+
+---
+
+## Sprites con máscara
+
+Como hemos visto, `BLIT` copia un rectángulo del buffer a la pantalla tal cual: lo que hubiera debajo desaparece. Para un personaje o un objeto que se mueve por encima de un escenario necesitamos otra cosa: que tape solo su silueta y que el fondo se siga viendo alrededor. Eso es un *sprite con máscara*, y lo tenemos en la librería `lib/sprites.cyd`.
+
+Necesitamos dos imágenes: el escenario y una "hoja" con los sprites. En la hoja, junto a cada sprite (al lado o debajo) dibujamos su **máscara**: la silueta de lo que tapa, en tinta. Si la máscara es un píxel más grande que el sprite por todos lados, el sprite queda con un contorno fino del color del papel, que ayuda a distinguirlo del fondo.
+
+Para pintar un sprite, le decimos a la librería dónde están el sprite y su máscara en el buffer, su tamaño y dónde lo queremos en pantalla, todo en caracteres como en `BLIT`, y llamamos a `sprDraw`:
+
+```
+[[
+    INCLUDE "../../lib/sprites.cyd"
+    PICTURE 0 : DISPLAY 1    /* el escenario, en pantalla */
+    PICTURE 1                /* la hoja de sprites, al buffer (no se ve) */
+    SET sprX TO 0 : SET sprY TO 0       /* el sprite en la hoja */
+    SET sprW TO 2 : SET sprH TO 3       /* su tamaño */
+    SET sprMX TO 0 : SET sprMY TO 3     /* su máscara, 3 filas más abajo */
+    SET sprDX TO 14 : SET sprDY TO 15   /* dónde lo queremos */
+    GOSUB sprDraw
+    WAITKEY
+    END
+]]
+```
+
+Fíjate en el truco de las dos imágenes: `DISPLAY` pone el escenario en pantalla y después `PICTURE 1` carga la hoja de sprites en el buffer **sin tocar la pantalla**. A partir de ahí, las rutinas de la librería copian del buffer a la pantalla lo que les pidamos.
+
+Por defecto el sprite no cambia los colores de la pantalla: toma la tinta de cada celda del escenario, lo que evita el "colour clash". Si quieres que ponga sus propios colores, haz `SET sprAttr TO 1`.
+
+### Sprites que se mueven
+
+Para mover un sprite hay que borrarlo antes de pintarlo en su nueva posición, y "borrar" aquí significa reponer el escenario que había debajo. Para eso están `sprSave`, que guarda lo que hay en pantalla donde va a ir el sprite, y `sprRestore`, que lo vuelve a poner donde estaba. En cada paso de la animación se hace siempre lo mismo:
+
+```
+    #Paso
+    GOSUB sprRestore             /* borra el sprite: vuelve el fondo */
+    SET sprDX TO @sprDX + 1      /* lo movemos */
+    GOSUB sprSave                /* guarda el fondo de la nueva posición */
+    GOSUB sprDraw                /* y lo pinta encima */
+    WAIT 3
+    GOTO Paso
+```
+
+(La primera vez `sprRestore` no hace nada, porque aún no hay nada guardado.)
+
+Para animarlo mientras anda, basta con cambiar en cada paso `sprX` para que apunte al siguiente fotograma de la hoja.
+
+Dos detalles más:
+
+- La posición horizontal va por caracteres, pero la vertical se puede afinar al píxel con `sprPY`, que se suma a `sprDY`. Para que algo suba y baje con suavidad, deja `sprDY` a 0 y usa `sprPY` como la altura en píxeles (de 0 a 191). Si también necesitas la horizontal al píxel, incluye `lib/sprites_px.cyd` en vez de `lib/sprites.cyd`: tiene las mismas rutinas y además `sprPX`, que se suma a `sprDX`. A cambio ocupa unos 490 bytes más y pinta más despacio los sprites que no caen en un borde de carácter. El ejemplo `examples/sprites_px` es el mismo de abajo con el personaje caminando píxel a píxel.
+- Si se mueven varios sprites a la vez, cada uno necesita su propio hueco para guardar el fondo: se elige con `sprSlot` (de 0 a 3). Y hay que restaurarlos **en el orden contrario al que se guardaron**; si no, cuando dos sprites se crucen, uno repondría un fondo que ya incluye al otro.
+
+En `examples/sprites` tienes un ejemplo completo con las dos cosas: un personaje que camina por caracteres y una pelota que bota píxel a píxel, cada uno en su hueco:
+
+![Sprites](assets/tut058.png)
+
+La librería ocupa algo más de 1 KB, pero solo si la usas: si no llamas a ninguna de sus rutinas, el compilador no incluye nada. En el manual tienes la referencia completa de las rutinas y sus parámetros.
 
 ---
 
